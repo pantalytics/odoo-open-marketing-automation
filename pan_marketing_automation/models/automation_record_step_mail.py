@@ -34,7 +34,11 @@ class AutomationConfigurationStep(models.Model):
             "composition_mode": "mass_mail",
             "force_send": False,
         }
-        context = {"active_ids": res_ids, "pan_campaign": self.configuration_id}
+        context = {
+            **self.configuration_id._pan_website_context(),
+            "active_ids": res_ids,
+            "pan_campaign": self.configuration_id,
+        }
         if self.step_type == "mail":
             author = self.mail_author_id
             vals["template_id"] = self.mail_template_id.id

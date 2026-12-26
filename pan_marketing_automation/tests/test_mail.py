@@ -118,6 +118,29 @@ class TestMail(CampaignCommon, HttpCase):
         mails.unlink()
         self.assertEqual(first.pan_sent_count, 3)
 
+    def test_links_of_the_company(self):
+        """The links go to the website of the campaign's company, for a record without a
+        company as well, and the unsubscribe link still is the recipient's own."""
+        site = "https://www.other.example.com"
+        news = self.env["mailing.list"].create({"name": "News"})
+        self.make_members(news, 1)
+        with self.other_company(site) as company:
+            contact = self.make_campaign(company_id=company.id)
+            member = self.on_lists(news, company_id=company.id)
+            for campaign in (contact, member):
+                step = self.add_mailing(campaign, "First")
+                self.go(campaign)
+                mailing = step.pan_mailing_id
+                for mail in self._mails:
+                    body = mail["body"]
+                    self.assertIn(f"{site}/r/", body)
+                    self.assertIn(f"{site}/mailing/{mailing.id}/confirm_unsub", body)
+                    self.assertIn(f"{site}/mail/track/", body)
+                    self.assertNotIn("unsubscribe_from_list", body)
+                    self.assertNotIn(self.env["mail.mail"].get_base_url(), body)
+                    header = mail["headers"]["List-Unsubscribe"]
+                    self.assertTrue(header.startswith(f"<{site}/mailing/"), header)
+
     def test_author_who_left(self):
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")

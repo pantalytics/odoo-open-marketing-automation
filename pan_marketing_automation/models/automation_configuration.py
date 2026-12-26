@@ -172,6 +172,14 @@ class AutomationConfiguration(models.Model):
                 self.env._("Only an administrator can make somebody else responsible.")
             )
 
+    def _pan_website_context(self):
+        """The links of a mail or text go to the website of the campaign's company, also
+        for a record that has no company. Odoo looks for ``website_id`` there."""
+        company = self.sudo().company_id
+        if "website_id" not in company._fields or not company.website_id.domain:
+            return {}
+        return {"website_id": company.website_id.id}
+
     # ------------------------------------------------------------
     # ORM
     # ------------------------------------------------------------

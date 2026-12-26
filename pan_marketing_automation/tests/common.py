@@ -2,11 +2,13 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from contextlib import contextmanager
 from datetime import timedelta
+from unittest.mock import patch
 
 from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
+from odoo.models import BaseModel
 from odoo.tools import SQL
 
 BODY = """<div><p>Dear <t t-out="object.name or 'reader'"/></p>
@@ -47,6 +49,33 @@ class CampaignTools:
                 }
             )
         )
+
+    @contextmanager
+    def other_company(self, site="https://www.other.example.com"):
+        """A second company with a website of its own. Without Odoo's Website app the
+        part that app plays is stood in for: the address of a record in its context."""
+        company = self.env["res.company"].create({"name": "Other Company"})
+        self.user_marketing.company_ids += company
+        if "website" in self.env:
+            self.env["website"].create(
+                {"name": "Other", "domain": site, "company_id": company.id}
+            )
+            yield company
+            return
+        Campaign = self.env.registry["automation.configuration"]
+        standard = BaseModel.get_base_url
+
+        def context(campaign):
+            return {"website_id": 1} if campaign.company_id == company else {}
+
+        def get_base_url(record):
+            return site if record.env.context.get("website_id") else standard(record)
+
+        with (
+            patch.object(Campaign, "_pan_website_context", context),
+            patch.object(BaseModel, "get_base_url", get_base_url),
+        ):
+            yield company
 
     def make_members(self, lists, count=3, start=0, opt_out=False, **vals):
         return self.env["mailing.contact"].create(

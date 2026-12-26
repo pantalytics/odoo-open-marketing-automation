@@ -42,6 +42,17 @@ class TestSmsSend(SmsCommon, HttpCase):
             late.message_ids.filtered(lambda m: m.message_type == "sms").body,
         )
 
+    def test_links_of_the_company(self):
+        site = "https://www.other.example.com"
+        with self.other_company(site) as company:
+            campaign = self.make_campaign(company_id=company.id)
+            self.add_sms(campaign, "Text")
+            self.go(campaign)
+        self.assertEqual(len(self.texts), 3)
+        for _number, body in self.texts:
+            self.assertRegex(body, f"see {site}/r/\\w+/s/\\d+")
+            self.assertIn(f"{site}/sms/", body)
+
     def test_left_out_and_failed(self):
         contacts = self.contacts | self.make_contacts(6, start=3)
         no_number, wrong, blacklisted, credit, format_, broken, other = contacts[2:9]

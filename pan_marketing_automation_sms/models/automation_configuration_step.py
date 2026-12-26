@@ -172,7 +172,8 @@ class AutomationConfigurationStep(models.Model):
             # The note on the record is made when the message went.
             "mass_keep_log": False,
         }
-        return env["sms.composer"].with_context(active_id=False).create(vals)
+        context = self.configuration_id._pan_website_context()
+        return env["sms.composer"].with_context(**context, active_id=False).create(vals)
 
     def _export_step(self, extra_data):
         data = super()._export_step(extra_data)

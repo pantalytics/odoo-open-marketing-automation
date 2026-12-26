@@ -49,6 +49,8 @@ class MailMail(models.Model):
     def _prepare_outgoing_list(self, mail_server=False, doc_to_followers=None):
         """The last step before the mail server is called. Odoo has marked the mail as
         failed by now; committing that is what makes a crash leave a trace."""
+        campaign = self.sudo().pan_record_step_id.configuration_id
+        self = self.with_context(**campaign._pan_website_context())
         emails = super()._prepare_outgoing_list(
             mail_server=mail_server, doc_to_followers=doc_to_followers
         )
