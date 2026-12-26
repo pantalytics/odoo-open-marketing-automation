@@ -48,14 +48,13 @@ class AutomationConfigurationStep(models.Model):
     activity_user_id = fields.Many2one(string="User")
     activity_user_field_id = fields.Many2one(string="User Field")
 
-    pan_delay = fields.Integer(
-        "Delay", compute="_compute_pan_delay", inverse="_inverse_pan_delay"
-    )
+    # The dialog's way to write trigger_interval, which is below 0 for before a date.
+    pan_delay = fields.Integer("Delay", compute="_compute_pan_delay", readonly=False)
     pan_delay_side = fields.Selection(
         [("before", "Before"), ("after", "After")],
         string="Before or After",
         compute="_compute_pan_delay",
-        inverse="_inverse_pan_delay",
+        readonly=False,
     )
     pan_trigger_choices = fields.Json(compute="_compute_pan_trigger_choices")
 
@@ -69,13 +68,11 @@ class AutomationConfigurationStep(models.Model):
             step.pan_delay = abs(step.trigger_interval)
             step.pan_delay_side = "before" if step.trigger_interval < 0 else "after"
 
-    def _inverse_pan_delay(self):
-        for step in self:
-            before = (
-                step.trigger_date_kind == "date" and step.pan_delay_side == "before"
-            )
-            delay = abs(step.pan_delay)
-            step.trigger_interval = -delay if before else delay
+    @api.onchange("pan_delay", "pan_delay_side", "trigger_date_kind")
+    def _onchange_pan_delay(self):
+        before = self.trigger_date_kind == "date" and self.pan_delay_side == "before"
+        delay = abs(self.pan_delay)
+        self.trigger_interval = -delay if before else delay
 
     @api.depends("parent_id.step_type")
     def _compute_pan_trigger_choices(self):
@@ -113,12 +110,6 @@ class AutomationConfigurationStep(models.Model):
     @api.constrains("step_type")
     def _check_pan_children(self):
         self.child_ids._check_parent_configuration()
-
-    @api.onchange("trigger_date_kind")
-    def _onchange_pan_date_kind(self):
-        """Before is only for a date."""
-        if self.trigger_date_kind == "offset" and self.trigger_interval < 0:
-            self.trigger_interval = -self.trigger_interval
 
     @api.onchange("expiry")
     def _onchange_pan_expiry(self):

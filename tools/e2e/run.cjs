@@ -1,8 +1,11 @@
 // Copyright 2026 Pantalytics
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 // Logs in as admin/admin, opens the app and each of its screens, and a new campaign, without
-// saving anything. Any error in the browser's console or a page that fails is a FAIL.
+// saving anything. Then campaign.cjs: a marketer builds, tests, starts and reads one. That writes
+// to the database, so use a copy or a lab; mail cannot leave a server without a mail server.
+// Any error in the browser's console or a page that fails is a FAIL.
 //   BASE=http://127.0.0.1:8069 DB=marketing node tools/e2e/run.cjs
+const campaign = require("./campaign.cjs");
 const {Session, check, done, open, quit} = require("./lib.cjs");
 const MODULES = ["automation_oca", "pan_marketing_automation", "pan_marketing_automation_sms"];
 
@@ -65,6 +68,13 @@ function screens(menus, id) {
             });
         }
     }
+    if (found.some((app) => app.xmlid === "pan_marketing_automation.menu_root")) {
+        await campaign();
+    }
     await quit();
     done();
-})();
+})().catch(async (error) => {
+    console.log(`FAIL ${error.message}`);
+    process.exitCode = 1;
+    await quit();
+});
