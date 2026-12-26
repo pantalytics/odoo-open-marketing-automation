@@ -1,9 +1,12 @@
 # Copyright 2024 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
 from odoo import tools
 from odoo.tests import Form
 from odoo.tests.common import HttpCase
+from odoo.tools import mute_logger
 
 from odoo.addons.mail.tests.common import MockEmail
 
@@ -72,6 +75,36 @@ class TestAutomationMail(AutomationTestCase, MockEmail, HttpCase):
         self.assertEqual("done", record_activity.state)
         self.assertEqual("sent", record_activity.mail_status)
         self.assertTrue(self.partner_01.message_ids - messages_01)
+
+    def test_exception_database(self):
+        """
+        A database error on a mail must not stop the execution of the other steps
+        """
+        activity = self.create_mail_activity()
+        other_activity = self.create_server_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+
+        def prepare(composer, res_ids):
+            composer.env.cr.execute("SELECT 1 / 0")
+
+        with (
+            self.mock_mail_gateway(),
+            mute_logger("odoo.sql_db"),
+            patch.object(
+                self.registry["mail.compose.message"], "_prepare_mail_values", prepare
+            ),
+        ):
+            self.env["automation.record.step"]._cron_automation_steps()
+        steps = self.env["automation.record.step"].search(
+            [("configuration_id", "=", self.configuration.id)]
+        )
+        failed = steps.filtered(lambda s: s.configuration_step_id == activity)
+        self.assertEqual("error", failed.state)
+        self.assertIn("DivisionByZero", failed.error_trace)
+        other = steps.filtered(lambda s: s.configuration_step_id == other_activity)
+        self.assertEqual("done", other.state)
 
     def test_bounce(self):
         """

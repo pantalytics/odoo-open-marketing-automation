@@ -230,18 +230,26 @@ class AutomationRecordStep(models.Model):
                 self.configuration_step_id.mail_author_id.email_formatted
             )
         res_ids = [self.record_id.res_id]
-        composer = (
-            self.env["mail.compose.message"]
-            .with_context(active_ids=res_ids)
-            .create(composer_values)
+        mails = self.env["mail.mail"]
+        with self.env.cr.savepoint():
+            composer = (
+                self.env["mail.compose.message"]
+                .with_context(active_ids=res_ids)
+                .create({**composer_values, "force_send": False})
+            )
+            extra_context = self._run_mail_context()
+            composer = composer.with_context(active_ids=res_ids, **extra_context)
+            if not self.is_test:
+                # We just abort the sending, but we want to check how the
+                # generation works
+                mails, _messages = composer._action_send_mail()
+        now = fields.Datetime.now()
+        to_send = mails.filtered(
+            lambda mail: not mail.scheduled_date or mail.scheduled_date <= now
         )
-        extra_context = self._run_mail_context()
-        composer = composer.with_context(active_ids=res_ids, **extra_context)
-        # auto-commit except in testing mode
-        auto_commit = not modules.module.current_test
-        if not self.is_test:
-            # We just abort the sending, but we want to check how the generation works
-            composer._action_send_mail(auto_commit=auto_commit)
+        if to_send:
+            # Out of the savepoint: it commits, except in testing mode
+            to_send.send(auto_commit=not modules.module.current_test)
         self.mail_status = "sent"
         return True
 
