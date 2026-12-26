@@ -501,6 +501,30 @@ class TestAutomationBase(AutomationTestCase):
             f.model_id = self.env.ref("base.model_res_users")
             self.assertFalse(f.filter_id)
 
+    def test_configuration_filter_without_model(self):
+        """
+        Selecting a filter sets the model, and the filter must be kept.
+        Removing the filter must keep the model and the steps.
+        """
+        partner_filter = self.env["automation.filter"].create(
+            {
+                "name": "My filter",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "domain": "[('id', '=', 1)]",
+            }
+        )
+        with Form(self.env["automation.configuration"]) as f:
+            f.name = "My other configuration"
+            f.filter_id = partner_filter
+            self.assertEqual(f.model_id, self.env.ref("base.model_res_partner"))
+            self.assertEqual(f.filter_id, partner_filter)
+        self.create_server_action()
+        self.configuration.filter_id = partner_filter
+        with Form(self.configuration) as f:
+            f.filter_id = self.env["automation.filter"]
+            self.assertEqual(f.model_id, self.env.ref("base.model_res_partner"))
+        self.assertEqual(1, len(self.configuration.automation_step_ids))
+
     def test_filter_onchange(self):
         with Form(self.env["automation.filter"]) as f:
             f.name = "My other configuration"

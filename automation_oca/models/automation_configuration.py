@@ -190,12 +190,14 @@ class AutomationConfiguration(models.Model):
 
     @api.onchange("filter_id")
     def _onchange_filter(self):
-        self.model_id = self.filter_id.model_id
+        if self.filter_id:
+            self.model_id = self.filter_id.model_id
 
     @api.onchange("model_id")
     def _onchange_model(self):
         self.editable_domain = []
-        self.filter_id = False
+        if self.filter_id.model_id != self.model_id:
+            self.filter_id = False
         self.field_id = False
         self.automation_step_ids = [(5, 0, 0)]
 
