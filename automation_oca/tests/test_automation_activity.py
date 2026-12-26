@@ -370,3 +370,19 @@ class TestAutomationActivity(AutomationTestCase):
             f.step_type = "action"
             f.server_action_id = self.action
         self.assertFalse(activity.activity_user_id)
+
+    def test_activity_execution_multi(self):
+        """
+        We will check that activities of different steps can be done at once
+        """
+        activities = self.create_activity_action() | self.create_activity_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        self.env["automation.record.step"]._cron_automation_steps()
+        records = self.env["automation.record.step"].search(
+            [("configuration_step_id", "in", activities.ids)]
+        )
+        self.assertEqual(2, len(self.partner_01.activity_ids))
+        self.partner_01.activity_ids.action_feedback()
+        self.assertEqual(2, len(records.filtered("activity_done_on")))

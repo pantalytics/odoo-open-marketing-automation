@@ -10,8 +10,8 @@ class MailActivity(models.Model):
     automation_record_step_id = fields.Many2one("automation.record.step")
 
     def _action_done(self, *args, **kwargs):
-        if self.automation_record_step_id:
-            self.automation_record_step_id.sudo()._set_activity_done()
+        for step in self.automation_record_step_id.sudo():
+            step._set_activity_done()
         return super(
             MailActivity,
             self.with_context(
