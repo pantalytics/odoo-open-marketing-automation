@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The text messages of campaigns are not between the mailings. The uninstall hook
+         puts Odoo's own domain back. -->
+    <record id="mass_mailing_sms.mailing_mailing_action_sms" model="ir.actions.act_window">
+        <field name="domain">[('mailing_type', '=', 'sms'), ('pan_configuration_id', '=', False)]</field>
+    </record>
+</odoo>
