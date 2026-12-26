@@ -143,6 +143,9 @@ module.exports = async function campaign() {
         await shown(".o_pan_flow_row");
         await u.settle();
         const detail = await row("Invitation").innerText();
+        if (await page.locator(".o_pan_flow_add.btn-primary").count()) {
+            return "Add Activity is still the main button";
+        }
         return (detail.includes("Come and see") && detail.includes("Edit Content")) || detail;
     });
     await check("E15", "a reminder when not opened, a to-do when clicked, where they belong", async () => {
@@ -159,6 +162,16 @@ module.exports = async function campaign() {
         await select("step_type", "Create Activity", modal);
         await choose("activity_type_id", "To-Do", modal);
         await save();
+        await row("Invitation").locator(".o_pan_flow_next").click();
+        await page.click("[data-trigger=after_step]");
+        await modal.waitFor();
+        const delay = await field("trigger_interval", modal).locator("input").inputValue();
+        const unit = await field("trigger_interval_type", modal).locator("input").inputValue();
+        await page.keyboard.press("Escape");
+        await modal.waitFor({state: "detached"});
+        if (`${delay} ${unit}` !== "1 Days") {
+            return `after a mail: ${delay} ${unit}`;
+        }
         const made = await steps(id);
         const words = made
             .map((s) => [s.name, s.parent_id?.[1] || "", s.trigger_type, s.trigger_interval].join())
@@ -302,7 +315,7 @@ module.exports = async function campaign() {
         const count = await admin.get(CAMPAIGN, id, "record_count");
         return (text === "3 Invitation: 3" && count === 3 && clean()) || `said ${text}, ${count} got in`;
     });
-    await check("E23", "a figure opens the list behind it, with as many lines", async () => {
+    await check("E23", "a figure opens the list behind it, with as many lines; Delete says what was done", async () => {
         await openCampaign(id);
         const figure = row("Invitation").locator("[data-result=sent]");
         const said = parseInt(await figure.innerText(), 10);
@@ -312,6 +325,13 @@ module.exports = async function campaign() {
         const lines = await page.locator(".o_data_row").count();
         await page.goBack();
         await shown(".o_pan_flow");
+        await row("Invitation").locator(".o_pan_flow_delete").click();
+        const text = await modal.innerText();
+        await modal.locator("button:has-text('Cancel')").click();
+        await modal.waitFor({state: "detached"});
+        if (!text.includes("Already done: 3")) {
+            return text;
+        }
         return (said === 3 && lines === 3 && clean()) || `said ${said}, ${lines} lines`;
     });
     await check("E28", "a click in the mail counts, and starts what comes after it", async () => {

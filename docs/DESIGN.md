@@ -76,7 +76,7 @@ Enterprise.
 14. **Before Start and Update Participants** the dialog says who gets in and how many get which activity at once,
     overdue ones after a stop included. A changed delay counts for who gets there after.
 15. **A campaign that ran cannot be deleted**, only archived: its unsubscribe links go on working.
-16. **A test** goes activity by activity on one record; one with a server action asks before it runs.
+16. **A test** goes activity by activity on one record; one that works on the record asks before it runs.
 17. Delays in hours, days, weeks and months; an expiry on every activity; a responsible user per campaign, whose
     language, time zone and rights the job uses; the number of matching records at the audience and at each activity.
 18. **Add Tag and Add to Mailing List** are activities with a field, for a target that has tags or an email address.

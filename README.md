@@ -24,20 +24,22 @@ proven, so do not count on it.
 - **Marketing Automation** is a menu of its own, for users of Email Marketing. Four
   starter campaigns are there to begin with: Welcome, Double Opt-in, Tag Who Clicks
   and, with CRM, Follow Up a Lead.
-- A campaign has a target, such as contacts, mailing contacts or leads, a filter that
-  shows how many records it matches, and a unique field so that one address gets in
-  once.
+- A campaign has a target, such as contacts, mailing contacts or leads, a filter, and a
+  unique field so that one address gets in once. For mailing contacts you choose the
+  mailing lists. **Only New** takes who joined the list, or was created, after the first
+  start. The campaign shows how many records get in.
 - The activities stand under each other: an email made in Odoo's own mail editor, an
-  email template, a server action, a to-do for a colleague, or a text message with SMS
-  Marketing. Under each you add what comes next: opened, not opened, clicked, not
+  email template, a tag, a mailing list, a server action, a to-do for a colleague, or a
+  text message with SMS Marketing. Under each you add what comes next: opened, not opened, clicked, not
   clicked, replied, not replied, bounced.
 - **Test** takes one record through it, activity by activity, without waiting; the mail
   goes to you. It asks first when an activity works on the real record.
-- **Start** says how many records get in, and after a stop how many activities are
-  overdue. **Stop** stops at once.
+- **Start** says how many records get in, from which list, and how many get which
+  activity at once; after a stop also what is overdue. **Stop** stops at once. A running
+  campaign asks before a change lets more people in.
 - Each activity shows how many were sent, opened, clicked, replied and bounced, and
   opens the list behind each figure. A participant shows what it had, when, and why
-  something was left out.
+  something was left out. Failed activities are retried by selection.
 
 Who tests a campaign or plans activities on contacts also needs the right to change
 contacts (Contact, Creation), as everywhere in Odoo.

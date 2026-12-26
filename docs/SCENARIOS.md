@@ -39,14 +39,14 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | T01 | Marketer | Tests the campaign on one contact | Goes through the activities, the contact gets nothing | must | unit |
 | T02 | Marketer | Reads the test mail | Sent to the tester's own address, with that contact's personal fields filled in | must | unit |
 | T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | unit |
-| T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record * | | browser E21 |
+| T04 | Marketer | Tests a server action, activity, tag or list step | Told beforehand that it runs on the real record * | | browser E21 |
 | T05 | Marketer | Looks at the figures after a test | The test is in none of them | | unit |
 
 ## Starting, stopping, restarting
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Marketer | Looks before Start | The number of records that will get in, the same as gets in | must | unit |
+| S01 | Marketer | Looks before Start | Who gets in, from which list, and how many get which activity at once | must | unit, browser E22 |
 | S02 | Marketer | Starts, double click | Running once; each record one participant | must | unit |
 | S03 | Marketer | Stops or archives with mails due in an hour | None of them goes out | must | unit |
 | S04 | Marketer | Stops while a batch of 5000 is going out | The rest does not go out; what went is counted as sent | must | unit |
@@ -54,6 +54,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | S06 | Marketer | Starts again after a long stop | Before it sends, sees how many overdue mails will go out at once * | | browser E25 |
 | S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | unit |
 | S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
+| S09 | Marketer | Presses Update Participants | Sees how many get what at once, then confirms |  | unit, browser E25 |
 
 ## Changing a running campaign
 
@@ -78,7 +79,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A04 | Marketer | `Jan@x.nl` and `jan@x.nl `, unique by email | One participant | | unit |
 | A05 | Marketer | Two contacts with one address, no unique field | One mail to that address all the same | must | unit |
 | A06 | Marketer | Unique by email, ten contacts without one | They do not count as one person with an address; none gets a mail, none is an error | | unit |
-| A07 | Marketer | Target is a mailing list, in the filter of Mailing Contact | Members of that list get in, also those added later | must | unit |
+| A07 | Marketer | Chooses a mailing list | Members of that list get in, also those added later; the filter narrows it | must | unit |
 | A08 | Marketer | Member taken off the list half way | Gets no next mail of the campaign | must | unit |
 | A09 | Salesperson | Archives the contact half way | Gets no next mail * | must | unit |
 | A10 | Salesperson | Deletes the record half way | Its participant ends, the others go on, screens and reports open | must | unit |
@@ -86,6 +87,11 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A12 | Marketer | Contact without an email | Mail activity cancelled with the reason; server actions and activities still run | | unit |
 | A13 | Marketer | Contact left the filter and fits again | Does not start again | | unit |
 | A14 | Marketer | Filter on a field that is gone after removing a module | That campaign shows an error; the others run | | unit |
+| A15 | Marketer | Only New on a list | Who joins the list after the first Start gets in, also a contact that was there for long; a stop or a copy does not move that date | must | unit |
+| A16 | Marketer | No list, no All Contacts, target Mailing Contact | Nobody; Start asks for a list | must | unit |
+| A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Refused; never everybody | must | unit |
+| A18 | Marketer | Adds a list to a running campaign | Asked first, with how many more get in | must | unit, browser E30 |
+| A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
 
 ## Opt-out and blacklist
 
@@ -93,7 +99,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 |---|---|---|---|---|---|
 | O01 | Recipient | Unsubscribes from the first mail | Gets no other mail of this campaign, also one that is already planned | must | unit |
 | O02 | Recipient | Uses the unsubscribe button of Gmail or Outlook | The same, with one click | must | unit |
-| O03 | Recipient | Unsubscribed from the list before the campaign started | Never gets a mail of a campaign on that list * | must | unit |
+| O03 | Recipient | Unsubscribed from the list before the campaign started | Does not get in * | must | unit |
 | O04 | Recipient | Unsubscribes in a campaign on one list, member of two | Off that list, still on the other * | | unit |
 | O05 | Recipient | On the blacklist, or added to it half way | No mail; participant shows Blacklisted Address | must | unit |
 | O06 | Recipient | Unsubscribes | Does not count as "clicked" and starts nothing | must | unit |
@@ -145,6 +151,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J08 | Job | One campaign has 10,000 due, another has 1 | The one does not wait until the 10,000 are done | | unit |
 | J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | browser E27 |
 | J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
+| J11 | Marketer | Retries a selection of failed activities | The job sends them in batches; what may have gone out stays for a decision one by one | must | unit |
 
 ## Time
 
@@ -161,6 +168,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | V02 | Salesperson | Asks what one contact had | The participant: each activity, when, and why one was not done | | unit |
 | V03 | Marketer | Asks why somebody did not get the mail | A reason in words: filter, opt-out, no address, expired, error | must | unit |
 | V04 | Marketer | Mail is cleaned up by Odoo after months | Figures stay | | unit |
+| V05 | Marketer | Asks why somebody ended without a mail | Ended Because gives the reason of the first mail |  | unit |
 
 ## Copy, install, removal, coming from Enterprise
 
