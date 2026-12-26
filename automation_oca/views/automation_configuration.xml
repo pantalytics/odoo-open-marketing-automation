@@ -282,7 +282,7 @@
                                         <div class="o_automation_kanban_header">
                                             <button
                                                 class="o_automation_kanban_header_icon btn btn-primary"
-                                                type="edit"
+                                                type="open"
                                             >
                                                 <span
                                                     t-att-class="record.step_icon.raw_value"
@@ -296,7 +296,7 @@
                                             >
                                                 <h3 class="mb0 mt0">
                                                     <a
-                                                        type="edit"
+                                                        type="open"
                                                         class="oe_kanban_action oe_kanban_action_a"
                                                         t-att-title="record.name.raw_value"
                                                     >
@@ -313,7 +313,7 @@
                                                     class="float-start mt8 mr4"
                                                 >
                                                     <a
-                                                        type="edit"
+                                                        type="open"
                                                         role="button"
                                                         class="btn btn-primary btn-sm"
                                                         href="#"

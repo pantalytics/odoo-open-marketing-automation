@@ -1,9 +1,9 @@
 import {X2ManyField, x2ManyField} from "@web/views/fields/x2many/x2many_field";
 import {useOpenX2ManyRecord, useX2ManyCrud} from "@web/views/fields/relational_utils";
+import {AutomationKanbanCompiler} from "../../views/automation_kanban/automation_kanban_compiler.esm";
 import {AutomationKanbanRenderer} from "../../views/automation_kanban/automation_kanban_renderer.esm";
 import {registry} from "@web/core/registry";
-
-const {useSubEnv} = owl;
+import {useSubEnv} from "@odoo/owl";
 
 export class AutomationActivity extends X2ManyField {
     setup() {
@@ -40,6 +40,14 @@ export class AutomationActivity extends X2ManyField {
                 },
             });
         };
+    }
+
+    get rendererProps() {
+        const props = super.rendererProps;
+        if (this.props.viewMode === "kanban") {
+            props.Compiler = AutomationKanbanCompiler;
+        }
+        return props;
     }
 }
 

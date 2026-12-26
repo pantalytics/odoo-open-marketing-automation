@@ -4,25 +4,22 @@
 from datetime import datetime
 
 from freezegun import freeze_time
-from odoo_test_helper import FakeModelLoader
 
 from .common import AutomationTestCase
 
 
 class TestAutomationDate(AutomationTestCase):
-    def setUp(self):
-        super().setUp()
-        self.loader = FakeModelLoader(self.env, self.__module__)
-        self.loader.backup_registry()
-
-        # The fake class is imported here !! After the backup_registry
-        from .models import ResPartner
-
-        self.loader.update_registry((ResPartner,))
-
-    def tearDown(self):
-        self.loader.restore_registry()
-        return super().tearDown()
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.date_field = cls.env["ir.model.fields"].create(
+            {
+                "name": "x_date",
+                "field_description": "Date",
+                "model_id": cls.env.ref("base.model_res_partner").id,
+                "ttype": "date",
+            }
+        )
 
     def test_schedule_date_force(self):
         partner_01 = self.env["res.partner"].create(
@@ -30,20 +27,13 @@ class TestAutomationDate(AutomationTestCase):
                 "name": "Demo partner",
                 "comment": "Demo",
                 "email": "test@test.com",
-                "date": "2025-01-01",
+                "x_date": "2025-01-01",
             }
         )
         with freeze_time("2024-01-01 00:00:00"):
             activity = self.create_server_action(
                 trigger_date_kind="date",
-                trigger_date_field_id=self.env["ir.model.fields"]
-                .search(
-                    [
-                        ("name", "=", "date"),
-                        ("model", "=", "res.partner"),
-                    ]
-                )
-                .id,
+                trigger_date_field_id=self.date_field.id,
                 trigger_interval=1,
                 trigger_interval_type="days",
             )
