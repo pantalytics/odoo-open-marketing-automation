@@ -102,8 +102,9 @@ target="not tested"
 [[ " ${modules[*]} " == *" pan_marketing_automation "* ]] || uninstalled=""
 test_uninstall() {
   [[ -n "$uninstalled" ]] && (( code == 0 )) || return 0
-  for _ in 1 2 3; do
-    target="$("$@" --no-http --log-level=error <"$here/tools/uninstall_target_test.py" 2>&1 | tail -20)"
+  target=""
+  for _ in 1 2 3 4 5; do
+    target+="$("$@" --no-http --log-level=error <"$here/tools/uninstall_target_test.py" 2>&1 | tail -20)"$'\n'
   done
   for _ in 1 2; do
     uninstalled="$("$@" --no-http --log-level=error <"$here/tools/uninstall_test.py" 2>&1 | tail -20)"
@@ -156,8 +157,8 @@ for module in "${modules[@]}"; do
   fi
 done
 if [[ -n "$uninstalled" ]]; then
-  [[ "$target" == *"TARGET OK"* ]] || { echo "$target"; fail "uninstalling the app of a campaign's target went wrong."; }
-  echo "uninstall of a target's app: the campaign stays, the app can come back"
+  [[ "$target" == *"TARGET OK"*"TOGETHER OK"* ]] || { echo "$target"; fail "uninstalling the app of a campaign's target went wrong."; }
+  echo "uninstall of a target's app: the campaign stays, the app can come back, also when both go at once"
   [[ "$uninstalled" == *"UNINSTALL OK"* ]] || { echo "$uninstalled"; fail "uninstalling left something to go out."; }
   echo "uninstall: nothing goes out after it"
 fi

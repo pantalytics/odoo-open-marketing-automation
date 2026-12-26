@@ -95,6 +95,7 @@ Enterprise.
 21. **Companies.** With several, a campaign is for the one its maker works in; its pages show that one's logo.
 22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
+    Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
 23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
 
 ## Rules

@@ -115,6 +115,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O12 | Recipient | Confirms after the campaign was stopped | It counts; the next activity waits until it runs again | | unit |
 | O13 | Recipient | Opens the confirm link on another company's website, with a Dutch browser, or after the contact was deleted | The page opens, in the language of the browser when the website has it | | hand |
 | O14 | Recipient | Presses Confirm before the scripts of the page are there | It is confirmed | | hand, unit |
+| O15 | Recipient | Opens an old mail to a lead in the browser, unsubscribes and says why, after CRM was uninstalled | Page not found; the opt-out counts, the reason is on the address in the blacklist | | unit |
 
 ## Mails
 
@@ -201,3 +202,4 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | I09 | Marketer | It has something this app does not have, such as WhatsApp | Named in the campaign or the migration report, not dropped in silence | | todo: as I06 |
 | I10 | Administrator | Uninstalls CRM while a campaign on leads runs | The campaign stops and says why, its form opens with its figures; CRM can be installed again | | unit, `tools/uninstall_target_test.py` |
 | I11 | Administrator | Installs and updates it next to Sales, Website, CRM, SMS Marketing and Events, with demo data | No error or warning of this app in the log | | hand |
+| I12 | Administrator | Uninstalls CRM and this app in one go, or this app first | Nothing goes out; campaigns on leads are gone, as Odoo does with mailings; others stay; both can be installed again | | `tools/uninstall_target_test.py`; app first: hand |

@@ -31,9 +31,13 @@ class MailingMailing(models.Model):
 
     @api.depends("pan_configuration_id")
     def _compute_mailing_domain(self):
+        # Uninstalled together with the app of a target: our column is gone by now.
+        uninstalling = getattr(self.pool, "uninstalling_modules", ())
+        if "pan_marketing_automation" in uninstalling:
+            return super()._compute_mailing_domain()
         campaigns = self.filtered("pan_configuration_id")
         campaigns.mailing_domain = NOBODY
-        super(MailingMailing, self - campaigns)._compute_mailing_domain()
+        return super(MailingMailing, self - campaigns)._compute_mailing_domain()
 
     @api.model_create_multi
     def create(self, vals_list):
