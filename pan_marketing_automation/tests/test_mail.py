@@ -3,8 +3,10 @@
 import re
 from unittest.mock import patch
 
+from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
+from odoo.tools import mute_logger
 from odoo.tools.safe_eval import safe_eval
 
 from .common import CampaignCommon
@@ -180,4 +182,32 @@ Thank you"""
         self.work(hours=2)
         self.assertEqual(
             self.activities(silent).mapped("state"), ["rejected", "done", "done"]
+        )
+
+    def test_no_mail_server_in_a_test(self):
+        """The reason is in words, as for a participant."""
+        campaign = self.make_campaign()
+        self.add_mailing(campaign, "First")
+        self.env["automation.configuration.test"].create(
+            {
+                "configuration_id": campaign.id,
+                "resource_ref": f"res.partner,{self.contacts[0].id}",
+            }
+        ).test_record()
+        step = (
+            campaign.sudo()
+            .automation_step_ids.env["automation.record.step"]
+            .search([("configuration_id", "=", campaign.id), ("is_test", "=", True)])
+        )
+        refused = MailDeliveryException("Unable to connect", OSError(111, "refused"))
+        IrMailServer = self.registry["ir.mail_server"]
+        with (
+            self.outbox(),
+            patch.object(IrMailServer, "_connect__", side_effect=refused),
+            mute_logger("odoo.addons.mail.models.mail_mail"),
+        ):
+            step.run()
+        self.assertEqual(step.state, "error")
+        self.assertEqual(
+            step.pan_reason, "Connection failed (outgoing mail server problem)"
         )
