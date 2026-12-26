@@ -20,8 +20,8 @@ class MailActivity(models.Model):
         )._action_done(*args, **kwargs)
 
     def unlink(self):
-        if self.automation_record_step_id and not self.env.context.get(
-            "automation_done"
-        ):
-            self.automation_record_step_id.sudo()._set_activity_cancel()
+        # The activities already done are archived, they cannot be cancelled anymore
+        steps = self.filtered("active").automation_record_step_id
+        if steps and not self.env.context.get("automation_done"):
+            steps.sudo()._set_activity_cancel()
         return super().unlink()

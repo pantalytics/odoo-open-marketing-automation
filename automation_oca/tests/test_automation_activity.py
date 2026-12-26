@@ -386,3 +386,23 @@ class TestAutomationActivity(AutomationTestCase):
         self.assertEqual(2, len(self.partner_01.activity_ids))
         self.partner_01.activity_ids.action_feedback()
         self.assertEqual(2, len(records.filtered("activity_done_on")))
+
+    def test_activity_execution_unlink_done(self):
+        """
+        We will check that removing an activity already done does not cancel the step
+        """
+        activity = self.create_activity_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        self.env["automation.record.step"]._cron_automation_steps()
+        record_activity = self.env["automation.record.step"].search(
+            [("configuration_step_id", "=", activity.id)]
+        )
+        mail_activity = self.partner_01.activity_ids
+        mail_activity.action_feedback()
+        self.assertTrue(record_activity.activity_done_on)
+        self.assertTrue(mail_activity.exists())
+        self.assertFalse(mail_activity.active)
+        mail_activity.unlink()
+        self.assertFalse(record_activity.activity_cancel_on)
