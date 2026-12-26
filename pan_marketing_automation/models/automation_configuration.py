@@ -114,10 +114,7 @@ class AutomationConfiguration(models.Model):
         if self.env.su or self.env.user._is_system():
             return
         campaigns = self.sudo().filtered(lambda c: c.pan_user_id != self.env.user)
-        before = [(campaign, campaign._pan_env()) for campaign in campaigns]
         campaigns.write({"pan_user_id": self.env.uid})
-        for campaign, env in before:
-            campaign._pan_check_sees_all(env)
 
     def _pan_check_sees_all(self, before):
         """The responsible reads the participants that the one before (``before``) read:
@@ -142,6 +139,15 @@ class AutomationConfiguration(models.Model):
                 *readable,
             )
         )
+        if hidden and self.env.user._is_system():
+            raise UserError(
+                self.env._(
+                    "%(user)s cannot read %(count)s participants of %(campaign)s.",
+                    user=now.user.name,
+                    count=hidden,
+                    campaign=self.name,
+                )
+            )
         if hidden:
             raise UserError(
                 self.env._(
@@ -181,9 +187,16 @@ class AutomationConfiguration(models.Model):
             c.pan_user_id.id != vals["pan_user_id"] for c in self
         ):
             self._pan_check_responsible(vals)
+        before = [
+            (campaign, campaign._pan_env())
+            for campaign in self
+            if "pan_user_id" in vals and campaign.pan_user_id.id != vals["pan_user_id"]
+        ]
         running = self.filtered(lambda c: c._pan_is_running())
         with_lists = running.filtered("pan_mailing_list_ids")
         result = super().write(vals)
+        for campaign, env in before:
+            campaign._pan_check_sees_all(env)
         if {"automation_step_ids", *self._pan_audience_fields()} & set(vals):
             self._pan_take_over()
         if {"pan_mailing_list_ids", "model_id", "pan_user_id"} & set(vals):

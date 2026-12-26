@@ -42,6 +42,12 @@ msgstr ""
 #. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "%(user)s cannot read %(count)s participants of %(campaign)s."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid ""
 "%(user)s cannot read %(count)s participants of %(campaign)s. %(responsible)s"
 " or an administrator can change it."
