@@ -1,0 +1,46 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import Command, fields
+
+INTAKE = "automation_oca.cron_configuration_run"
+
+
+def post_init_hook(env):
+    """New records get in within the hour; the OCA looks four times a day."""
+    env.ref(INTAKE).write({"interval_number": 30, "interval_type": "minutes"})
+
+
+def uninstall_hook(env):
+    """Leave Email Marketing with mails it does not send, and the OCA's module as it was."""
+    campaigns = (
+        env["automation.configuration"].with_context(active_test=False).search([])
+    )
+    campaigns.filtered(lambda c: c.state in ("periodic", "ondemand")).state = "done"
+    env["mail.mail"].search(
+        [("pan_record_step_id", "!=", False), ("state", "=", "outgoing")]
+    ).write({"state": "cancel"})
+
+    mailings = (
+        env["mailing.mailing"]
+        .with_context(active_test=False)
+        .search([("pan_configuration_id", "!=", False)])
+    )
+    env.flush_all()
+    if mailings:
+        # Sent, to nobody. By SQL: the model refuses it for as long as the module is here.
+        env.cr.execute(
+            """UPDATE mailing_mailing
+                  SET state = 'done', kpi_mail_required = FALSE, mailing_domain = %s,
+                      sent_date = COALESCE(sent_date, %s)
+                WHERE id IN %s""",
+            ("[(0, '=', 1)]", fields.Datetime.now(), tuple(mailings.ids)),
+        )
+        env.invalidate_all()
+
+    env.ref(
+        "mass_mailing.mailing_mailing_action_mail"
+    ).domain = "[('mailing_type', '=', 'mail')]"
+    env.ref(INTAKE).write({"interval_number": 6, "interval_type": "hours"})
+    env.ref("mass_mailing.group_mass_mailing_user").implied_ids = [
+        Command.unlink(env.ref("automation_oca.group_automation_manager").id)
+    ]

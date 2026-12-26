@@ -1,0 +1,23 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+{
+    "name": "Open Marketing Automation",
+    "summary": "Campaigns that send mailings, follow up on who opened or clicked, and plan activities by themselves",
+    "version": "19.0.1.0.0",
+    "category": "Marketing",
+    "author": "Pantalytics B.V.",
+    "website": "https://github.com/pantalytics/odoo-open-marketing-automation",
+    "license": "LGPL-3",
+    "depends": ["automation_oca", "mass_mailing"],
+    "data": [
+        "security/pan_marketing_automation_security.xml",
+        "security/ir.model.access.csv",
+        "data/mailing_actions.xml",
+        "views/automation_configuration_views.xml",
+        "views/automation_record_views.xml",
+    ],
+    "post_init_hook": "post_init_hook",
+    "uninstall_hook": "uninstall_hook",
+    "installable": True,
+    "application": True,
+}

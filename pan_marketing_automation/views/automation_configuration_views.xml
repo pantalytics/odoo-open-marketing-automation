@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="automation_configuration_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.form.pan</field>
+        <field name="model">automation.configuration</field>
+        <field name="inherit_id" ref="automation_oca.automation_configuration_form_view" />
+        <field name="arch" type="xml">
+            <button name="start_automation" position="attributes">
+                <attribute name="invisible">state not in ('draft', 'done')</attribute>
+            </button>
+            <button name="back_to_draft" position="after">
+                <button type="object" name="update_participants" string="Update Participants" invisible="not pan_outdated_count" />
+            </button>
+            <field name="tag_ids" position="after">
+                <field name="pan_user_id" />
+                <field name="company_id" groups="base.group_multi_company" />
+                <field name="pan_mailing_list_ids" widget="many2many_tags" />
+                <field name="pan_audience_count" />
+                <field name="pan_overdue_count" invisible="not pan_overdue_count" />
+                <field name="pan_outdated_count" invisible="not pan_outdated_count" />
+                <field name="pan_error" invisible="not pan_error" />
+            </field>
+        </field>
+    </record>
+
+    <record id="automation_configuration_step_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.step.form.pan</field>
+        <field name="model">automation.configuration.step</field>
+        <field name="inherit_id" ref="automation_oca.automation_configuration_step_form_view" />
+        <field name="arch" type="xml">
+            <field name="step_type" position="after">
+                <field name="pan_matching_count" />
+                <label for="pan_mailing_id" invisible="step_type != 'mailing'" />
+                <div invisible="step_type != 'mailing'">
+                    <field name="pan_mailing_id" readonly="1" />
+                    <button type="object" name="action_pan_edit_mailing" string="Edit" class="btn-link" />
+                </div>
+                <field name="pan_sent_count" />
+                <field name="pan_opened_count" />
+                <field name="pan_clicked_count" />
+                <field name="pan_replied_count" />
+                <field name="pan_bounced_count" />
+                <field name="pan_failed_count" />
+                <field name="pan_left_out_count" />
+            </field>
+        </field>
+    </record>
+
+    <record id="ir_actions_server_view_form" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.pan</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form" />
+        <field name="arch" type="xml">
+            <field name="group_ids" position="after">
+                <field name="pan_in_campaigns" />
+            </field>
+        </field>
+    </record>
+</odoo>
