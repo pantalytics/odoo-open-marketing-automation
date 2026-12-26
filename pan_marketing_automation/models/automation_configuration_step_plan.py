@@ -19,6 +19,7 @@ EVENTS = {
     "mail_click": ("click", True),
     "mail_not_clicked": ("click", False),
     "mail_bounce": ("bounce", True),
+    "mail_confirm": ("confirm", True),
     "activity_done": ("done", True),
     "activity_cancel": ("cancel", True),
     "activity_not_done": ("done", False),

@@ -13,7 +13,7 @@ from odoo.tools import mute_logger
 from .common import CampaignCommon
 
 ENGINE_LOG = (
-    "odoo.addons.pan_marketing_automation.models.automation_configuration_audience"
+    "odoo.addons.pan_marketing_automation.models.automation_configuration_intake"
 )
 
 
@@ -336,3 +336,152 @@ if record.id == {self.contacts[1].id}:
             [("cron_id", "=", cron.id), ("call_at", ">", self.start_time.replace())]
         ).filtered(lambda t: t.call_at.hour == (self.start_time.hour + 2) % 24)
         self.assertEqual(len(later), 1)
+
+    def test_two_records_deleted(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        second = self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        self.go(campaign)
+        planned = self.activities(second)
+        self.contacts[0].unlink()
+        self.contacts[1].unlink()
+        self.work(hours=2)
+        self.assertFalse(campaign.pan_error)
+        self.assertEqual(self.sent_to(), [self.contacts[2].email_formatted])
+        self.assertEqual(
+            planned.record_id.mapped("pan_end_reason"), ["deleted", "deleted", False]
+        )
+
+    def test_ended_participant_has_no_next_activity(self):
+        """Ended without its activities being cancelled, as a batch that runs leaves it:
+        nothing goes out, and the job does not go on for ever."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_activity(campaign, "Next", first)
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            activity = self.activities(first, self.contacts[0])
+            activity.record_id.pan_end_reason = "archived"
+            Step = self.registry["automation.record.step"]
+            claim, claims = Step._pan_claim, []
+
+            def counted(steps, config_step):
+                claims.append(config_step)
+                self.assertLess(len(claims), 10, "The job does not end")
+                return claim(steps, config_step)
+
+            with patch.object(Step, "_pan_claim", counted):
+                self.job()
+        self.assertEqual(len(self._mails), 2)
+        self.assertEqual(
+            (activity.state, activity.pan_reason), ("cancel", "Record archived")
+        )
+        activity.record_id.pan_end_reason = "removed"
+        activity._pan_set_state("done")
+        self.assertFalse(activity._pan_create_children())
+
+    def test_broken_activity_filter(self):
+        """The other branches go on, and the error stays for as long as it is there."""
+        campaign = self.make_campaign()
+        broken = self.add_mailing(campaign, "Broken")
+        good = self.add_mailing(campaign, "Good")
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            broken.sudo().domain = "[('x_gone', '=', 1)]"
+            with mute_logger(ENGINE_LOG):
+                self.job()
+        self.assertEqual(set(self.activities(good).mapped("state")), {"done"})
+        self.assertEqual(set(self.activities(broken).mapped("state")), {"scheduled"})
+        self.assertIn("Broken: ", campaign.pan_error)
+        with self.after(hours=1):
+            self.intake()
+        self.assertTrue(campaign.pan_error, "Another job does not clear it")
+        broken.domain = "[]"
+        self.work(hours=1)
+        self.assertEqual(len(self._mails), 3)
+        self.assertFalse(campaign.pan_error)
+
+    def test_error_of_a_deleted_activity(self):
+        campaign = self.make_campaign()
+        broken = self.add_mailing(campaign, "Broken")
+        self.add_mailing(campaign, "Good")
+        with self.after(), self.outbox(), mute_logger(ENGINE_LOG):
+            campaign.start_automation()
+            self.intake()
+            broken.sudo().domain = "[('x_gone', '=', 1)]"
+            self.job()
+        self.assertTrue(campaign.pan_error)
+        broken.unlink()
+        self.assertFalse(campaign.pan_error)
+
+    def test_sent_from_the_list_of_emails(self):
+        """A failed mail that Odoo sent after all is done: no second one with Retry."""
+        campaign = self.on_template()
+        step = campaign.automation_step_ids
+        out_of_order = self.mock_send_email_delivery_exception(
+            [self.contacts[1].email_formatted], "Out of order"
+        )
+        with (
+            self.after(),
+            self.outbox(),
+            out_of_order,
+            mute_logger("odoo.addons.mail.models.mail_mail"),
+        ):
+            campaign.start_automation()
+            self.intake()
+            self.job()
+        failed = self.activities(step, self.contacts[1])
+        self.assertEqual(failed.state, "error")
+        mail = self.env["mail.mail"].search([("pan_record_step_id", "=", failed.id)])
+        with self.after(hours=1), self.outbox():
+            mail.mark_outgoing()
+            mail.send()
+        self.assertEqual(len(self._mails), 1)
+        self.assertEqual(failed.state, "done")
+        with self.assertRaises(UserError):
+            failed.retry()
+
+    def on_template(self):
+        campaign = self.make_campaign()
+        template = self.env["mail.template"].create(
+            {
+                "name": "Follow up",
+                "model_id": campaign.model_id.id,
+                "subject": "Hello",
+                "body_html": "<p>Hello</p>",
+                "email_to": "{{ object.email }}",
+                "use_default_to": False,
+            }
+        )
+        self.add_step(
+            campaign, "Follow up", step_type="mail", mail_template_id=template.id
+        )
+        return campaign
+
+    def test_expired_is_not_due(self):
+        """Also when it expires between two batches of one run."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First", expiry=True, expiry_interval=1)
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+        Step = self.registry["automation.record.step"]
+        with self.after(hours=2), self.outbox(), patch.object(Step, "_pan_expire"):
+            self.job()
+        self.assertEqual(self._mails, [])
+        self.assertEqual(set(self.activities(first).mapped("state")), {"scheduled"})
+
+    def test_wakes_the_job_once_a_batch(self):
+        campaign = self.make_campaign()
+        first = self.add_action(campaign, "First", "pass")
+        self.add_activity(campaign, "Second", first, trigger_interval=2)
+        Step = self.registry["automation.record.step"]
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            with patch.object(Step, "_pan_trigger_cron") as wake:
+                self.job()
+        self.assertEqual(set(self.activities(first).mapped("state")), {"done"})
+        self.assertEqual(wake.call_count, 1)

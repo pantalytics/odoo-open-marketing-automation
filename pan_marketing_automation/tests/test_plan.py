@@ -283,3 +283,28 @@ class TestPlan(CampaignCommon):
         )
         with self.assertRaises(ValidationError):
             campaign.field_id = not_stored
+
+    def test_click_after_it_expired(self):
+        """Clicked before the job came by to expire it."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        call = self.add_activity(
+            campaign, "Call", first, "mail_click", expiry=True, expiry_interval=2
+        )
+        self.go(campaign)
+        self.click(first, self.contacts[0], hours=3)
+        self.assertEqual(self.activities(call, self.contacts[0]).state, "expired")
+
+    def test_retry_what_expired(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First", expiry=True, expiry_interval=1)
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+        self.work(hours=2)
+        activity = self.activities(first, self.contacts[0])
+        self.assertEqual(activity.state, "expired")
+        with self.after(hours=3), self.outbox():
+            activity.with_user(self.user_marketing).retry()
+            self.job()
+        self.assertEqual(activity.state, "done", "A person asked for it")

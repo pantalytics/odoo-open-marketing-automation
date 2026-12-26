@@ -16,15 +16,6 @@ class MailingTrace(models.Model):
         readonly=True,
     )
 
-    def set_sent(self, domain=None):
-        traces = super().set_sent(domain=domain)
-        # A mail that failed and was sent again from the list of emails.
-        failed = traces.pan_record_step_id.sudo().filtered(
-            lambda step: step.state == "error"
-        )
-        failed._pan_finish()._trigger_activities()
-        return traces
-
     def set_opened(self, domain=None):
         traces = super().set_opened(domain=domain)
         traces.pan_record_step_id.sudo()._set_mail_open()

@@ -82,11 +82,15 @@
         </t>
     </template>
 
-    <template id="confirmed_page" name="Address Confirmed">
+    <template id="confirm_page" name="Confirm Address">
         <t t-call="mass_mailing.layout">
             <div class="container text-center py-5">
-                <h1>Thank you</h1>
-                <p>Your email address is confirmed.</p>
+                <h1 t-if="confirmed">Thank you, your email address is confirmed</h1>
+                <form t-else="" method="post">
+                    <h1>Confirm your email address</h1>
+                    <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
+                    <button type="submit" class="btn btn-primary btn-lg mt-3">Confirm</button>
+                </form>
             </div>
         </t>
     </template>

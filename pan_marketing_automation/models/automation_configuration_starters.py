@@ -5,6 +5,8 @@ from markupsafe import Markup
 from odoo import api, models
 from odoo.exceptions import UserError
 
+from .mail_render_mixin import CONFIRM
+
 MODULE = "pan_marketing_automation"
 # In a mail's template: becomes the name of the recipient.
 NAME = Markup("%%NAME%%")
@@ -109,7 +111,7 @@ class AutomationConfiguration(models.Model):
                 "mailing.list", "starter_list_confirmed", {"name": _("Confirmed")}
             ).id,
             parent_id=first.id,
-            trigger_type="mail_click",
+            trigger_type="mail_confirm",
         )
 
     def _pan_starter_tag(self):
@@ -179,7 +181,7 @@ class AutomationConfiguration(models.Model):
             {
                 "company": company,
                 "site": company.website or base_url,
-                "confirm_url": f"{base_url}/campaign/confirmed",
+                "confirm_url": f"{base_url}{CONFIRM}",
                 "name": NAME,
             },
         )

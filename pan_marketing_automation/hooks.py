@@ -16,6 +16,19 @@ def uninstall_hook(env):
         env["automation.configuration"].with_context(active_test=False).search([])
     )
     campaigns.filtered(lambda c: c.state in ("periodic", "ondemand")).state = "done"
+    # By OCA's job these would run after all.
+    env["automation.record.step"].search(
+        [("state", "in", ("scheduled", "running"))]
+    )._pan_cancel(False)
+    # The OCA's module does not know this trigger.
+    env["automation.configuration.step"].with_context(active_test=False).search(
+        [("trigger_type", "=", "mail_confirm")]
+    ).trigger_type = "mail_click"
+    env.flush_all()
+    env.cr.execute(
+        "UPDATE automation_record_step SET trigger_type = 'mail_click'"
+        " WHERE trigger_type = 'mail_confirm'"
+    )
     env["mail.mail"].search(
         [("pan_record_step_id", "!=", False), ("state", "=", "outgoing")]
     ).write({"state": "cancel"})

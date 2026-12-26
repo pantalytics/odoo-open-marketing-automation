@@ -29,6 +29,23 @@ class MailMail(models.Model):
             email_ids=email_ids, batch_size=batch_size
         )
 
+    def _postprocess_sent_message(
+        self, success_pids, success_emails, failure_reason=False, failure_type=None
+    ):
+        """A mail that failed and was sent again from Odoo's Emails is done: a retry in
+        the campaign would send it twice."""
+        steps = self.sudo().pan_record_step_id
+        result = super()._postprocess_sent_message(
+            success_pids,
+            success_emails,
+            failure_reason=failure_reason,
+            failure_type=failure_type,
+        )
+        if not failure_type:
+            failed = steps.filtered(lambda step: step.state in ("error", "cancel"))
+            failed._pan_finish()._trigger_activities()
+        return result
+
     def _prepare_outgoing_list(self, mail_server=False, doc_to_followers=None):
         """The last step before the mail server is called. Odoo has marked the mail as
         failed by now; committing that is what makes a crash leave a trace."""

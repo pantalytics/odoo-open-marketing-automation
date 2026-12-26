@@ -17,7 +17,12 @@ class TestUninstall(CampaignCommon):
         return campaign, first, second
 
     def test_uninstall_hook(self):
-        campaign, first, second = self.running_campaign()
+        campaign = self.running_campaign()[0]
+        stopped = self.activities(self.running_campaign()[2])
+        stopped.configuration_id.done_automation()
+        first, second = campaign.automation_step_ids
+        confirmed = self.add_activity(campaign, "Confirmed", first, "mail_confirm")
+        campaign.update_participants()
         mailings = first.pan_mailing_id | second.pan_mailing_id
         group = self.env.ref("mass_mailing.group_mass_mailing_user")
         manager = self.env.ref("automation_oca.group_automation_manager")
@@ -27,6 +32,12 @@ class TestUninstall(CampaignCommon):
         uninstall_hook(self.env)
         campaign, first, mailings = campaign.sudo(), first.sudo(), mailings.sudo()
         self.assertEqual(campaign.state, "done")
+        self.assertEqual(set(self.activities(second).mapped("state")), {"cancel"})
+        self.assertEqual(set(stopped.mapped("state")), {"cancel"})
+        self.assertEqual(confirmed.sudo().trigger_type, "mail_click")
+        self.assertEqual(
+            self.activities(confirmed).mapped("trigger_type"), ["mail_click"] * 3
+        )
         self.assertEqual(mailings.mapped("state"), ["done", "done"])
         self.assertEqual(mailings.mapped("kpi_mail_required"), [False, False])
         for mailing in mailings:

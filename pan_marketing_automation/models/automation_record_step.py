@@ -6,7 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.tools import SQL
 
-MAIL_EVENTS = ("open", "click", "reply", "bounce")
+MAIL_EVENTS = ("open", "click", "reply", "bounce", "confirm")
 
 
 def _stop_running(steps):
@@ -40,6 +40,7 @@ class AutomationRecordStep(models.Model):
     pan_not_sent = fields.Boolean(
         readonly=True, help="The mail was left out, not failed."
     )
+    pan_confirmed_on = fields.Datetime("Confirmed On", readonly=True)
     pan_trace_ids = fields.One2many(
         "mailing.trace", "pan_record_step_id", string="Traces"
     )
@@ -148,7 +149,11 @@ class AutomationRecordStep(models.Model):
                 )
             if step.record_id.pan_end_reason:
                 raise UserError(self.env._("This participant has left the campaign."))
-        steps._pan_plan_again(fields.Datetime.now())
+        now = fields.Datetime.now()
+        steps.filtered(
+            lambda s: s.expiry_date and s.expiry_date <= now
+        ).expiry_date = False
+        steps._pan_plan_again(now)
         steps._trigger_activities()
 
     def action_pan_retry(self):
@@ -218,6 +223,18 @@ class AutomationRecordStep(models.Model):
         self._pan_fail(self._pan_cut_off_text())
         self.write({"pan_interrupted": True})
 
+    def _pan_cancel_ended(self):
+        """Nothing more for who left the campaign. Returns those."""
+        ended = self.filtered("record_id.pan_end_reason")
+        labels = dict(
+            ended.record_id._fields["pan_end_reason"]._description_selection(self.env)
+        )
+        for reason, steps in ended.grouped(
+            lambda s: s.record_id.pan_end_reason
+        ).items():
+            steps._pan_cancel(labels[reason])
+        return ended
+
     def _pan_not_sent(self, reason):
         """The mail is left out for a reason that is no error. What comes after this
         activity goes on, what waits for the mail does not: it never went."""
@@ -235,11 +252,10 @@ class AutomationRecordStep(models.Model):
                 trace.trace_status in ("outgoing", "process", "error", "cancel")
             )
         ).unlink()
-        self.write(
+        (self - self._pan_cancel_ended()).write(
             {
                 "state": "scheduled",
                 "scheduled_date": date,
-                "expiry_date": False,
                 "pan_reason": False,
                 "pan_run": 0,
                 "pan_not_sent": False,
@@ -272,6 +288,7 @@ class AutomationRecordStep(models.Model):
             "open": trace.open_datetime or self.mail_opened_on,
             "click": trace.links_click_datetime or self.mail_clicked_on,
             "reply": trace.reply_datetime or self.mail_replied_on,
+            "confirm": self.pan_confirmed_on,
             "done": self.activity_done_on,
             "cancel": self.activity_cancel_on,
         }
@@ -326,7 +343,9 @@ class AutomationRecordStep(models.Model):
             if listens is None:
                 continue
             if waits and listens == event:
-                if not child.scheduled_date:
+                if child.expiry_date and child.expiry_date <= now:
+                    child._expiry()
+                elif not child.scheduled_date:
                     record = child.record_id._pan_records().get(child.record_id.res_id)
                     if record is not None:
                         child.write(
@@ -370,6 +389,14 @@ class AutomationRecordStep(models.Model):
         steps = self.exists()
         steps.mail_status = "bounce"
         steps._pan_on_event("bounce")
+
+    def _pan_confirm(self):
+        """The button on the page of the confirm link in this activity's mail."""
+        steps = self.exists()
+        steps.filtered(
+            lambda s: not s.pan_confirmed_on
+        ).pan_confirmed_on = fields.Datetime.now()
+        steps._pan_on_event("confirm")
 
     def _set_activity_done(self):
         super()._set_activity_done()

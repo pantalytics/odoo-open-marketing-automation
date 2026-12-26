@@ -21,6 +21,7 @@ class MailComposeMessage(models.TransientModel):
             if vals is None:
                 continue
             vals["pan_record_step_id"] = step.id
+            vals["body_html"] = step._pan_with_confirm(vals.get("body_html") or "")
             if step.step_type == "mail":  # OCA's tracking of opens and clicks
                 vals["automation_record_step_id"] = step.id
             for command in vals.get("mailing_trace_ids") or []:
@@ -28,11 +29,11 @@ class MailComposeMessage(models.TransientModel):
         return result
 
     def _get_optout_emails(self, mail_values_dict):
-        """Who unsubscribed from the campaign's mailing lists, whatever the audience is.
+        """Who unsubscribed from the campaign's mailing lists, its filter's as well.
         As Odoo: somebody still on another of these lists stays."""
         emails = super()._get_optout_emails(mail_values_dict)
         campaign = self._pan_from_context("pan_campaign")
-        lists = campaign.sudo().pan_mailing_list_ids if campaign else None
+        lists = campaign._pan_lists() if campaign else None
         addresses = self._pan_addresses(mail_values_dict) if lists else None
         if not addresses:
             return emails

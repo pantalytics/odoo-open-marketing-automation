@@ -106,6 +106,8 @@ class AutomationConfigurationStep(models.Model):
         steps = self | self.search([("id", "child_of", self.ids)])
         steps.check_access("unlink")
         mailings = steps.sudo().pan_mailing_id
+        for step in steps:
+            step.configuration_id.sudo()._pan_note_error(f"step_{step.id}")
         self.env["automation.record.step"].sudo().search(
             [("configuration_step_id", "in", steps.ids), ("state", "=", "scheduled")]
         )._pan_cancel(self.env._("The activity was deleted"))

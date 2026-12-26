@@ -1,11 +1,13 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from contextlib import contextmanager
+from datetime import timedelta
 from unittest.mock import patch
 
 import psycopg2
+from freezegun import freeze_time
 
-from odoo import SUPERUSER_ID, api
+from odoo import SUPERUSER_ID, api, fields
 from odoo.addons.base.models.ir_mail_server import IrMail_Server
 from odoo.addons.pan_marketing_automation.models import (
     automation_record_step_engine as engine,
@@ -272,3 +274,43 @@ if record.name == 'Contact 3':
         self.assertFalse(self.campaign.pan_error)
         self.job()
         self.assertEqual(len(self.sent), 12)
+
+    def test_taken_out_while_it_sends(self):
+        step = self.add_mailing(self.campaign, "First")
+        self.begin()
+        last = self.activities(step)[4]
+
+        def take_out():
+            with self.other() as env:
+                env["automation.record"].browse(last.record_id.id).action_pan_remove()
+
+        self.on_send[2] = take_out
+        self.job()
+        self.assertEqual(len(self.sent), 11)
+        self.campaign.done_automation()
+        self.campaign.start_automation()
+        self.env.cr.commit()
+        self.job()
+        self.assertEqual(len(self.sent), 11)
+        self.assertEqual(self.states(step), {"done": 11, "cancel": 1})
+        self.assertEqual(last.pan_reason, "Taken out by hand")
+
+    def test_expires_while_the_campaign_is_stopped(self):
+        step = self.add_mailing(self.campaign, "First", expiry=True, expiry_interval=1)
+        self.begin()
+
+        def stop():
+            with self.other() as env:
+                env["automation.configuration"].browse(
+                    self.campaign.id
+                ).done_automation()
+
+        self.on_send[2] = stop
+        self.job()
+        self.assertEqual(self.states(step), {"done": 2, "scheduled": 10})
+        self.campaign.start_automation()
+        self.env.cr.commit()
+        with freeze_time(fields.Datetime.now() + timedelta(hours=2)):
+            self.job()
+        self.assertEqual(len(self.sent), 2)
+        self.assertEqual(self.states(step), {"done": 2, "expired": 10})

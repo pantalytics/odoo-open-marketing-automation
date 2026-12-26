@@ -199,7 +199,7 @@ class TestAudience(CampaignCommon):
         self.make_contacts(5, start=10)
         campaign = self.make_campaign()
         self.add_mailing(campaign, "First")
-        module = "odoo.addons.pan_marketing_automation.models.automation_configuration_audience"
+        module = "odoo.addons.pan_marketing_automation.models.automation_configuration_intake"
         with self.after(), patch(f"{module}.INTAKE_BATCH", 3):
             campaign.start_automation()
             self.intake()

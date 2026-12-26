@@ -13,7 +13,7 @@ class TestBuild(CampaignCommon):
         campaign = self.make_campaign()
         step = self.add_mailing(campaign, "First")
         self.assertEqual(
-            set(step.trigger_child_types),
+            set(step._pan_next_types()),
             {
                 "after_step",
                 "mail_open",

@@ -22,7 +22,7 @@ class AutomationRecord(models.Model):
     pan_unsubscribed = fields.Boolean("Unsubscribed", readonly=True)
 
     _pan_once = models.UniqueIndex(
-        "(configuration_id, model, res_id) WHERE is_test IS NOT TRUE AND res_id IS NOT NULL",
+        "(configuration_id, model, res_id) WHERE is_test IS NOT TRUE AND res_id <> 0",
         "This record is in the campaign already.",
     )
 
@@ -132,12 +132,16 @@ class AutomationRecord(models.Model):
         if reason == "deleted":
             vals.update(is_orphan_record=True, res_id=False)
         participants.write(vals)
-        label = dict(self._fields["pan_end_reason"]._description_selection(self.env))[
-            reason
-        ]
         participants.automation_step_ids.filtered(
             lambda step: step.state == "scheduled"
-        )._pan_cancel(label)
+        )._pan_cancel_ended()
+        participants._pan_take_back()
+
+    def _pan_take_back(self):
+        """Their mails that wait in a batch that is going out now."""
+        if self:
+            Step = self.env["automation.record.step"]
+            Step._pan_take_back(SQL("s.record_id IN %s", tuple(self.ids)))
 
     def _pan_opt_out(self):
         """No more mails for these participants. What does not send a mail goes on."""
@@ -147,6 +151,7 @@ class AutomationRecord(models.Model):
             lambda step: step.state == "scheduled" and step.step_type in types
         )
         planned._pan_not_sent(self.env._("Opted Out"))
+        self._pan_take_back()
 
     def _pan_records(self):
         """The records of these participants that exist, by id."""

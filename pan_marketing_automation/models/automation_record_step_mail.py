@@ -1,16 +1,19 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import logging
+import re
 import smtplib
 import traceback
 from datetime import timedelta
 
 import psycopg2
 
-from odoo import api, fields, models, modules
+from odoo import api, fields, models, modules, tools
 from odoo.exceptions import UserError
+from odoo.tools import SQL
 
 from .automation_record_step_engine import CONFLICTS
+from .mail_render_mixin import CONFIRM
 
 _logger = logging.getLogger(__name__)
 
@@ -96,6 +99,27 @@ class AutomationRecordStep(models.Model):
                 self._pan_rollback_if_broken()
             going._pan_settle_surely()
 
+    @api.model
+    def _pan_take_back(self, whose):
+        """Cancel the mails that wait for the mail server in a batch that is going out
+        now. The batch reads each mail again before it sends it.
+
+        :param whose: SQL condition on the activity ``s``
+        """
+        self.env["mail.mail"].flush_model()
+        self.flush_model()
+        self.env.cr.execute(
+            SQL(
+                """UPDATE mail_mail SET state = 'cancel' WHERE id IN (
+                       SELECT m.id FROM mail_mail m
+                         JOIN automation_record_step s ON s.id = m.pan_record_step_id
+                        WHERE %s AND s.state = 'running' AND m.state = 'outgoing'
+                          FOR UPDATE OF m SKIP LOCKED)""",
+                whose,
+            )
+        )
+        self.env["mail.mail"].invalidate_model(["state"])
+
     def _pan_stop_when_halted(self, _mail_ids):
         """After each mail: when the campaign was stopped, the rest stays here."""
         if not self[:1]._pan_still_wanted():
@@ -131,16 +155,27 @@ class AutomationRecordStep(models.Model):
         composer = config_step._pan_composer(env, self.record_id.mapped("res_id"))
         composer.with_context(pan_record_steps=self)._action_send_mail()
 
+    def _pan_confirm_token(self):
+        self.ensure_one()
+        return tools.hmac(
+            self.env(su=True), "pan_marketing_automation-confirm", self.id
+        )
+
+    def _pan_with_confirm(self, body):
+        """The mail's text with the confirm link of this participant."""
+        path = f"{CONFIRM}/{self.id}/{self._pan_confirm_token()}"
+        return type(body)(re.sub(f"{CONFIRM}(?=[\"'])", path, str(body)))
+
     def _pan_leave_out(self):
         """Who Odoo leaves out: blacklist, opt-out, no address, had it already."""
         Mail = self.env["mail.mail"].sudo()
         mails = Mail.search([("pan_record_step_id", "in", self.ids)])
-        reasons = {
+        failures = {
             mail.pan_record_step_id: mail.failure_type
             for mail in mails
             if mail.state in ("cancel", "exception")
         }
-        reasons.update(
+        failures.update(
             {
                 trace.pan_record_step_id: trace.failure_type
                 for trace in self.pan_trace_ids
@@ -152,8 +187,11 @@ class AutomationRecordStep(models.Model):
             ._fields["failure_type"]
             ._description_selection(self.env)
         )
-        for step, failure_type in reasons.items():
-            step._pan_not_sent(labels.get(failure_type) or self.env._("Not sent"))
+        for failure_type in set(failures.values()):
+            steps = self.filtered(
+                lambda s, kind=failure_type: s in failures and failures[s] == kind
+            )
+            steps._pan_not_sent(labels.get(failure_type) or self.env._("Not sent"))
 
     # ------------------------------------------------------------
     # Settle
@@ -274,5 +312,6 @@ class AutomationRecordStep(models.Model):
             subject=self.env._("[TEST] %s", vals.get("subject") or ""),
             auto_delete=True,
             is_notification=False,
+            body_html=self._pan_with_confirm(vals.get("body_html") or ""),
         )
         self.env["mail.mail"].sudo().create(vals).send(raise_exception=True)

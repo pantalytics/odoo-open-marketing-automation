@@ -184,3 +184,37 @@ class TestOptOut(CampaignCommon, HttpCase):
         )
         done = self.activities(step, member)
         self.assertEqual((done.state, done.mail_status), ("done", "sent"))
+
+    def test_list_in_the_filter_only(self):
+        """Its opt-outs count as well, by its id, its name or a field of it."""
+        out, member = self.make_members(self.news, 2)
+        out.subscription_ids.opt_out = True
+        self.news.name = "Gazette of the Test"
+        for domain in (
+            f"[('list_ids', 'in', [{self.news.id}])]",
+            "[('list_ids', 'ilike', 'Gazette of the Test')]",
+            f"[('list_ids', 'any', [('id', '=', {self.news.id})])]",
+            f"['|', ('id', '=', 0), ('subscription_ids.list_id', '=', {self.news.id})]",
+        ):
+            with self.subTest(domain):
+                campaign = self.on_lists(editable_domain=domain, pan_all_contacts=True)
+                self.assertEqual(campaign._pan_lists(), self.news)
+                step = self.add_mailing(campaign, "First")
+                self.go(campaign)
+                self.assertEqual(self.sent_to(), member.mapped("email"))
+                self.assertEqual(self.activities(step, out).pan_reason, "Opted Out")
+                campaign.done_automation()
+
+    def test_pages_of_another_company(self):
+        other = self.env["res.company"].create({"name": "Other Company"})
+        self.user_marketing.company_ids += other
+        campaign, _first, _second, _tag = self.series()
+        campaign.company_id = other
+        self.go(campaign)
+        body = self._mails[0]["body"]
+        url = re.search(
+            r'href="https?://[^/]+(/mailing/\d+/confirm_unsubscribe[^"]+)"', body
+        )
+        path = url.group(1).replace("&amp;", "&")
+        for page in (path, path.replace("confirm_unsubscribe", "unsubscribe")):
+            self.assertIn(f"company_logo?company={other.id}", self.url_open(page).text)

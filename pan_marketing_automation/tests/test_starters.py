@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
+
 from odoo.exceptions import UserError
 from odoo.tests import HttpCase, tagged
 
@@ -67,7 +69,9 @@ class TestStarters(CampaignCommon):
         contact, silent = self.make_members(self.news, 2)
         self.go(campaign)
         first = campaign.automation_step_ids.filtered(lambda s: not s.parent_id)
-        self.click(first, contact, hours=1)
+        self.assertNotIn("/r/", self._mails[0]["body"].split("Yes, this")[0][-600:])
+        with self.after(hours=1):
+            self.activities(first, contact)._pan_confirm()
         self.work(hours=2)
         self.env.invalidate_all()
         self.assertEqual(sorted(contact.list_ids.mapped("name")), ["Confirmed", "News"])
@@ -123,8 +127,105 @@ class TestStarters(CampaignCommon):
 
 
 @tagged("post_install", "-at_install", "pan_marketing_automation")
-class TestConfirmedPage(HttpCase):
-    def test_page(self):
-        page = self.url_open("/campaign/confirmed")
+class TestConfirm(CampaignCommon, HttpCase):
+    """The link of the starter campaign Double Opt-in."""
+
+    def setUp(self):
+        super().setUp()
+        self.news = self.env["mailing.list"].create({"name": "News"})
+        self.member, self.silent = self.make_members(self.news, 2)
+        campaigns = self.env["automation.configuration"].with_user(self.user_marketing)
+        key = "double_opt_in"
+        self.campaign = campaigns.browse(campaigns.pan_create_starter(key)["res_id"])
+        self.campaign.write(
+            {"pan_mailing_list_ids": self.news.ids, "pan_only_new": False}
+        )
+        self.first = self.campaign.automation_step_ids.filtered(
+            lambda s: not s.parent_id
+        )
+
+    def link(self, member):
+        mail = next(m for m in self._mails if member.email in m["email_to"][0])
+        found = re.search(
+            r'href="https?://[^/]+(/campaign/confirm/[^"]+)"', mail["body"]
+        )
+        self.assertTrue(found, mail["body"])
+        return found.group(1)
+
+    def confirm(self, path):
+        page = self.url_open(path)
         self.assertEqual(page.status_code, 200)
-        self.assertIn("Thank you", page.text)
+        token = re.search(r'name="csrf_token" value="([^"]+)"', page.text).group(1)
+        return self.url_open(path, data={"csrf_token": token})
+
+    def test_the_button_confirms(self):
+        self.go(self.campaign)
+        path = self.link(self.member)
+        self.assertNotEqual(path, self.link(self.silent))
+        page = self.url_open(path)
+        self.assertIn("Confirm your email address", page.text)
+        self.env.invalidate_all()
+        activity = self.activities(self.first, self.member)
+        self.assertFalse(activity.pan_confirmed_on, "Opening the link is not enough")
+        self.assertIn("Thank you", self.confirm(path).text)
+        self.env.invalidate_all()
+        self.assertTrue(activity.pan_confirmed_on)
+        self.work(hours=1)
+        self.env.invalidate_all()
+        self.assertEqual(
+            sorted(self.member.list_ids.mapped("name")), ["Confirmed", "News"]
+        )
+        self.assertEqual(self.silent.list_ids, self.news)
+        self.assertEqual(self.confirm(path).status_code, 200, "Once more")
+
+    def test_guessed_link(self):
+        """Nor does the click that Odoo counts on any link."""
+        self.go(self.campaign)
+        path = self.link(self.member)
+        other = self.activities(self.first, self.silent)
+        _empty, base, name, _id, token = path.split("/")
+        self.assertEqual(
+            self.url_open(f"/{base}/{name}/{other.id}/{token}").status_code, 404
+        )
+        other._set_mail_clicked()
+        self.work(hours=1)
+        self.env.invalidate_all()
+        self.assertEqual(self.silent.list_ids, self.news)
+
+    def test_page_of_the_company(self):
+        other = self.env["res.company"].create({"name": "Other Company"})
+        self.user_marketing.company_ids += other
+        self.campaign.company_id = other
+        self.go(self.campaign)
+        page = self.url_open(self.link(self.member)).text
+        self.assertIn(f"company_logo?company={other.id}", page)
+
+    def test_in_the_browser(self):
+        """The page with the mail has the link of this recipient too."""
+        self.go(self.campaign)
+        mailing = self.first.sudo().pan_mailing_id
+        url = mailing._get_view_url(self.member.email, self.member.id)
+        page = self.url_open(re.sub(r"^https?://[^/]+", "", url))
+        self.assertIn(self.link(self.member), page.text)
+
+    def test_mail_of_a_test(self):
+        wizard = self.env["automation.configuration.test"].create(
+            {
+                "configuration_id": self.campaign.id,
+                "resource_ref": f"mailing.contact,{self.member.id}",
+            }
+        )
+        wizard.test_record()
+        step = self.env["automation.record.step"].search(
+            [("configuration_id", "=", self.campaign.id), ("is_test", "=", True)]
+        )
+        with self.outbox():
+            step.run()
+        self.confirm(self.link(self.env.user))
+        self.env.invalidate_all()
+        self.assertTrue(step.child_ids.scheduled_date)
+
+    def test_offered_where_the_mail_has_the_link(self):
+        self.assertIn("mail_confirm", self.first._pan_next_types())
+        self.first.pan_mailing_id.body_html = "<p>Hello</p>"
+        self.assertNotIn("mail_confirm", self.first._pan_next_types())

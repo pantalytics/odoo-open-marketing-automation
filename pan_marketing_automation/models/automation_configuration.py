@@ -13,12 +13,14 @@ class AutomationConfiguration(models.Model):
     _inherit = "automation.configuration"
 
     is_periodic = fields.Boolean(default=True)
+    company_id = fields.Many2one(default=lambda self: self._pan_default_company())
     state = fields.Selection(copy=False)
     pan_user_id = fields.Many2one(
         "res.users",
         string="Responsible",
         default=lambda self: self.env.user,
         domain=[("share", "=", False)],
+        copy=False,
         tracking=True,
         help="The campaign runs with this user's language, time zone and access rights.",
     )
@@ -32,10 +34,15 @@ class AutomationConfiguration(models.Model):
     pan_utm_campaign_id = fields.Many2one(
         "utm.campaign", string="UTM Campaign", copy=False, readonly=True
     )
-    pan_error = fields.Text("Error", copy=False, readonly=True)
     pan_overdue_count = fields.Integer(
         "Overdue Activities", compute="_compute_pan_overdue_count"
     )
+
+    @api.model
+    def _pan_default_company(self):
+        """With several companies the one somebody works in: its records, its name."""
+        several = self.env["res.company"].sudo().search_count([], limit=2) > 1
+        return self.env.company if several else False
 
     @api.depends("state", "active")
     def _compute_pan_overdue_count(self):
@@ -101,9 +108,46 @@ class AutomationConfiguration(models.Model):
         its new author may not. An administrator may do everything already."""
         if self.env.su or self.env.user._is_system():
             return
-        self.sudo().filtered(lambda c: c.pan_user_id != self.env.user).write(
-            {"pan_user_id": self.env.uid}
+        campaigns = self.sudo().filtered(lambda c: c.pan_user_id != self.env.user)
+        before = [(campaign, campaign._pan_env()) for campaign in campaigns]
+        campaigns.write({"pan_user_id": self.env.uid})
+        for campaign, env in before:
+            campaign._pan_check_sees_all(env)
+
+    def _pan_check_sees_all(self, before):
+        """The responsible reads the participants that the one before (``before``) read:
+        the others would be left out from now on."""
+        now = self._pan_env()
+        self.env.flush_all()
+        participants = SQL(
+            "SELECT res_id FROM automation_record WHERE configuration_id = %s"
+            " AND state = 'run' AND is_test IS NOT TRUE AND res_id <> 0",
+            self.id,
         )
+        readable = [
+            env[self.model].with_context(active_test=False)._search([]).select()
+            if env[self.model].has_access("read")
+            else SQL("SELECT 0")
+            for env in (before, now)
+        ]
+        [(hidden,)] = self.env.execute_query(
+            SQL(
+                "SELECT COUNT(*) FROM ((%s) INTERSECT (%s) EXCEPT (%s)) AS hidden",
+                participants,
+                *readable,
+            )
+        )
+        if hidden:
+            raise UserError(
+                self.env._(
+                    "%(user)s cannot read %(count)s participants of %(campaign)s."
+                    " %(responsible)s or an administrator can change it.",
+                    user=now.user.name,
+                    count=hidden,
+                    campaign=self.name,
+                    responsible=before.user.name,
+                )
+            )
 
     @api.model
     def _pan_check_responsible(self, vals):
@@ -144,7 +188,7 @@ class AutomationConfiguration(models.Model):
             (with_lists & now_running)._pan_check_keeps_list()
         (running - now_running)._pan_halt()
         if now_running - running:
-            now_running.sudo().pan_error = False
+            now_running.sudo().write({"pan_error": False, "pan_errors": False})
             self._pan_trigger_intake()
             self.env["automation.record.step"]._pan_trigger_cron()
         return result
@@ -245,24 +289,9 @@ class AutomationConfiguration(models.Model):
                     raise ValidationError(f"{step.name}: {error}") from error
 
     def _pan_halt(self):
-        """Take back the mails that are waiting for the mail server in a batch that is
-        going out now. The batch reads each mail again before it sends it."""
-        if not self:
-            return
-        self.env["mail.mail"].flush_model()
-        self.env["automation.record.step"].flush_model()
-        self.env.cr.execute(
-            SQL(
-                """UPDATE mail_mail SET state = 'cancel' WHERE id IN (
-                       SELECT m.id FROM mail_mail m
-                         JOIN automation_record_step s ON s.id = m.pan_record_step_id
-                        WHERE s.configuration_id IN %s
-                          AND s.state = 'running' AND m.state = 'outgoing'
-                          FOR UPDATE OF m SKIP LOCKED)""",
-                tuple(self.ids),
-            )
-        )
-        self.env["mail.mail"].invalidate_model(["state"])
+        if self:
+            Step = self.env["automation.record.step"]
+            Step._pan_take_back(SQL("s.configuration_id IN %s", tuple(self.ids)))
 
     # ------------------------------------------------------------
     # Unsubscribe

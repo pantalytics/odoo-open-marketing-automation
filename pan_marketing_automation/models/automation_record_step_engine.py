@@ -12,6 +12,7 @@ import psycopg2.errors
 import psycopg2.extensions
 
 from odoo import api, fields, models, modules
+from odoo.addons.base.models.ir_mail_server import MailDeliveryException
 from odoo.exceptions import UserError
 from odoo.fields import Domain
 from odoo.tools import SQL
@@ -146,11 +147,11 @@ class AutomationRecordStep(models.Model):
         Step = self.sudo()
         Step._pan_recover()
         Step._pan_expire()
-        skipped = self.env["automation.configuration"].sudo()
+        skipped = self.env["automation.configuration.step"].sudo()
         while True:
             groups = Step._read_group(
                 Step._pan_due_domain()
-                & Domain("configuration_id", "not in", skipped.ids),
+                & Domain("configuration_step_id", "not in", skipped.ids),
                 ["configuration_step_id"],
                 ["__count"],
                 order="__count",
@@ -159,13 +160,9 @@ class AutomationRecordStep(models.Model):
                 break
             remaining = sum(count for _step, count in groups)
             for config_step, _count in groups:
-                campaign = config_step.configuration_id
-                if campaign in skipped:
-                    continue
                 processed = Step._pan_run_batch(config_step)
                 if not processed:
-                    skipped |= campaign
-                    processed = 0
+                    skipped |= config_step
                 remaining = max(remaining - processed, 0)
                 if not Step._pan_commit(processed, remaining=remaining):
                     return
@@ -174,9 +171,10 @@ class AutomationRecordStep(models.Model):
             return
 
     def _pan_run_batch(self, config_step):
-        """Run one activity for some of its participants. Returns how many were looked at."""
+        """Run one activity for some of its participants. Returns how many are not due
+        any more: none means that another try has no use."""
         campaign = config_step.configuration_id
-        claimed = campaign._pan_guarded(self._pan_claim, config_step)
+        claimed = campaign._pan_guarded(self._pan_claim, config_step, step=config_step)
         if not claimed:
             return 0
         looked_at, ready = claimed
@@ -203,7 +201,12 @@ class AutomationRecordStep(models.Model):
                 self._pan_rollback_if_broken()
                 self._pan_trigger_cron([fields.Datetime.now() + timedelta(minutes=1)])
                 return 0
-        return len(looked_at)
+        now = fields.Datetime.now()
+        return len(
+            looked_at.filtered(
+                lambda s: s.state != "scheduled" or s.scheduled_date > now
+            )
+        )
 
     # ------------------------------------------------------------
     # 1. Claim
@@ -227,7 +230,7 @@ class AutomationRecordStep(models.Model):
         campaign = config_step.configuration_id
         env = campaign._pan_env()
         Model = env[campaign.model].with_context(active_test=False)
-        steps = self
+        steps = self - self._pan_cancel_ended()
         ids = steps.record_id.mapped("res_id")
         existing = Model.sudo().browse(filter(None, ids)).exists()
 
@@ -341,6 +344,7 @@ class AutomationRecordStep(models.Model):
     def _pan_run_one_by_one(self, method, env):
         """What a server action does can leave the server, so each one is marked as
         started and committed first, and what came of it is committed with its changes."""
+        children = self.browse()
         with self._pan_running():
             for step in self:
                 step.processed_on = fields.Datetime.now()
@@ -351,14 +355,13 @@ class AutomationRecordStep(models.Model):
                 try:
                     with self.env.cr.savepoint():
                         method(step, record)
-                    children = step._pan_finish()
+                    children |= step._pan_finish()
                 except Exception as error:
                     step._pan_after_failure(error)
-                else:
-                    children._trigger_activities()
                 self._pan_checkpoint()
             rest = self.filtered(lambda s: s.state == "running")
             rest._pan_plan_again(fields.Datetime.now())
+            children._trigger_activities()
             self._pan_checkpoint()
 
     def _pan_still_wanted(self):
@@ -380,6 +383,9 @@ class AutomationRecordStep(models.Model):
 
     @api.model
     def _pan_error_text(self, error):
+        if isinstance(error, MailDeliveryException):  # in words, not an error number
+            kinds = self.env["mail.mail"]._fields["failure_type"]
+            return dict(kinds._description_selection(self.env))["mail_smtp"]
         text = (
             str(error.args[0])
             if isinstance(error, UserError) and error.args

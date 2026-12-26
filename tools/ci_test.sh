@@ -96,6 +96,16 @@ PYTHON
   echo "$tag"
 }
 
+# Uninstall the modules for real, and see that nothing they planned goes out after it.
+uninstalled="not tested"
+[[ " ${modules[*]} " == *" pan_marketing_automation "* ]] || uninstalled=""
+test_uninstall() {
+  [[ -n "$uninstalled" ]] && (( code == 0 )) || return 0
+  for _ in 1 2; do
+    uninstalled="$("$@" --no-http --log-level=error <"$here/tools/uninstall_test.py" 2>&1 | tail -20)"
+  done
+}
+
 code=0
 if [[ -n "${ODOO_SRC:-}" ]]; then
   db="marketing_ci_$$"
@@ -103,6 +113,9 @@ if [[ -n "${ODOO_SRC:-}" ]]; then
     --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
     --addons-path="$ODOO_SRC/addons,$here" --http-port="${HTTP_PORT:-18569}" \
     "${odoo_args[@]}" 2>&1 | tee "$log" || code=$?
+  test_uninstall "${ODOO_PYTHON:-python3}" "$ODOO_SRC/odoo-bin" shell -d "$db" \
+    --db_host="${DB_HOST:-localhost}" --db_user="${DB_USER:-odoo}" --db_password="${DB_PASSWORD:-odoo}" \
+    --addons-path="$ODOO_SRC/addons,$here"
   PGPASSWORD="${DB_PASSWORD:-odoo}" dropdb -h "${DB_HOST:-localhost}" -U "${DB_USER:-odoo}" --if-exists "$db" || true
 else
   image="$(image_with_chrome "${ODOO_IMAGE:-odoo:$series}")"
@@ -116,6 +129,9 @@ else
     -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$image" \
     odoo -d ci --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons \
     "${odoo_args[@]}" 2>&1 | tee "$log" || code=$?
+  test_uninstall docker run --rm -i --name "$net-odoo" --network "$net" -v "$here:/mnt/extra-addons:ro" \
+    -e HOST="$net-db" -e USER=odoo -e PASSWORD=odoo "$image" \
+    odoo shell -d ci --addons-path=/usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
 fi
 
 fail() { echo "FAILED: $1"; exit 1; }
@@ -135,3 +151,7 @@ for module in "${modules[@]}"; do
     echo "$module JavaScript: $ran"
   fi
 done
+if [[ -n "$uninstalled" ]]; then
+  [[ "$uninstalled" == *"UNINSTALL OK"* ]] || { echo "$uninstalled"; fail "uninstalling left something to go out."; }
+  echo "uninstall: nothing goes out after it"
+fi

@@ -45,7 +45,7 @@ class SmsComposer(models.TransientModel):
         email address, whatever the audience is. As Odoo: somebody still on another of
         these lists stays."""
         result = super()._get_optout_record_ids(records, recipients_info)
-        lists = self.mailing_id.sudo().pan_configuration_id.pan_mailing_list_ids
+        lists = self.mailing_id.sudo().pan_configuration_id._pan_lists()
         if not lists:
             return result
         people = {

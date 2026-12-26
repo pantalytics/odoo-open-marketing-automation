@@ -4,6 +4,7 @@ from odoo import api, fields, models
 from odoo.exceptions import ValidationError
 
 from .automation_configuration_step_results import RESULTS
+from .mail_render_mixin import CONFIRM
 
 UNITS = [
     ("hours", "Hours"),
@@ -82,10 +83,18 @@ class AutomationConfigurationStep(models.Model):
         """A parent decides what can be waited for. Without one, choose it first."""
         for step in self:
             if step.parent_id:
-                after = list(step.parent_id.trigger_child_types or {})
-                step.pan_trigger_choices = ["start", *after]
+                step.pan_trigger_choices = ["start", *step.parent_id._pan_next_types()]
             else:
                 step.pan_trigger_choices = ["start", "after_step"]
+
+    def _pan_next_types(self):
+        """What can be waited for after this activity. Confirmed: when its mail has the
+        link for it."""
+        self.ensure_one()
+        types = dict(self.trigger_child_types or {})
+        if CONFIRM not in (self.sudo().pan_mailing_id.body_html or ""):
+            types.pop("mail_confirm", None)
+        return types
 
     @api.onchange("parent_id")
     def _onchange_pan_parent(self):
@@ -141,6 +150,14 @@ class AutomationConfigurationStep(models.Model):
         for key, name in names.items():
             if key in types:
                 types[key]["name"] = name
+        types["mail_confirm"] = {
+            **types["mail_click"],
+            "name": self.env._("Confirmed"),
+            "step_type": ["mailing"],
+            "icon": "fa fa-check-square-o",
+            "message_configuration": self.env._("Confirmed"),
+            "message": self.env._("Not confirmed yet"),
+        }
         return types
 
     # ------------------------------------------------------------
@@ -255,7 +272,7 @@ class AutomationConfigurationStep(models.Model):
                     "name": self.env._("After this activity"),
                     "icon": "fa fa-clock-o",
                 }
-                for key, child in (self.trigger_child_types or {}).items()
+                for key, child in self._pan_next_types().items()
             ],
         }
 

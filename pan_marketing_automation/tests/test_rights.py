@@ -1,10 +1,17 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from unittest.mock import patch
+
 from odoo import Command
-from odoo.exceptions import AccessError, UserError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tests import new_test_user, tagged
+from odoo.tools import mute_logger
 
 from .common import CampaignCommon
+
+INTAKE_LOG = (
+    "odoo.addons.pan_marketing_automation.models.automation_configuration_intake"
+)
 
 
 @tagged("post_install", "-at_install", "pan_marketing_automation")
@@ -181,6 +188,96 @@ class TestRights(CampaignCommon):
         self.assertEqual((env.uid, env.su), (self.user_marketing.id, False))
         self.assertEqual(env.context["tz"], "Asia/Tokyo")
         self.assertEqual(env.context["lang"], self.user_marketing.lang)
+
+    def test_filter_has_plain_values_only(self):
+        """The job reads filters with all rights, a marketing user writes them."""
+        admins = self.env.ref("base.group_system")
+        user = self.user_marketing
+        make_admin = (
+            "[('id', '=', user.write({'group_ids': [(4, %s)]}) and 1)]" % admins.id
+        )
+        with_ref = "[('id', '=', ref('base.user_admin').id)]"
+        for bad in (make_admin, with_ref):
+            campaign = self.make_campaign(editable_domain=bad)
+            step = self.add_mailing(campaign, "First")
+            with self.assertRaises(UserError), mute_logger(INTAKE_LOG):
+                campaign.start_automation()
+            campaign.editable_domain = "[]"
+            step.domain = bad
+            with self.assertRaises(ValidationError):
+                campaign.start_automation()
+            step.domain = "[]"
+            campaign.start_automation()
+            campaign.editable_domain = step.domain = bad
+            with self.after(), self.outbox(), mute_logger(INTAKE_LOG):
+                self.intake()
+                self.job()
+            self.assertEqual(self._mails, [])
+        self.assertFalse(user.has_group("base.group_system"))
+        mine = self.make_campaign(
+            editable_domain="[('create_uid', '!=', uid),"
+            f" ('category_id', 'in', [{self.tag.id}])]"
+        )
+        self.assertEqual(mine.pan_audience_count, 3)
+
+    def test_colleague_who_sees_fewer(self):
+        """Who would become responsible and not read all participants is refused."""
+        admin = self.env.ref("base.user_admin")
+        rule = self.env["ir.rule"].create(
+            {
+                "name": "Hide from one user",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain_force": f"[('id', '!=', {self.contacts[0].id})]"
+                f" if user.id == {self.user_marketing.id} else []",
+            }
+        )
+        campaign = self.make_campaign(user=admin)
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        self.go(campaign)
+        mail = first.pan_mailing_id.with_user(self.user_marketing)
+        with self.assertRaises(UserError) as refused:
+            mail.subject = "Mine"
+        self.assertIn("cannot read 1 participants", str(refused.exception))
+        self.assertEqual(campaign.pan_user_id, admin)
+        rule.active = False
+        mail.subject = "Mine"
+        self.assertEqual(campaign.pan_user_id, self.user_marketing)
+
+    def test_copy_is_of_who_copies(self):
+        campaign = self.make_campaign(user=self.env.ref("base.user_admin"))
+        copy = campaign.with_user(self.user_marketing).copy()
+        self.assertEqual(copy.pan_user_id, self.user_marketing)
+
+    def test_company_somebody_works_in(self):
+        other = self.env["res.company"].create({"name": "Other Company"})
+        self.user_marketing.company_ids += other
+        campaign = self.make_campaign()
+        self.assertEqual(campaign.company_id, self.env.company)
+        Campaign = self.env["automation.configuration"].with_user(self.user_marketing)
+        there = Campaign.with_company(other)
+        self.assertEqual(there.default_get(["company_id"])["company_id"], other.id)
+        patched = patch.object(
+            self.registry["res.company"], "search_count", return_value=1
+        )
+        with patched:
+            self.assertFalse(there.default_get(["company_id"]).get("company_id"))
+
+    def test_activity_keeps_to_the_company(self):
+        """Also an activity with a filter of its own, and where Odoo has no rule that
+        hides the records of another company."""
+        self.env.ref("base.res_partner_rule").active = False
+        other = self.env["res.company"].create({"name": "Other Company"})
+        self.contacts[1].company_id = other
+        campaign = self.make_campaign(company_id=self.env.company.id)
+        step = self.add_mailing(campaign, "First", trigger_interval=1)
+        step.apply_parent_domain = False
+        self.go(campaign)
+        self.assertEqual(len(self.activities(step)), 2)
+        self.contacts[0].company_id = other
+        self.work(hours=2)
+        self.assertEqual(self.sent_to(), [self.contacts[2].email_formatted])
+        self.assertEqual(self.activities(step).mapped("state"), ["rejected", "done"])
 
     def test_companies(self):
         other = self.env["res.company"].create({"name": "Other Company"})
