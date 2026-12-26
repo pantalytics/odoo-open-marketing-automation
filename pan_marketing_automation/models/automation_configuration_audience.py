@@ -334,7 +334,8 @@ class AutomationConfiguration(models.Model):
             if parts:
                 [(count,)] = self.env.execute_query(
                     SQL(
-                        "SELECT COUNT(DISTINCT id) FROM (%s) AS outdated",
+                        "SELECT COUNT(DISTINCT outdated.participant_id)"
+                        " FROM (%s) AS outdated (participant_id, before_id)",
                         SQL(" UNION ALL ").join(parts),
                     )
                 )

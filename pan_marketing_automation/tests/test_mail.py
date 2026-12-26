@@ -1,16 +1,17 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
 from unittest.mock import patch
 
 from odoo.exceptions import UserError
-from odoo.tests import tagged
+from odoo.tests import HttpCase, tagged
 from odoo.tools.safe_eval import safe_eval
 
 from .common import CampaignCommon
 
 
 @tagged("post_install", "-at_install", "pan_marketing_automation")
-class TestMail(CampaignCommon):
+class TestMail(CampaignCommon, HttpCase):
     def mailing_queue(self):
         with patch.object(
             self.env.registry["ir.cron"], "_commit_progress", return_value=60
@@ -108,3 +109,69 @@ class TestMail(CampaignCommon):
         self.assertEqual(len(mails), 3)
         mails.unlink()
         self.assertEqual(first.pan_sent_count, 3)
+
+    def test_author_who_left(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        self.go(campaign)
+        self.user_marketing.active = False
+        self.work(hours=2)
+        self.assertEqual(len(self._mails), 3)
+        self.assertEqual(
+            {m["email_from"] for m in self._mails}, {"marketing@test.example.com"}
+        )
+
+    def test_link_opens_the_page_also_when_stopped(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        call = self.add_activity(campaign, "Call", first, "mail_click")
+        self.go(campaign)
+        campaign.done_automation()
+        contact = self.contacts[0]
+        mail = next(
+            m for m in self._mails if m["email_to"] == [contact.email_formatted]
+        )
+        path = re.search(r'href="https?://[^/]+(/r/\w+/m/\d+)"', mail["body"]).group(1)
+        response = self.url_open(path, allow_redirects=False)
+        self.assertTrue(
+            response.headers["Location"].startswith("https://www.example.com/offer")
+        )
+        self.env.invalidate_all()
+        self.assertTrue(self.trace(first, contact).links_click_datetime)
+        self.work(hours=1)
+        self.assertFalse(contact.activity_ids)
+        with self.after(hours=2), self.outbox():
+            campaign.start_automation()
+            self.job()
+        self.assertEqual(contact.activity_ids.summary, "Call")
+        self.assertEqual(self.activities(call, contact).state, "done")
+
+    def test_reply_that_comes_in(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(
+            campaign,
+            "First",
+            mailing={"reply_to_mode": "new", "reply_to": "answers@test.example.com"},
+        )
+        silent = self.add_activity(
+            campaign, "Silent", first, "mail_not_reply", trigger_interval=1
+        )
+        self.go(campaign)
+        contact = self.contacts[0]
+        raw = f"""From: {contact.email}
+To: answers@test.example.com
+Subject: Re: First
+Message-Id: <reply-1@test.example.com>
+In-Reply-To: {self.trace(first, contact).message_id}
+References: {self.trace(first, contact).message_id}
+Content-Type: text/plain
+
+Thank you"""
+        with self.after(minutes=30), self.outbox():
+            self.env["mail.thread"].message_process("mailing.contact", raw)
+        self.assertEqual(self.trace(first, contact).trace_status, "reply")
+        self.work(hours=2)
+        self.assertEqual(
+            self.activities(silent).mapped("state"), ["rejected", "done", "done"]
+        )

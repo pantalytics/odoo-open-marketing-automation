@@ -78,6 +78,14 @@ class TestChange(CampaignCommon):
         self.assertEqual(self.activities(reminder, opened).state, "rejected")
         self.assertEqual(self.activities(call, clicked).state, "done")
 
+    def test_outdated_whatever_the_order(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First", trigger_interval=9)
+        self.add_mailing(campaign, "Sooner", first, trigger_interval=1)
+        self.go(campaign)
+        self.assertEqual(campaign.automation_step_ids[0].name, "Sooner")
+        self.assertEqual(campaign.pan_outdated_count, 0)
+
     def test_added_at_the_start(self):
         campaign = self.make_campaign()
         self.add_mailing(campaign, "First")
