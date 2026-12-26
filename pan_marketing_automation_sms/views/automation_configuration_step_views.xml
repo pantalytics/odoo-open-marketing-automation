@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="automation_configuration_step_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.step.form.pan.sms</field>
+        <field name="model">automation.configuration.step</field>
+        <field name="inherit_id" ref="pan_marketing_automation.automation_configuration_step_view_form" />
+        <field name="arch" type="xml">
+            <field name="step_type" position="after">
+                <label for="pan_mailing_id" string="Text Message" invisible="step_type != 'sms'" />
+                <div invisible="step_type != 'sms'">
+                    <field name="pan_mailing_id" readonly="1" />
+                    <button type="object" name="action_pan_edit_mailing" string="Edit" class="btn-link" />
+                </div>
+            </field>
+            <field name="pan_opened_count" position="attributes">
+                <attribute name="invisible" add="step_type == 'sms'" separator=" or " />
+            </field>
+            <field name="pan_replied_count" position="attributes">
+                <attribute name="invisible" add="step_type == 'sms'" separator=" or " />
+            </field>
+        </field>
+    </record>
+</odoo>

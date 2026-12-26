@@ -181,7 +181,10 @@ class AutomationRecordStep(models.Model):
         if not claimed:
             return 0
         looked_at, ready = claimed
-        if ready:
+        problem = config_step._pan_problem() if ready else False
+        if problem:  # changed while the campaign runs
+            ready._pan_not_sent(problem)
+        elif ready:
             runner = getattr(ready, f"_pan_run_{config_step.step_type}", None)
             try:
                 if runner:
