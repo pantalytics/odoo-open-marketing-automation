@@ -25,13 +25,12 @@ class ConfirmController(http.Controller):
         step = request.env["automation.record.step"].sudo().browse(step_id).exists()
         if not step or not consteq(token, step._pan_confirm_token()):
             raise NotFound()
-        confirmed = request.httprequest.method == "POST"
-        if confirmed:
+        if request.httprequest.method == "POST":
             step._pan_confirm()
         return request.render(
             "pan_marketing_automation.confirm_page",
             {
-                "confirmed": confirmed,
+                "confirmed": bool(step.pan_confirmed_on),
                 "res_company": step.configuration_id._pan_env().company.sudo(),
             },
         )

@@ -245,6 +245,24 @@ class CampaignCommon(CampaignTools, MassMailCommon):
         with self.mock_mail_gateway(mail_unlink_sent=True):
             yield
 
+    def make_website(self, company):
+        """With Odoo's Website app a page has the logo of a website: one for this company,
+        at the address of the test."""
+        if "website" in self.env:
+            self.env["website"].create(
+                {
+                    "name": company.name,
+                    "domain": self.base_url(),
+                    "company_id": company.id,
+                }
+            )
+
+    def assert_page_of(self, company, page):
+        if "website" in self.env:
+            self.assertIn(f'data-website-id="{company.website_id.id}"', page)
+        else:
+            self.assertIn(f"company_logo?company={company.id}", page)
+
     def sent_to(self):
         return sorted(mail["email_to"][0] for mail in self._mails)
 

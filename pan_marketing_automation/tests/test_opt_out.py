@@ -210,6 +210,7 @@ class TestOptOut(CampaignCommon, HttpCase):
         self.user_marketing.company_ids += other
         campaign, _first, _second, _tag = self.series()
         campaign.company_id = other
+        self.make_website(other)
         self.go(campaign)
         body = self._mails[0]["body"]
         url = re.search(
@@ -217,7 +218,7 @@ class TestOptOut(CampaignCommon, HttpCase):
         )
         path = url.group(1).replace("&amp;", "&")
         for page in (path, path.replace("confirm_unsubscribe", "unsubscribe")):
-            self.assertIn(f"company_logo?company={other.id}", self.url_open(page).text)
+            self.assert_page_of(other, self.url_open(page).text)
 
     def test_opted_out_during_a_batch(self):
         """The batch plans its mail again; the next one leaves it out."""

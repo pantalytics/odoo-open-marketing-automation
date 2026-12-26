@@ -101,6 +101,7 @@ class TestStarters(CampaignCommon):
             return
         salesman = self.env.ref("sales_team.group_sale_salesman_all_leads")
         self.user_marketing.group_ids += salesman
+        self.env["crm.lead"].search([]).active = False  # demo data
         campaign = self.starter("lead")
         campaign.pan_only_new = False
         lead = self.env["crm.lead"].create(
@@ -164,6 +165,8 @@ class TestConfirm(CampaignCommon, HttpCase):
         self.assertNotEqual(path, self.link(self.silent))
         page = self.url_open(path)
         self.assertIn("Confirm your email address", page.text)
+        # The form and its button work before Odoo's scripts are there, or without.
+        self.assertEqual(page.text.count("o_no_wait_lazy_js"), 2)
         self.env.invalidate_all()
         activity = self.activities(self.first, self.member)
         self.assertFalse(activity.pan_confirmed_on, "Opening the link is not enough")
@@ -176,7 +179,25 @@ class TestConfirm(CampaignCommon, HttpCase):
             sorted(self.member.list_ids.mapped("name")), ["Confirmed", "News"]
         )
         self.assertEqual(self.silent.list_ids, self.news)
-        self.assertEqual(self.confirm(path).status_code, 200, "Once more")
+        page = self.url_open(path)
+        self.assertIn("Thank you", page.text, "Opened once more")
+        self.assertNotIn("Confirm your email address", page.text)
+
+    def test_after_a_stop(self):
+        """Pressed when the campaign is stopped: what follows waits for Start."""
+        self.go(self.campaign)
+        path = self.link(self.member)
+        self.campaign.done_automation()
+        self.assertIn("Thank you", self.confirm(path).text)
+        self.work(hours=1)
+        self.env.invalidate_all()
+        self.assertEqual(self.member.list_ids, self.news)
+        self.go(self.campaign, hours=2)
+        self.env.invalidate_all()
+        self.assertEqual(
+            sorted(self.member.list_ids.mapped("name")), ["Confirmed", "News"]
+        )
+        self.assertEqual(self._mails, [], "Not the first mail again")
 
     def test_guessed_link(self):
         """Nor does the click that Odoo counts on any link."""
@@ -196,9 +217,10 @@ class TestConfirm(CampaignCommon, HttpCase):
         other = self.env["res.company"].create({"name": "Other Company"})
         self.user_marketing.company_ids += other
         self.campaign.company_id = other
+        self.make_website(other)
         self.go(self.campaign)
         page = self.url_open(self.link(self.member)).text
-        self.assertIn(f"company_logo?company={other.id}", page)
+        self.assert_page_of(other, page)
 
     def test_in_the_browser(self):
         """The page with the mail has the link of this recipient too."""

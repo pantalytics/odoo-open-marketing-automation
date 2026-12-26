@@ -86,10 +86,11 @@
         <t t-call="mass_mailing.layout">
             <div class="container text-center py-5">
                 <h1 t-if="confirmed">Thank you, your email address is confirmed</h1>
-                <form t-else="" method="post">
+                <!-- Without this Odoo holds a press back until all its scripts are there. -->
+                <form t-else="" method="post" class="o_no_wait_lazy_js">
                     <h1>Confirm your email address</h1>
                     <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()" />
-                    <button type="submit" class="btn btn-primary btn-lg mt-3">Confirm</button>
+                    <button type="submit" class="btn btn-primary btn-lg mt-3 o_no_wait_lazy_js">Confirm</button>
                 </form>
             </div>
         </t>
