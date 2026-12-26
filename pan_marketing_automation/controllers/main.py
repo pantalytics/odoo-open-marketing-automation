@@ -63,9 +63,16 @@ class CampaignMailController(MassMailController):
         response = super().mailing_unsubscribe(mailing_id, **kwargs)
         return self._pan_in_company(response, mailing_id)
 
+    def _pan_target_is_gone(self, mailing_id):
+        """The app of who the mail went to is uninstalled: there is no record to read."""
+        mailing = request.env["mailing.mailing"].sudo().browse(int(mailing_id or 0))
+        return mailing.exists() and mailing.mailing_model_real not in request.env
+
     @http.route()
     def mailing_view_in_browser(self, mailing_id, document_id=None, **kwargs):
         """The mail in the browser has the same confirm link."""
+        if self._pan_target_is_gone(mailing_id):
+            raise NotFound()
         response = super().mailing_view_in_browser(
             mailing_id, document_id=document_id, **kwargs
         )
@@ -86,6 +93,26 @@ class CampaignMailController(MassMailController):
             if step:
                 response.qcontext["body"] = step._pan_with_confirm(Markup(body))
         return response
+
+    @http.route()
+    def mailing_send_feedback(
+        self, mailing_id=None, email=None, last_action=None, feedback=None, **kwargs
+    ):
+        """Odoo logs why somebody unsubscribed on the record. When that is gone, it goes
+        to the address in the blacklist."""
+        on_list = last_action in ("subscription_updated", "subscription_updated_optout")
+        log = not on_list and self._pan_target_is_gone(mailing_id)
+        result = super().mailing_send_feedback(
+            mailing_id=mailing_id,
+            email=email,
+            last_action=last_action,
+            feedback=None if log else feedback,
+            **kwargs,
+        )
+        if log and result is True and feedback and feedback.strip():
+            for address in self._fetch_blocklist_record(email) or ():
+                address.message_post(body=feedback.strip())
+        return result
 
     def _mailing_unsubscribe_from_document(
         self, mailing, document_id, email, hash_token

@@ -99,6 +99,47 @@ class TestOptOut(CampaignCommon, HttpCase):
         self.env.invalidate_all()
         self.assertTrue(self.news.subscription_ids.opt_out)
 
+    def test_links_after_the_target_is_uninstalled(self):
+        """No record to show the mail for; opting out and saying why still work."""
+        contact = self.contacts[0]
+        campaign, first, _second, _tag = self.series()
+        self.go(campaign)
+        mailing = first.pan_mailing_id
+        self.env.cr.execute(
+            """WITH gone AS (INSERT INTO ir_model (model, name, "order", state)
+                    VALUES ('gone.app', '{"en_US": "Gone"}', 'id', 'base') RETURNING id)
+               UPDATE mailing_mailing SET mailing_model_id = gone.id
+                 FROM gone WHERE mailing_mailing.id = %s""",
+            [mailing.id],
+        )
+        self.env.invalidate_all()
+        email, sudo = contact.email, mailing.sudo()
+        token = sudo._generate_mailing_recipient_token(contact.id, email)
+        query = f"?document_id={contact.id}&email={email}&hash_token={token}"
+        path = f"/mailing/{mailing.id}"
+        self.assertEqual(self.url_open(f"{path}/view{query}").status_code, 404)
+        page = self.url_open(f"{path}/confirm_unsubscribe{query}")
+        self.assertEqual(page.status_code, 200)
+        self.assertEqual(self.one_click(contact).status_code, 200)
+        blocked = self.env["mail.blacklist"].sudo().search([("email", "=", email)])
+        self.assertTrue(blocked)
+        reason = self.env["mailing.subscription.optout"].sudo().search([], limit=1)
+        for action in ("blocklist_add", "feedback_sent"):
+            answer = {
+                "mailing_id": mailing.id,
+                "document_id": contact.id,
+                "email": email,
+                "hash_token": token,
+                "last_action": action,
+                "opt_out_reason_id": reason.id,
+                "feedback": f"Why: {action}",
+            }
+            self.assertTrue(self.make_jsonrpc_request("/mailing/feedback", answer))
+            self.env.invalidate_all()
+            said = "".join(blocked.message_ids.mapped("body"))
+            self.assertEqual(said.count(f"Why: {action}"), 1)
+        self.assertEqual(blocked.opt_out_reason_id, reason)
+
     def test_guessed_link(self):
         campaign, first, _second, _tag = self.series()
         contact = self.contacts[0]
