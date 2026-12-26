@@ -192,11 +192,16 @@ class AutomationConfiguration(models.Model):
             for campaign in self
             if "pan_user_id" in vals and campaign.pan_user_id.id != vals["pan_user_id"]
         ]
+        archived = self.filtered(lambda c: not c.active)
         running = self.filtered(lambda c: c._pan_is_running())
         with_lists = running.filtered("pan_mailing_list_ids")
         result = super().write(vals)
         for campaign, env in before:
             campaign._pan_check_sees_all(env)
+        if "active" in vals:  # it goes on after Start, not when it is back in the list
+            self.filtered(
+                lambda c: c.state in RUNNING and (not c.active or c in archived)
+            ).state = "done"
         if {"automation_step_ids", *self._pan_audience_fields()} & set(vals):
             self._pan_take_over()
         if {"pan_mailing_list_ids", "model_id", "pan_user_id"} & set(vals):

@@ -143,6 +143,31 @@ class TestEngine(CampaignCommon):
         self.work(hours=2)
         self.assertEqual(self._mails, [])
 
+    def test_back_from_the_archive(self):
+        """Out of the archive is not started: what is overdue waits for Start, which
+        tells how many mails go out at once."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        self.go(campaign)
+        campaign.action_archive()
+        self.assertEqual(campaign.state, "done")
+        campaign.action_unarchive()
+        self.work(hours=2)
+        self.assertEqual(self._mails, [])
+        self.go(campaign, hours=3)
+        self.assertEqual(len(self._mails), 3)
+        # Archived by an earlier version, or brought in: still "running".
+        campaign.action_archive()
+        campaign.flush_recordset()
+        self.env.cr.execute(
+            "UPDATE automation_configuration SET state = 'periodic' WHERE id = %s",
+            [campaign.id],
+        )
+        campaign.invalidate_recordset()
+        campaign.action_unarchive()
+        self.assertEqual(campaign.state, "done")
+
     def test_job_was_off(self):
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")
