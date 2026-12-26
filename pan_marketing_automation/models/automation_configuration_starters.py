@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from markupsafe import Markup
 
-from odoo import api, fields, models
+from odoo import api, models
 from odoo.exceptions import UserError
 
 MODULE = "pan_marketing_automation"
@@ -65,15 +65,14 @@ class AutomationConfiguration(models.Model):
         if key not in starters:
             raise UserError(self.env._("This starter campaign does not work here."))
         starter = starters[key]
-        new = f"('create_date', '>=', '{fields.Datetime.now()}')"
         campaign = self.create(
             {
                 "name": starter["name"],
                 "model_id": self.env["ir.model"]._get(starter["model"]).id,
-                "editable_domain": f"[{new}]",
+                "pan_only_new": key != "tag",
             }
         )
-        getattr(campaign, f"_pan_starter_{key}")(new)
+        getattr(campaign, f"_pan_starter_{key}")()
         return {
             "type": "ir.actions.act_window",
             "res_model": self._name,
@@ -85,7 +84,7 @@ class AutomationConfiguration(models.Model):
     # The campaigns
     # ------------------------------------------------------------
 
-    def _pan_starter_welcome(self, new):
+    def _pan_starter_welcome(self):
         _ = self.env._
         first = self._pan_starter_mail("welcome", _("Welcome"), _("Welcome!"))
         self._pan_starter_mail(
@@ -98,35 +97,41 @@ class AutomationConfiguration(models.Model):
             trigger_interval_type="days",
         )
 
-    def _pan_starter_double_opt_in(self, new):
+    def _pan_starter_double_opt_in(self):
         _ = self.env._
         first = self._pan_starter_mail(
             "confirm", _("Confirm"), _("Please confirm your email address")
         )
         self._pan_starter_step(
             _("Add to Confirmed"),
-            step_type="action",
-            server_action_id=self.env.ref(f"{MODULE}.action_starter_confirm").id,
+            step_type="list",
+            pan_list_id=self._pan_starter_record(
+                "mailing.list", "starter_list_confirmed", {"name": _("Confirmed")}
+            ).id,
             parent_id=first.id,
             trigger_type="mail_click",
         )
 
-    def _pan_starter_tag(self, new):
+    def _pan_starter_tag(self):
         _ = self.env._
-        self.editable_domain = "[]"
         first = self._pan_starter_mail("news", _("News"), _("Something new for you"))
+        tag = self._pan_starter_record(
+            "res.partner.category",
+            "starter_tag_interested",
+            {"name": _("Interested")},
+        )
         self._pan_starter_step(
             _("Tag"),
-            step_type="action",
-            server_action_id=self.env.ref(f"{MODULE}.action_starter_tag").id,
+            step_type="tag",
+            pan_tag_ref=f"{tag._name},{tag.id}",
             parent_id=first.id,
             trigger_type="mail_click",
         )
 
-    def _pan_starter_lead(self, new):
+    def _pan_starter_lead(self):
         _ = self.env._
         # Checked at each activity: a lead that was won gets nothing more.
-        self.editable_domain = f"[{new}, ('won_status', '!=', 'won')]"
+        self.editable_domain = "[('won_status', '!=', 'won')]"
         first = self._pan_starter_mail(
             "lead",
             _("Thank You"),

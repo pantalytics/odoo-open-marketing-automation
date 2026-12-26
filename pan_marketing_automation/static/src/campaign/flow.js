@@ -80,12 +80,13 @@ export class CampaignFlow extends Flow {
     }
 
     addNext(row, trigger) {
-        const wait = trigger.includes("_not_");
+        // Not two mails at once, and time to open the first.
+        const days = trigger.includes("_not_") ? 3 : trigger === "after_step" && row.sends ? 1 : 0;
         return this.openActivity(false, {
             default_parent_id: row.id,
             default_trigger_type: trigger,
-            default_trigger_interval: wait ? 3 : 0,
-            default_trigger_interval_type: wait ? "days" : "hours",
+            default_trigger_interval: days,
+            default_trigger_interval_type: days ? "days" : "hours",
         });
     }
 
@@ -118,14 +119,27 @@ export class CampaignFlow extends Flow {
 
     deleteActivity(row) {
         const after = this.countAfter(row);
-        this.dialog.add(ConfirmationDialog, {
-            title: _t("Delete"),
-            body: after
+        const at = this.rows.indexOf(row);
+        const total = (result) =>
+            this.rows
+                .slice(at, at + after + 1)
+                .flatMap((one) => one.results)
+                .filter((figure) => figure.result === result)
+                .reduce((sum, figure) => sum + figure.count, 0);
+        const [done, scheduled] = [total("sent"), total("scheduled")];
+        const body = [
+            after
                 ? _t("Delete %(name)s and the activities after it (%(count)s)?", {
                       name: row.name,
                       count: after,
                   })
                 : _t("Delete %s?", row.name),
+            done ? _t("Already done: %s", done) : "",
+            scheduled ? _t("Scheduled, will be cancelled: %s", scheduled) : "",
+        ];
+        this.dialog.add(ConfirmationDialog, {
+            title: _t("Delete"),
+            body: body.filter(Boolean).join("\n"),
             confirmLabel: _t("Delete"),
             confirmClass: "btn-danger",
             confirm: () =>

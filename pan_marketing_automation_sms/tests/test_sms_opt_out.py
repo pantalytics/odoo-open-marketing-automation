@@ -37,12 +37,12 @@ class TestSmsOptOut(SmsCommon, HttpCase):
         self.assertEqual(response.status_code, 200)
         self.env.invalidate_all()
 
-    def series(self, **vals):
-        campaign = self.make_campaign(**vals)
+    def series(self, campaign=None):
+        campaign = campaign or self.make_campaign()
         first = self.add_sms(campaign, "First")
         second = self.add_sms(campaign, "Second", first, trigger_interval=1)
         mail = self.add_mailing(campaign, "Mail", second)
-        call = self.add_activity(campaign, "Call", mail)
+        call = self.add_tag(campaign, "Tag", mail)
         return campaign, first, second, mail, call
 
     def test_link_without_a_list(self):
@@ -62,34 +62,31 @@ class TestSmsOptOut(SmsCommon, HttpCase):
         self.assertEqual(self.activities(call, contact).state, "done")
 
     def test_link_with_a_list(self):
-        campaign, first, second, _mail, _call = self.series(
-            pan_mailing_list_ids=[(6, 0, self.news.ids)]
+        contact, stranger, other = (
+            self.subscribe(self.news | self.offers, mobile=self.number(i))
+            for i in range(3)
         )
-        contact, stranger = self.contacts[:2]
-        member = self.subscribe(self.news | self.offers, mobile=self.number(0))
+        campaign, first, second, _mail, _call = self.series(self.on_lists(self.news))
         self.go(campaign)
         self.opt_out(first, contact)
-        opted = {s.list_id: s.opt_out for s in member.subscription_ids}
+        opted = {s.list_id: s.opt_out for s in contact.subscription_ids}
         self.assertEqual(opted, {self.news: True, self.offers: False})
         self.assertFalse(
             self.env["phone.blacklist"].search([("number", "=", self.number(0))])
         )
+        stranger.subscription_ids.unlink()
         self.opt_out(first, stranger)
-        known = self.env["mailing.contact"].search(
-            [("phone_sanitized", "=", self.number(1))]
-        )
-        self.assertEqual(known.subscription_ids.mapped("opt_out"), [True])
+        self.assertEqual(stranger.subscription_ids.mapped("opt_out"), [True])
         self.work(hours=2)
         self.assertEqual(self.numbers(), [self.number(2)])
         self.assertEqual(self.activities(second, stranger).pan_reason, "Opted Out")
 
-        # Another campaign on the list knows it as well, by number and by address.
-        other = self.make_campaign(pan_mailing_list_ids=[(6, 0, self.news.ids)])
-        self.add_sms(other, "Text")
-        self.add_mailing(other, "Mail")
-        self.go(other, hours=3)
+        # Another campaign on the list knows it as well.
+        again = self.on_lists(self.news)
+        text = self.add_sms(again, "Text")
+        self.go(again, hours=3)
         self.assertEqual(self.numbers(), [self.number(2)])
-        self.assertEqual(self.sent_to(), [self.contacts[2].email_formatted])
+        self.assertEqual(self.activities(text).record_id.mapped("res_id"), other.ids)
 
     def test_wrong_number_changes_nothing(self):
         campaign, first, second, _mail, _call = self.series()
@@ -100,14 +97,19 @@ class TestSmsOptOut(SmsCommon, HttpCase):
             self.env["phone.blacklist"].search([("number", "=", self.number(1))])
         )
 
-    def test_opted_out_before_the_start(self):
-        by_number, by_email, elsewhere = self.contacts
-        self.subscribe(self.news, True, mobile=self.number(0))
-        self.subscribe(self.news, True, email=by_email.email)
-        self.subscribe(self.offers, True, mobile=self.number(2))
-        campaign = self.make_campaign(pan_mailing_list_ids=[(6, 0, self.news.ids)])
-        text = self.add_sms(campaign, "Text")
+    def test_opted_out_while_waiting(self):
+        """By number and by address, on another contact of the same person."""
+        number, email = self.number(0), "one@test.example.com"
+        by_number = self.subscribe(self.news, mobile=number)
+        by_email = self.subscribe(self.news, mobile=self.number(1), email=email)
+        elsewhere = self.subscribe(self.news, mobile=self.number(2))
+        campaign = self.on_lists(self.news)
+        text = self.add_sms(campaign, "Text", trigger_interval=1)
         self.go(campaign)
+        for contact in by_number | by_email:
+            contact.subscription_ids.opt_out = True
+        self.subscribe(self.offers, True, mobile=self.number(2))
+        self.work(hours=2)
         self.assertEqual(self.numbers(), [self.number(2)])
         for contact in by_number | by_email:
             step = self.activities(text, contact)

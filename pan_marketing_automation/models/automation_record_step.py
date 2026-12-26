@@ -34,6 +34,9 @@ class AutomationRecordStep(models.Model):
     pan_record_date = fields.Datetime(
         "Date on the Record", readonly=True, help="The date the plan was made with."
     )
+    pan_interrupted = fields.Boolean(
+        readonly=True, help="It may have gone out: a person decides about each."
+    )
     pan_not_sent = fields.Boolean(
         readonly=True, help="The mail was left out, not failed."
     )
@@ -71,6 +74,8 @@ class AutomationRecordStep(models.Model):
             step.pan_runs_for_real = step.is_test and step.step_type in (
                 "action",
                 "activity",
+                "tag",
+                "list",
             )
 
     # ------------------------------------------------------------
@@ -146,6 +151,39 @@ class AutomationRecordStep(models.Model):
         steps._pan_plan_again(fields.Datetime.now())
         steps._trigger_activities()
 
+    def action_pan_retry(self):
+        """Retry a selection. The job runs them in batches. What may have gone out stays:
+        that is looked at one by one."""
+        steps = self._pan_as_user().filtered(
+            lambda s: (
+                s.state in ("error", "cancel")
+                and s.configuration_step_id
+                and not s.record_id.pan_end_reason
+            )
+        )
+        again = steps.filtered(lambda s: not s.pan_interrupted)
+        if steps and not again:
+            raise UserError(self._pan_cut_off_text())
+        if not steps:
+            raise UserError(
+                self.env._("Only an activity that did not run can be retried.")
+            )
+        again.retry()
+        message = self.env._("%s to retry", len(again))
+        if left := len(self) - len(again):
+            message = self.env._(
+                "%(count)s to retry, %(left)s not", count=len(again), left=left
+            )
+        return {
+            "type": "ir.actions.client",
+            "tag": "display_notification",
+            "params": {
+                "message": message,
+                "type": "success",
+                "next": {"type": "ir.actions.client", "tag": "soft_reload"},
+            },
+        }
+
     # ------------------------------------------------------------
     # States
     # ------------------------------------------------------------
@@ -156,6 +194,7 @@ class AutomationRecordStep(models.Model):
                 "state": state,
                 "pan_reason": reason,
                 "pan_run": 0,
+                "pan_interrupted": False,
                 "processed_on": fields.Datetime.now(),
                 **vals,
             }
@@ -174,6 +213,10 @@ class AutomationRecordStep(models.Model):
 
     def _pan_fail(self, reason, trace=False):
         self._pan_set_state("error", reason, error_trace=trace or reason)
+
+    def _pan_fail_cut_off(self):
+        self._pan_fail(self._pan_cut_off_text())
+        self.write({"pan_interrupted": True})
 
     def _pan_not_sent(self, reason):
         """The mail is left out for a reason that is no error. What comes after this
@@ -200,14 +243,15 @@ class AutomationRecordStep(models.Model):
                 "pan_reason": False,
                 "pan_run": 0,
                 "pan_not_sent": False,
+                "pan_interrupted": False,
                 "error_trace": False,
                 "processed_on": False,
             }
         )
 
-    def _pan_finish(self):
+    def _pan_finish(self, reason=False):
         """Done: mark it and plan what follows."""
-        self._pan_set_state("done", error_trace=False, pan_not_sent=False)
+        self._pan_set_state("done", reason, error_trace=False, pan_not_sent=False)
         self.filtered(
             lambda step: (
                 step.step_type in self._pan_opt_out_types() and not step.mail_status

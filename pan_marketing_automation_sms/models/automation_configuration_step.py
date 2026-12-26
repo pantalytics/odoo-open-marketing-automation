@@ -155,6 +155,14 @@ class AutomationConfigurationStep(models.Model):
             self._pan_sms_composer(env, record.ids)._prepare_mass_sms_values(record)
         return result
 
+    def _pan_count_reached(self, env, domain):
+        Model = env[self.configuration_id.model].with_context(active_test=False)
+        if self.step_type != "sms" or "phone_sanitized" not in Model._fields:
+            return super()._pan_count_reached(env, domain)
+        domain &= Domain("phone_sanitized", "!=", False)
+        domain &= Domain("phone_sanitized_blacklisted", "=", False)
+        return Model._read_group(domain, [], ["phone_sanitized:count_distinct"])[0][0]
+
     def _pan_sms_composer(self, env, res_ids):
         """One composer for all these records, made by the campaign's responsible."""
         self.ensure_one()

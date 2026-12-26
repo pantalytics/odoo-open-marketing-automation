@@ -57,7 +57,12 @@ class AutomationConfigurationStep(models.Model):
 
     @api.model
     def _step_icons(self):
-        return {**super()._step_icons(), "mailing": "fa fa-envelope"}
+        return {
+            **super()._step_icons(),
+            "mailing": "fa fa-envelope",
+            "tag": "fa fa-tag",
+            "list": "fa fa-list-ul",
+        }
 
     @api.model
     def _trigger_types(self):
@@ -206,6 +211,10 @@ class AutomationConfigurationStep(models.Model):
             return self.env._("Choose an email template.")
         if self.step_type == "action" and not self.server_action_id:
             return self.env._("Choose a server action.")
+        if self.step_type == "tag" and not self._pan_tag():
+            return self.env._("Choose a tag.")
+        if self.step_type == "list" and not self.pan_list_id:
+            return self.env._("Choose a mailing list.")
         if self.step_type == "activity":
             Model = self.env.get(self.configuration_id.model)
             if Model is not None and "activity_ids" not in Model._fields:
@@ -226,6 +235,8 @@ class AutomationConfigurationStep(models.Model):
             # What Odoo asks of who plans one, said now and not per participant.
             document = env[record._name].browse(record.ids)
             document.check_access(getattr(document, "_mail_post_access", "write"))
+        if self.step_type == "tag":
+            env[record._name].browse(record.ids).check_access("write")
 
     # ------------------------------------------------------------
     # Export

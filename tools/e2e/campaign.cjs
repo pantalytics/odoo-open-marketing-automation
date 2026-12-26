@@ -253,15 +253,16 @@ module.exports = async function campaign() {
         const real = await admin.create(CAMPAIGN, {
             name: `Real ${RUN}`,
             model_id: await model("mailing.contact"),
+            pan_all_contacts: true,
             editable_domain: `[('id', '=', ${reader})]`,
         });
         await admin.create(STEP, {
             name: "Tag",
             configuration_id: real,
-            step_type: "action",
+            step_type: "tag",
             trigger_type: "start",
             trigger_interval: 0,
-            server_action_id: await admin.ref("pan_marketing_automation.action_starter_tag"),
+            pan_tag_ref: `res.partner.category,${tag}`,
         });
         await openCampaign(real);
         await page.click("button[name=action_pan_test]");
@@ -289,7 +290,7 @@ module.exports = async function campaign() {
             await tab.click("button[name=action_pan_start]");
             await tab.waitForSelector(".modal button[name=action_start]");
         }
-        const text = await field("audience_count", modal).innerText();
+        const text = `${await field("audience", modal).innerText()} ${await field("now", modal).innerText()}`;
         await page.locator(".modal button[name=action_start]").dblclick();
         await other.locator(".modal button[name=action_start]").dblclick();
         await shown("button[name=done_automation]");
@@ -299,7 +300,7 @@ module.exports = async function campaign() {
         await intake();
         await work();
         const count = await admin.get(CAMPAIGN, id, "record_count");
-        return (text.trim() === "3" && count === 3 && clean()) || `said ${text}, ${count} got in`;
+        return (text === "3 Invitation: 3" && count === 3 && clean()) || `said ${text}, ${count} got in`;
     });
     await check("E23", "a figure opens the list behind it, with as many lines", async () => {
         await openCampaign(id);
@@ -358,7 +359,11 @@ module.exports = async function campaign() {
             trigger_interval: 1,
         });
         await openCampaign(id);
-        await page.click(".alert button[name=update_participants]");
+        await page.click(".alert button[name=action_pan_update]");
+        await modal.waitFor();
+        const outdated = await field("outdated_count", modal).innerText();
+        await modal.locator("button[name=action_start]:visible").click();
+        await modal.waitFor({state: "detached"});
         await u.settle();
         await page.click("button[name=done_automation]");
         await shown("button[name=action_pan_start]");
@@ -371,7 +376,7 @@ module.exports = async function campaign() {
         const text = await field("overdue_count", modal).innerText();
         await page.keyboard.press("Escape");
         await modal.waitFor({state: "detached"});
-        return (waiting.length === 3 && text.trim() === "3" && clean()) || `${waiting.length}, said ${text}`;
+        return (waiting.length === 3 && outdated === "3" && text.trim() === "3" && clean()) || `${waiting.length}, said ${text}`;
     });
 
     const texts = await admin.count("ir.module.module", [
@@ -401,6 +406,51 @@ module.exports = async function campaign() {
         const text = await row("Text").innerText();
         const wrong = /open|repl|mail/i.test(text) || (await row("Text").locator(".o_pan_flow_problem").count());
         return (!send && !wrong && clean()) || `${send} ${text}`;
+    });
+
+    await check("E30", "a running campaign asks before more people get in", async () => {
+        const lists = [];
+        for (const one of ["News", "Offers"]) {
+            lists.push(
+                await admin.create("mailing.list", {
+                    name: `${one} ${RUN}`,
+                    contact_ids: [[0, 0, {name: one, email: `${one.toLowerCase()}@test.example.com`}]],
+                })
+            );
+        }
+        const listed = await admin.create(CAMPAIGN, {
+            name: `Listed ${RUN}`,
+            model_id: await model("mailing.contact"),
+            pan_mailing_list_ids: [[4, lists[0]]],
+        });
+        await admin.create(STEP, {
+            name: "Tag",
+            configuration_id: listed,
+            step_type: "tag",
+            trigger_type: "start",
+            trigger_interval: 0,
+            pan_tag_ref: `res.partner.category,${tag}`,
+        });
+        await admin.call(CAMPAIGN, "start_automation", [[listed]]);
+        await openCampaign(listed);
+        const now = () => admin.get(CAMPAIGN, listed, "pan_mailing_list_ids");
+        const add = async (answer) => {
+            await choose("pan_mailing_list_ids", `Offers ${RUN}`);
+            await page.locator(".o_form_button_save").click();
+            await modal.waitFor();
+            const text = await modal.innerText();
+            await modal.locator(answer).click();
+            await modal.waitFor({state: "detached"});
+            await u.settle();
+            return text;
+        };
+        const text = await add("button:has-text('Cancel')");
+        if (!text.includes("1 more") || (await now()).length !== 1) {
+            return text;
+        }
+        await page.locator(".o_form_button_cancel").click();
+        await add("button.btn-primary");
+        return ((await now()).length === 2 && clean()) || "not saved";
     });
 
     // ---------------------------------------------------------- a phone, and large numbers
@@ -444,19 +494,18 @@ module.exports = async function campaign() {
         const big = await admin.create(CAMPAIGN, {
             name: `Big ${RUN}`,
             model_id: await model("mailing.contact"),
-            editable_domain: `[('list_ids', 'in', [${many}])]`,
+            pan_mailing_list_ids: [[4, many]],
         });
-        const action = await admin.ref("pan_marketing_automation.action_starter_tag");
         let parent = false;
         for (let i = 1; i <= 6; i++) {
             parent = await admin.create(STEP, {
                 name: `Activity ${i}`,
                 configuration_id: big,
                 parent_id: parent,
-                step_type: "action",
+                step_type: "tag",
                 trigger_type: parent ? "after_step" : "start",
                 trigger_interval: 0,
-                server_action_id: action,
+                pan_tag_ref: `res.partner.category,${tag}`,
             });
         }
         await admin.call(CAMPAIGN, "start_automation", [[big]]);

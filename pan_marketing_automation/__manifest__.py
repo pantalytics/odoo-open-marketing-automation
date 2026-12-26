@@ -3,7 +3,7 @@
 {
     "name": "Open Marketing Automation",
     "summary": "Campaigns that send mailings, follow up on who opened or clicked, and plan activities by themselves",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.2.0",
     "category": "Marketing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-marketing-automation",
@@ -13,7 +13,6 @@
         "security/pan_marketing_automation_security.xml",
         "security/ir.model.access.csv",
         "data/mailing_actions.xml",
-        "data/starter_actions.xml",
         "data/starter_mails.xml",
         "wizards/wizard_views.xml",
         "views/automation_configuration_views.xml",

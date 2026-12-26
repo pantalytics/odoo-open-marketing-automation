@@ -153,7 +153,7 @@ class AutomationRecordStep(models.Model):
                     reason = trace.failure_reason
                     step._pan_fail(f"{label}: {reason}" if reason else label)
             else:
-                step._pan_fail(self._pan_cut_off_text())
+                step._pan_fail_cut_off()
         again._pan_untried(wait)
         bounced.mail_status = "bounce"
         done._pan_finish()._trigger_activities()
@@ -190,6 +190,12 @@ class AutomationRecordStep(models.Model):
     # ------------------------------------------------------------
     # Test
     # ------------------------------------------------------------
+
+    @api.model
+    def _pan_test_address(self, step_type):
+        if step_type == "sms":
+            return self.env.user._phone_format()
+        return super()._pan_test_address(step_type)
 
     def _pan_test_sms(self, config_step, record):
         """The text as this record would get it, to the number of who tests."""

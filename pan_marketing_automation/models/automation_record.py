@@ -16,7 +16,7 @@ class AutomationRecord(models.Model):
             ("deleted", "Record deleted"),
             ("archived", "Record archived"),
         ],
-        string="Ended Because",
+        string="Left Because",
         readonly=True,
     )
     pan_unsubscribed = fields.Boolean("Unsubscribed", readonly=True)

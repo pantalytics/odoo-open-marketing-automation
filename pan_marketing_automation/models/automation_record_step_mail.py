@@ -194,12 +194,11 @@ class AutomationRecordStep(models.Model):
             trace = step.pan_trace_ids[-1:]
             if step.step_type not in self._pan_opt_out_types():
                 if step.processed_on:
-                    step._pan_fail(self._pan_cut_off_text())
+                    step._pan_fail_cut_off()
                 else:
                     again |= step
             elif mail and mail.state == "exception":
-                reason = mail.failure_reason or self._pan_cut_off_text()
-                step._pan_fail(reason.strip().splitlines()[0][:500], reason)
+                step._pan_fail_mail(mail.failure_reason, trace or mail)
             elif mail and mail.state in ("outgoing", "cancel"):
                 again |= step
             elif not mail and trace.trace_status in (
@@ -208,11 +207,27 @@ class AutomationRecordStep(models.Model):
                 "error",
                 "cancel",
             ):
-                step._pan_fail(trace.failure_reason or self._pan_cut_off_text())
+                step._pan_fail_mail(trace.failure_reason, trace)
             else:
                 done |= step
         again._pan_untried(wait)
         done._pan_finish()._trigger_activities()
+
+    def _pan_fail_mail(self, details, failed):
+        """In words. What the mail server said, such as an error number, is for the log.
+
+        :param failed: the trace or the mail, which knows the kind of failure
+        """
+        if not details or details == self._pan_cut_off_text():
+            self._pan_fail_cut_off()
+            return
+        kinds = dict(failed._fields["failure_type"]._description_selection(self.env))
+        lines = [
+            line for line in details.strip().splitlines() if not line.strip().isdigit()
+        ]
+        known = failed.failure_type not in (False, "unknown")
+        reason = kinds.get(failed.failure_type) if known else " ".join(lines[:1])
+        self._pan_fail((reason or kinds["unknown"])[:500], details)
 
     def _pan_untried(self, wait=0):
         """Nobody tried to send these yet: plan them again."""

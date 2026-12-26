@@ -14,10 +14,12 @@
                     <field name="model_id" invisible="1" />
                     <field name="trigger_interval" invisible="1" />
                     <field name="pan_trigger_choices" invisible="1" />
+                    <field name="pan_type_choices" invisible="1" />
+                    <field name="pan_tag_model_id" invisible="1" />
                     <group>
                         <group name="what">
                             <field name="name" placeholder="e.g. Reminder" />
-                            <field name="step_type" />
+                            <field name="step_type" widget="filterable_selection" options="{'whitelist_fname': 'pan_type_choices'}" />
                             <label for="pan_mailing_id" string="Content" invisible="step_type != 'mailing'" />
                             <div name="mailing" class="d-flex flex-wrap align-items-center gap-2" invisible="step_type != 'mailing'">
                                 <field name="pan_mailing_id" readonly="1" options="{'no_open': True}" class="w-auto" invisible="not pan_mailing_id" />
@@ -27,6 +29,8 @@
                             <field name="mail_template_id" invisible="step_type != 'mail'" required="step_type == 'mail'" context="{'default_model_id': model_id}" />
                             <field name="mail_author_id" invisible="step_type != 'mail'" options="{'no_create': True}" />
                             <field name="server_action_id" invisible="step_type != 'action'" required="step_type == 'action'" context="{'default_model_id': model_id}" />
+                            <field name="pan_tag_ref" invisible="step_type != 'tag'" required="step_type == 'tag'" options="{'model_field': 'pan_tag_model_id', 'no_open': True}" />
+                            <field name="pan_list_id" invisible="step_type != 'list'" required="step_type == 'list'" options="{'no_open': True}" />
                             <field name="activity_type_id" invisible="step_type != 'activity'" required="step_type == 'activity'" options="{'no_create': True, 'no_open': True}" />
                             <field name="activity_summary" invisible="step_type != 'activity'" />
                             <label for="activity_date_deadline_range" invisible="step_type != 'activity'" />

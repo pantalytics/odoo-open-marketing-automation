@@ -10,13 +10,13 @@ from .common import CampaignCommon
 class TestStarters(CampaignCommon):
     def starter(self, key):
         campaigns = self.env["automation.configuration"].with_user(self.user_marketing)
-        with self.after(hours=-1):
-            return campaigns.browse(campaigns.pan_create_starter(key)["res_id"])
+        return campaigns.browse(campaigns.pan_create_starter(key)["res_id"])
 
-    def new_contact(self):
-        return self.env["mailing.contact"].create(
-            {"name": "Anna", "email": "anna@test.example.com"}
-        )
+    def on_news(self, key):
+        campaign = self.starter(key)
+        self.news = self.env["mailing.list"].create({"name": "News"})
+        campaign.pan_mailing_list_ids = self.news
+        return campaign
 
     def test_offered(self):
         """Only what works with the installed apps and the rights of who looks."""
@@ -36,19 +36,22 @@ class TestStarters(CampaignCommon):
         for key in ("welcome", "double_opt_in", "tag"):
             campaign = self.starter(key)
             self.assertEqual(campaign.state, "draft")
+            with self.assertRaisesRegex(UserError, "Choose a mailing list"):
+                campaign._pan_check_startable()
+            campaign.pan_all_contacts = True
             campaign._pan_check_startable()
             self.assertEqual([row["problem"] for row in campaign.pan_flow], ["", ""])
 
     def test_welcome(self):
-        self.env["mailing.contact"].create(
-            {"name": "Old", "email": "old@test.example.com"}
-        ).flush_recordset()
-        self.env.cr.execute("UPDATE mailing_contact SET create_date = '2020-01-01'")
-        self.env.invalidate_all()
-        campaign = self.starter("welcome")
-        self.new_contact()
+        campaign = self.on_news("welcome")
+        old = self.make_members(self.news, 1)
+        self.set_date(old.subscription_ids, days=-1)
         self.go(campaign)
-        self.assertEqual(self.sent_to(), ["anna@test.example.com"])
+        self.assertEqual(self._mails, [], "Who was there before Start")
+        new = self.make_members(self.news, 1, start=1, name="Anna")
+        self.set_date(new.subscription_ids, minutes=10)
+        self.work(minutes=30)
+        self.assertEqual(self.sent_to(), sorted(new.mapped("email")))
         body = self._mails[0]["body"]
         self.assertIn("Anna", body)
         self.assertNotIn("%%NAME%%", body)
@@ -59,23 +62,24 @@ class TestStarters(CampaignCommon):
         self.assertEqual(self._mails[0]["subject"], "Did you see our welcome?")
 
     def test_double_opt_in(self):
-        campaign = self.starter("double_opt_in")
-        contact = self.new_contact()
-        silent = contact.copy({"email": "silent@test.example.com"})
+        campaign = self.on_news("double_opt_in")
+        campaign.pan_only_new = False
+        contact, silent = self.make_members(self.news, 2)
         self.go(campaign)
         first = campaign.automation_step_ids.filtered(lambda s: not s.parent_id)
         self.click(first, contact, hours=1)
         self.work(hours=2)
-        self.assertEqual(contact.list_ids.mapped("name"), ["Confirmed"])
-        self.assertFalse(silent.list_ids)
-        # A second campaign uses the same list.
-        contact._pan_confirm()
-        self.assertEqual(len(contact.subscription_ids), 1)
+        self.env.invalidate_all()
+        self.assertEqual(sorted(contact.list_ids.mapped("name")), ["Confirmed", "News"])
+        self.assertEqual(silent.list_ids, self.news)
+        again = self.starter("double_opt_in").automation_step_ids
+        self.assertEqual(
+            again.pan_list_id, contact.list_ids - self.news, "The same list"
+        )
 
     def test_tag(self):
-        contact = self.new_contact()
-        campaign = self.starter("tag")
-        campaign.editable_domain = f"[('id', '=', {contact.id})]"
+        campaign = self.on_news("tag")
+        contact = self.make_members(self.news, 1)
         self.go(campaign)
         first = campaign.automation_step_ids.filtered(lambda s: not s.parent_id)
         self.click(first, contact, hours=1)
@@ -94,6 +98,7 @@ class TestStarters(CampaignCommon):
         salesman = self.env.ref("sales_team.group_sale_salesman_all_leads")
         self.user_marketing.group_ids += salesman
         campaign = self.starter("lead")
+        campaign.pan_only_new = False
         lead = self.env["crm.lead"].create(
             {
                 "name": "Offer",

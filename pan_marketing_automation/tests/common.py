@@ -7,6 +7,7 @@ from freezegun import freeze_time
 
 from odoo import Command, fields
 from odoo.addons.mass_mailing.tests.common import MassMailCommon
+from odoo.tools import SQL
 
 BODY = """<div><p>Dear <t t-out="object.name or 'reader'"/></p>
 <a href="https://www.example.com/offer">Offer</a>
@@ -45,6 +46,58 @@ class CampaignTools:
                     **vals,
                 }
             )
+        )
+
+    def make_members(self, lists, count=3, start=0, opt_out=False, **vals):
+        return self.env["mailing.contact"].create(
+            [
+                {
+                    "name": f"Member {i}",
+                    "email": f"member{i}@test.example.com",
+                    "subscription_ids": [
+                        Command.create({"list_id": mlist.id, "opt_out": opt_out})
+                        for mlist in lists
+                    ],
+                    **vals,
+                }
+                for i in range(start, start + count)
+            ]
+        )
+
+    def on_lists(self, lists=None, **vals):
+        """A campaign on mailing contacts, for the members of these lists."""
+        return self.make_campaign(
+            **{
+                "model_id": self.env["ir.model"]._get("mailing.contact").id,
+                "editable_domain": "[]",
+                "pan_mailing_list_ids": [Command.set(lists.ids if lists else [])],
+                **vals,
+            }
+        )
+
+    def set_date(self, records, **delta):
+        """When these were made, counted from the start of the test."""
+        records.flush_recordset()
+        self.env.cr.execute(
+            SQL(
+                "UPDATE %s SET create_date = %s WHERE id IN %s",
+                SQL.identifier(records._table),
+                self.start_time + timedelta(minutes=5) + timedelta(**delta),
+                tuple(records.ids),
+            )
+        )
+        records.invalidate_recordset(["create_date"])
+
+    def add_tag(self, campaign, name, parent=None, trigger=None, **vals):
+        tag = self.env["res.partner.category"].create({"name": name})
+        return self.add_step(
+            campaign,
+            name,
+            parent,
+            trigger,
+            step_type="tag",
+            pan_tag_ref=f"{tag._name},{tag.id}",
+            **vals,
         )
 
     def add_step(self, campaign, name, parent=None, trigger=None, **vals):

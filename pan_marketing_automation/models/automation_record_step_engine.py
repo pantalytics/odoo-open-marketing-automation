@@ -10,7 +10,6 @@ from datetime import timedelta
 import psycopg2
 import psycopg2.errors
 import psycopg2.extensions
-from dateutil.relativedelta import relativedelta
 
 from odoo import api, fields, models, modules
 from odoo.exceptions import UserError
@@ -388,40 +387,6 @@ class AutomationRecordStep(models.Model):
         )
         return (text or repr(error)).strip().splitlines()[0][:500]
 
-    def _pan_run_activity(self, config_step, env):
-        done = self.browse()
-        for step in self:
-            record = env[step.record_id.model].browse(step.record_id.res_id)
-            try:
-                with self.env.cr.savepoint():
-                    step._pan_schedule_activity(config_step, record)
-                done |= step
-            except CONFLICTS:
-                raise
-            except Exception as error:
-                step._pan_after_failure(error)
-        done._pan_finish()._trigger_activities()
-
-    def _pan_schedule_activity(self, config_step, record):
-        vals = {
-            "activity_type_id": config_step.activity_type_id.id,
-            "summary": config_step.activity_summary or "",
-            "note": config_step.activity_note or "",
-            "automation_record_step_id": self.id,
-        }
-        if config_step.activity_date_deadline_range > 0:
-            unit = config_step.activity_date_deadline_range_type or "days"
-            vals["date_deadline"] = fields.Date.context_today(record) + relativedelta(
-                **{unit: config_step.activity_date_deadline_range}
-            )
-        user = config_step.activity_user_id
-        if config_step.activity_user_type == "generic":
-            name = config_step.activity_user_field_id.name
-            user = record[name] if name else user.browse()
-        # Nobody on the record: it is the campaign's responsible's to look at.
-        vals["user_id"] = user[:1].id or record.env.uid
-        record.activity_schedule(**vals)
-
     # ------------------------------------------------------------
     # 4. After a crash
     # ------------------------------------------------------------
@@ -450,6 +415,7 @@ class AutomationRecordStep(models.Model):
     def _pan_run_test(self, env):
         """One activity for the one who tests, with their own rights."""
         self.ensure_one()
+        left_out = False
         config_step = self.configuration_step_id
         record = env[self.record_id.model].browse(self.record_id.res_id)
         record.check_access("read")
@@ -459,6 +425,10 @@ class AutomationRecordStep(models.Model):
                     self._pan_send_test(config_step, record)
                 elif config_step.step_type == "activity":
                     self._pan_schedule_activity(config_step, record)
+                elif config_step.step_type == "tag":
+                    self._pan_add_tag(config_step, record)
+                elif config_step.step_type == "list":
+                    left_out = self._pan_add_to_list(config_step, record)
                 elif config_step.step_type == "action":
                     context = json.loads(config_step.server_context or "{}")
                     config_step.server_action_id.with_env(env).with_context(
@@ -474,4 +444,13 @@ class AutomationRecordStep(models.Model):
         except Exception as error:
             self._pan_after_failure(error)
             return self.browse()
-        return self._pan_finish()
+        if left_out:
+            self._pan_not_sent(left_out)
+            return self.child_ids
+        address = self._pan_test_address(self.step_type)
+        return self._pan_finish(address and self.env._("Sent to %s", address))
+
+    @api.model
+    def _pan_test_address(self, step_type):
+        """Where a test of this kind of activity goes, if anywhere."""
+        return step_type in ("mail", "mailing") and self.env.user.email_normalized

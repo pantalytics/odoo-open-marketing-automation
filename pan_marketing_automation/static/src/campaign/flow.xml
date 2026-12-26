@@ -39,7 +39,7 @@
                     </div>
                 </div>
             </div>
-            <button type="button" class="o_pan_flow_add btn btn-secondary" t-att-disabled="state.busy" t-on-click="() => this.addActivity()">Add Activity</button>
+            <button type="button" class="o_pan_flow_add btn" t-att-class="rows.length ? 'btn-link' : 'btn-primary'" t-att-disabled="state.busy" t-on-click="() => this.addActivity()">Add Activity</button>
         </div>
     </t>
 

@@ -26,7 +26,10 @@ class AutomationConfigurationStep(models.Model):
             ("mail", "Email Template"),
             ("action", "Server Action"),
             ("activity", "Create Activity"),
+            ("tag", "Add Tag"),
+            ("list", "Add to Mailing List"),
         ],
+        ondelete={"tag": "cascade", "list": "cascade"},
     )
     parent_id = fields.Many2one(string="Activity")
     trigger_type = fields.Selection(string="Trigger")
@@ -186,6 +189,10 @@ class AutomationConfigurationStep(models.Model):
             return step.mail_template_id.name
         if step.step_type == "action":
             return step.server_action_id.name
+        if step.step_type == "tag":
+            return (tag := step._pan_tag()) and tag.display_name
+        if step.step_type == "list":
+            return step.pan_list_id.name
         if step.step_type == "activity":
             return step.activity_summary or step.activity_type_id.name
         return step.pan_mailing_id.subject
@@ -227,6 +234,8 @@ class AutomationConfigurationStep(models.Model):
             "icon": "fa fa-chain-broken" if missing else icon,
             "detail": self._pan_detail_text() or "",
             "edit_action": self._pan_edit_action(),
+            "sends": self.step_type
+            in self.env["automation.record.step"]._pan_opt_out_types(),
             "event": trigger["name"] if trigger.get("message_configuration") else "",
             "event_icon": trigger.get("icon") or "",
             "when": self._pan_when_text(),

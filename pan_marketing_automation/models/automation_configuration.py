@@ -26,8 +26,8 @@ class AutomationConfiguration(models.Model):
         "mailing.list",
         "pan_automation_configuration_mailing_list_rel",
         string="Mailing Lists",
-        help="Who unsubscribed from these lists gets no mail, and the unsubscribe link "
-        "takes the recipient off them. Without a list the address is blacklisted.",
+        context={"active_test": False},
+        help="Members of these lists get in. The unsubscribe link takes them off.",
     )
     pan_utm_campaign_id = fields.Many2one(
         "utm.campaign", string="UTM Campaign", copy=False, readonly=True
@@ -133,20 +133,15 @@ class AutomationConfiguration(models.Model):
         ):
             self._pan_check_responsible(vals)
         running = self.filtered(lambda c: c._pan_is_running())
+        with_lists = running.filtered("pan_mailing_list_ids")
         result = super().write(vals)
-        if {
-            "editable_domain",
-            "filter_id",
-            "model_id",
-            "field_id",
-            "company_id",
-            "automation_step_ids",
-            "pan_mailing_list_ids",
-        } & set(vals):
+        if {"automation_step_ids", *self._pan_audience_fields()} & set(vals):
             self._pan_take_over()
         if {"pan_mailing_list_ids", "model_id", "pan_user_id"} & set(vals):
             self.sudo().automation_step_ids.pan_mailing_id._pan_follow_campaign()
         now_running = self.filtered(lambda c: c._pan_is_running())
+        if "pan_mailing_list_ids" in vals:
+            (with_lists & now_running)._pan_check_keeps_list()
         (running - now_running)._pan_halt()
         if now_running - running:
             now_running.sudo().pan_error = False
@@ -205,6 +200,8 @@ class AutomationConfiguration(models.Model):
         if self.pan_user_id.id == SUPERUSER_ID or not self.pan_user_id:
             self.sudo().pan_user_id = self.env.user
         self._pan_check_startable()
+        if not self.pan_started_on:
+            self.pan_started_on = fields.Datetime.now()
         if self.state == "done":  # stopped: go on where it was
             self.state = "draft"
         return super().start_automation()
@@ -216,6 +213,7 @@ class AutomationConfiguration(models.Model):
             raise UserError(
                 self.env._("Add an activity before you start the campaign.")
             )
+        self._pan_check_audience()
         env = self._pan_env()
         user = env.user
         if not user.has_group("mass_mailing.group_mass_mailing_user"):
@@ -311,6 +309,15 @@ class AutomationConfiguration(models.Model):
     # ------------------------------------------------------------
     # Export and import (OCA's file, with ours in it)
     # ------------------------------------------------------------
+
+    def _export_configuration(self):
+        return {**super()._export_configuration(), "pan_only_new": self.pan_only_new}
+
+    def _create_document_from_data_vals(self, data):
+        return {
+            **super()._create_document_from_data_vals(data),
+            "pan_only_new": data.get("pan_only_new", False),
+        }
 
     def _create_step_vals(self, step_data, parent=False):
         vals = super()._create_step_vals(step_data, parent=parent)

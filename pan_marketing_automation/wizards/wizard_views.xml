@@ -6,14 +6,18 @@
         <field name="arch" type="xml">
             <form string="Start">
                 <field name="configuration_id" invisible="1" />
+                <field name="only_update" invisible="1" />
                 <group>
-                    <field name="audience_count" />
-                    <field name="overdue_count" invisible="not overdue_count" />
+                    <field name="audience" invisible="only_update" />
+                    <field name="overdue_count" invisible="only_update or not overdue_count" />
                     <field name="outdated_count" invisible="not outdated_count" />
-                    <field name="update_participants" invisible="not outdated_count" />
+                    <field name="update_participants" invisible="only_update or not outdated_count" />
+                    <field name="now" string="At Once" invisible="outdated_count and update_participants" />
+                    <field name="now_updated" string="At Once" invisible="not outdated_count or not update_participants" />
                 </group>
                 <footer>
-                    <button name="action_start" type="object" string="Start" class="btn-primary" data-hotkey="q" />
+                    <button name="action_start" type="object" string="Start" class="btn-primary" invisible="only_update" data-hotkey="q" />
+                    <button name="action_start" type="object" string="Update" class="btn-primary" invisible="not only_update" data-hotkey="u" />
                     <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
                 </footer>
             </form>
@@ -30,6 +34,7 @@
                 <field name="model" invisible="1" />
                 <group>
                     <field name="resource_ref" required="1" options="{'hide_model': True, 'no_create': True, 'no_open': True}" />
+                    <field name="pan_send_to" />
                 </group>
                 <footer>
                     <button name="test_record" type="object" string="Test" class="btn-primary" data-hotkey="q" />

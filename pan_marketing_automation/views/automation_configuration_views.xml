@@ -7,7 +7,7 @@
         <field name="mode">primary</field>
         <field name="priority">5</field>
         <field name="arch" type="xml">
-            <form string="Campaign">
+            <form string="Campaign" js_class="pan_campaign_form">
                 <header>
                     <button name="action_pan_start" type="object" string="Start" class="btn-primary" invisible="state not in ('draft', 'done') or not active" data-hotkey="q" />
                     <button name="run_automation" type="object" string="Add Participants" class="btn-primary" invisible="state != 'ondemand'" />
@@ -20,7 +20,7 @@
                 </div>
                 <div class="alert alert-warning mb-0 d-flex flex-wrap align-items-center gap-2" role="status" invisible="not pan_outdated_count or state == 'draft'">
                     <span><field name="pan_outdated_count" class="fw-bold" /> participants are past a new activity</span>
-                    <button name="update_participants" type="object" string="Update Participants" class="btn-secondary btn-sm" />
+                    <button name="action_pan_update" type="object" string="Update Participants" class="btn-secondary btn-sm" />
                 </div>
                 <sheet>
                     <div name="button_box" class="oe_button_box">
@@ -43,13 +43,16 @@
                     <group>
                         <group name="audience">
                             <field name="model_id" readonly="pan_flow or record_count" force_save="1" options="{'no_create': True, 'no_open': True}" placeholder="e.g. Mailing Contact" />
+                            <field name="pan_mailing_list_ids" widget="many2many_tags" options="{'no_create_edit': True}" invisible="model and model != 'mailing.contact'" />
+                            <field name="pan_all_contacts" invisible="model != 'mailing.contact' or pan_mailing_list_ids" />
+                            <field name="pan_only_new" invisible="not model" />
                             <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
                             <field name="domain" string="Filter" widget="domain" readonly="1" invisible="not filter_id" options="{'foldable': True, 'model': 'model'}" />
                             <field name="editable_domain" widget="domain" invisible="filter_id or not model" options="{'foldable': True, 'model': 'model'}" />
                             <field name="field_id" invisible="not model" options="{'no_create': True, 'no_open': True}" />
+                            <field name="pan_audience_count" invisible="not model" />
                         </group>
                         <group name="settings">
-                            <field name="pan_mailing_list_ids" widget="many2many_tags" options="{'no_create_edit': True}" />
                             <field name="pan_user_id" widget="many2one_avatar_user" />
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
                             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}" />

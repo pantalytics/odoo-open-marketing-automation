@@ -29,7 +29,8 @@
                             <field name="create_date" string="Started" />
                         </group>
                         <group>
-                            <field name="pan_end_reason" invisible="not pan_end_reason" />
+                            <field name="pan_end_reason" invisible="1" />
+                            <field name="pan_ended_because" invisible="not pan_ended_because" />
                             <field name="pan_unsubscribed" invisible="not pan_unsubscribed" />
                         </group>
                     </group>
@@ -48,7 +49,7 @@
                 <field name="name" />
                 <field name="configuration_id" column_invisible="context.get('pan_one_campaign')" />
                 <field name="create_date" string="Started" />
-                <field name="pan_end_reason" optional="show" />
+                <field name="pan_ended_because" optional="show" />
                 <field name="pan_unsubscribed" optional="hide" />
                 <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'run'" />
             </list>
@@ -108,6 +109,9 @@
         <field name="priority">5</field>
         <field name="arch" type="xml">
             <list string="Activities" create="0" edit="0" delete="0" action="action_pan_open_participant" type="object" default_order="id desc">
+                <header>
+                    <button name="action_pan_retry" type="object" string="Retry" />
+                </header>
                 <field name="record_id" />
                 <field name="configuration_id" column_invisible="context.get('pan_one_campaign')" />
                 <field name="name" />

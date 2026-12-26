@@ -135,6 +135,7 @@ class TestScreens(CampaignCommon):
         campaign = self.make_campaign(
             model_id=self.env["ir.model"]._get("mailing.contact").id,
             editable_domain="[]",
+            pan_all_contacts=True,
         )
         self.add_activity(campaign, "Call")
         self.assertIn("no activities", self.flow(campaign)[0]["problem"])
@@ -155,21 +156,20 @@ class TestScreens(CampaignCommon):
 
     # Audience, test and start
 
-    def test_lists_fill_the_filter(self):
-        lists = self.env["mailing.list"].create([{"name": "A"}, {"name": "B"}])
+    def test_lists_choose_the_target(self):
+        news = self.env["mailing.list"].create({"name": "News"})
         campaigns = self.env["automation.configuration"].with_user(self.user_marketing)
         with Form(campaigns) as form:
             form.name = "News"
-            form.model_id = self.env["ir.model"]._get("mailing.contact")
-            form.pan_mailing_list_ids.add(lists[0])
-            self.assertEqual(
-                form.editable_domain, f"[('list_ids', 'in', [{lists[0].id}])]"
-            )
-            form.pan_mailing_list_ids.add(lists[1])
-            self.assertIn(str(lists[1].id), form.editable_domain)
-            form.editable_domain = "[('name', '=', 'Anna')]"
-            form.pan_mailing_list_ids.remove(lists[1].id)
-            self.assertEqual(form.editable_domain, "[('name', '=', 'Anna')]")
+            form.pan_mailing_list_ids.add(news)
+            self.assertEqual(form.model_id.model, "mailing.contact")
+            self.assertEqual(form.editable_domain, "[]", "The filter stays the user's")
+            self.assertTrue(form._get_modifier("pan_all_contacts", "invisible"))
+            form.model_id = self.env["ir.model"]._get("res.partner")
+            self.assertFalse(form.pan_mailing_list_ids.ids)
+            self.assertTrue(form._get_modifier("pan_mailing_list_ids", "invisible"))
+        with self.assertRaises(ValidationError):
+            form.record.pan_mailing_list_ids = news
 
     def test_start_dialog(self):
         campaign = self.make_campaign()
@@ -180,7 +180,7 @@ class TestScreens(CampaignCommon):
         starts = self.env["pan.campaign.start"].with_user(self.user_marketing)
         action = campaign.action_pan_start()
         self.assertEqual(campaign.state, "draft")
-        start = starts.with_context(action["context"]).create({})
+        start = starts.browse(action["res_id"])
         self.assertEqual((start.audience_count, start.overdue_count), (3, 0))
         with self.after():
             start.action_start()
@@ -223,6 +223,7 @@ class TestScreens(CampaignCommon):
         tests = self.env[action["res_model"]].with_user(self.user_marketing)
         form = Form(tests.with_context(action["context"]))
         self.assertIn(form.resource_ref, [f"res.partner,{c.id}" for c in self.contacts])
+        self.assertEqual(form.pan_send_to, self.user_marketing.email_normalized)
 
     # Participants
 

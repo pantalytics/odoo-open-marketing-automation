@@ -18,6 +18,9 @@ class AutomationRecord(models.Model):
     configuration_id = fields.Many2one(string="Campaign")
     is_test = fields.Boolean("Test")
     pan_flow = fields.Json(compute="_compute_pan_flow")
+    pan_ended_because = fields.Char(
+        "Ended Because", compute="_compute_pan_ended_because"
+    )
 
     @api.model
     def _search_name(self, operator, value):
@@ -37,6 +40,23 @@ class AutomationRecord(models.Model):
             )
             domain |= Domain("model", "=", model.model) & Domain("res_id", "in", found)
         return domain
+
+    @api.depends("pan_end_reason", "state", "automation_step_ids.pan_reason")
+    def _compute_pan_ended_because(self):
+        """Why somebody left, or why nothing was done for who is through already."""
+        ends = dict(self._fields["pan_end_reason"]._description_selection(self.env))
+        for participant in self:
+            steps = participant.automation_step_ids
+            reason = ends.get(participant.pan_end_reason)
+            if (
+                not reason
+                and participant.state == "done"
+                and "done" not in steps.mapped("state")
+            ):
+                reason = next(
+                    filter(None, steps.sorted("id").mapped("pan_reason")), False
+                )
+            participant.pan_ended_because = reason
 
     @api.depends("automation_step_ids.state")
     def _compute_pan_flow(self):

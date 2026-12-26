@@ -2,7 +2,6 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import UserError
-from odoo.tools.safe_eval import safe_eval
 
 STATES = [("draft", "New"), ("periodic", "Running"), ("done", "Stopped")]
 
@@ -57,20 +56,15 @@ class AutomationConfiguration(models.Model):
             state for state in states if state == "ondemand"
         ]
 
-    @api.onchange("model_id", "pan_mailing_list_ids")
+    @api.onchange("pan_mailing_list_ids")
     def _onchange_pan_lists(self):
-        """Whom the lists name is the audience, for as long as nobody wrote a filter."""
-        if self.model != "mailing.contact" or self.filter_id:
-            return
-        try:
-            domain = safe_eval(self.editable_domain or "[]", self._get_eval_context())
-        except Exception:  # a filter somebody is still writing
-            return
-        ours = len(domain) == 1 and tuple(domain[0])[:2] == ("list_ids", "in")
-        if domain and not ours:
-            return
-        lists = self.pan_mailing_list_ids.ids
-        self.editable_domain = str([("list_ids", "in", lists)] if lists else [])
+        if self.pan_mailing_list_ids and not self.model_id:
+            self.model_id = self.env["ir.model"]._get("mailing.contact")
+
+    @api.onchange("model_id")
+    def _onchange_pan_target(self):
+        if self.model != "mailing.contact":
+            self.pan_mailing_list_ids = False
 
     def write(self, vals):
         result = super().write(vals)
@@ -84,18 +78,31 @@ class AutomationConfiguration(models.Model):
     # ------------------------------------------------------------
 
     def action_pan_start(self):
-        """Ask first: how many get in, and what happens at once after a stop."""
+        """Ask first: who gets in, and what happens at once."""
         self.ensure_one()
         if self._pan_is_running():
             return False
         self._pan_check_startable()
+        return self._pan_ask(self.env._("Start"))
+
+    def action_pan_update(self):
+        self.ensure_one()
+        return self._pan_ask(self.env._("Update Participants"), only_update=True)
+
+    def _pan_ask(self, name, only_update=False):
+        values = {"configuration_id": self.id, "only_update": only_update}
+        if not only_update:
+            values["audience"] = self._pan_audience_text()
+            values["now"] = self._pan_now_text()
+        if self.pan_outdated_count:
+            values["now_updated"] = self._pan_now_text(not only_update, update=True)
         return {
             "type": "ir.actions.act_window",
-            "name": self.env._("Start"),
+            "name": name,
             "res_model": "pan.campaign.start",
+            "res_id": self.env["pan.campaign.start"].create(values).id,
             "view_mode": "form",
             "target": "new",
-            "context": {"default_configuration_id": self.id},
         }
 
     def action_pan_test(self):

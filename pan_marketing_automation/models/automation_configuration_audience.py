@@ -4,8 +4,9 @@ import logging
 from datetime import timedelta
 
 from odoo import api, fields, models, modules
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
+from odoo.orm.domains import DomainAnd, DomainCondition, DomainOr
 from odoo.tools import SQL
 from odoo.tools.safe_eval import safe_eval
 
@@ -14,6 +15,8 @@ from .automation_record_step_engine import CONFLICTS
 _logger = logging.getLogger(__name__)
 
 INTAKE_BATCH = 500
+CONTACT = "mailing.contact"
+LISTS = ("list_ids", "subscription_ids.list_id")  # how a filter names a list
 
 
 class AutomationConfiguration(models.Model):
@@ -21,6 +24,14 @@ class AutomationConfiguration(models.Model):
 
     _inherit = "automation.configuration"
 
+    pan_all_contacts = fields.Boolean(
+        "All Contacts", compute="_compute_pan_all_contacts", store=True, readonly=False
+    )
+    pan_only_new = fields.Boolean(
+        "Only New",
+        help="Who joined a list, or was created, after the first Start.",
+    )
+    pan_started_on = fields.Datetime("First Start", copy=False, readonly=True)
     pan_audience_count = fields.Integer(
         "Records to Add", compute="_compute_pan_audience_count"
     )
@@ -41,9 +52,26 @@ class AutomationConfiguration(models.Model):
                     )
                 )
 
-    @api.depends(
-        "editable_domain", "filter_id", "model_id", "field_id", "company_id", "state"
-    )
+    @api.constrains("model_id", "pan_mailing_list_ids")
+    def _check_pan_lists(self):
+        for campaign in self:
+            if campaign.pan_mailing_list_ids and campaign.model != CONTACT:
+                raise ValidationError(
+                    self.env._("Mailing lists go with the target Mailing Contact.")
+                )
+
+    @api.depends("model_id", "pan_mailing_list_ids")
+    def _compute_pan_all_contacts(self):
+        """Ticked by a person, for a campaign without lists only: losing its last list
+        does not make a campaign one for everybody."""
+        for campaign in self:
+            campaign.pan_all_contacts = (
+                campaign.pan_all_contacts
+                and campaign.model == CONTACT
+                and not campaign.pan_mailing_list_ids
+            )
+
+    @api.depends(lambda self: (*self._pan_audience_fields(), "state"))
     def _compute_pan_audience_count(self):
         for campaign in self:
             campaign.pan_audience_count = 0
@@ -63,15 +91,105 @@ class AutomationConfiguration(models.Model):
     # The audience
     # ------------------------------------------------------------
 
-    def _pan_domain(self, env, extra=None):
-        """The campaign's filter, for records of its company or of no company."""
+    @api.model
+    def _pan_audience_fields(self):
+        """What decides who gets in."""
+        return [
+            "model_id",
+            "pan_mailing_list_ids",
+            "pan_all_contacts",
+            "pan_only_new",
+            "editable_domain",
+            "filter_id",
+            "field_id",
+            "company_id",
+        ]
+
+    def _pan_domain(self, env, joining=False):
+        """Whom the campaign is for: its lists and its filter, for records of its company
+        or of no company.
+
+        :param joining: who gets in now. Without it also who opted out or was there before
+            Start: they stay in when they are.
+        """
         self.ensure_one()
         campaign = self.with_env(env).sudo()
-        Model = env[campaign.model]
-        domain = Domain(
-            safe_eval(campaign.domain or "[]", campaign._get_eval_context())
+        domain = campaign._pan_company_domain(env[campaign.model])
+        domain &= campaign._pan_filter()
+        start = campaign.pan_started_on or fields.Datetime.now()
+        if campaign.pan_mailing_list_ids:
+            member = Domain("list_id", "in", campaign.pan_mailing_list_ids.ids)
+            if joining:
+                member &= Domain("opt_out", "=", False)
+            if joining and campaign.pan_only_new:
+                member &= Domain("create_date", ">=", start)
+            return domain & Domain("subscription_ids", "any", member)
+        if not campaign._pan_has_audience():
+            return Domain.FALSE
+        if joining and campaign.pan_only_new:
+            domain &= Domain("create_date", ">=", start)
+        return domain
+
+    def _pan_filter(self):
+        return Domain(safe_eval(self.domain or "[]", self._get_eval_context()))
+
+    def _pan_has_audience(self):
+        """Nothing chosen is nobody. A filter can name the list as well."""
+        return (
+            self.model != CONTACT
+            or bool(self.pan_mailing_list_ids)
+            or self.pan_all_contacts
+            or self._pan_names_list(self._pan_filter())
         )
-        return campaign._pan_company_domain(Model) & domain & Domain(extra or [])
+
+    def _pan_names_list(self, domain):
+        """Only members of a list fit this filter."""
+        if isinstance(domain, DomainAnd):
+            return any(map(self._pan_names_list, domain.children))
+        if isinstance(domain, DomainOr):
+            return all(map(self._pan_names_list, domain.children))
+        return (
+            isinstance(domain, DomainCondition)
+            and domain.field_expr in LISTS
+            and domain.operator in ("in", "=", "any", "ilike", "like", "=ilike")
+            and bool(domain.value)
+        )
+
+    def _pan_check_audience(self):
+        if not self._pan_has_audience():
+            raise UserError(self.env._("Choose a mailing list, or All Contacts."))
+
+    def _pan_check_keeps_list(self):
+        for campaign in self:
+            if not campaign.pan_mailing_list_ids:
+                raise UserError(
+                    self.env._(
+                        "A running campaign keeps a mailing list. Stop it first."
+                    )
+                )
+
+    def pan_count_extra(self, vals):
+        """How many more get in when a running campaign is saved with these values."""
+        self.ensure_one()
+        self.check_access("write")
+        if not self._pan_is_running() or not {*self._pan_audience_fields()} & {*vals}:
+            return 0
+        try:
+            with self.env.cr.savepoint(flush=False):
+                changed = self.new(vals, origin=self)
+                wider = changed._pan_candidates()
+                changed.invalidate_recordset(flush=False)
+                [(count,)] = self.env.execute_query(
+                    SQL(
+                        "SELECT COUNT(*) FROM ((%s) EXCEPT (%s)) AS extra",
+                        wider,
+                        self._pan_candidates(),
+                    )
+                )
+                return count
+        except Exception as error:  # saving says what is wrong
+            _logger.info("No count for campaign %s: %s", self.id, error)
+            return 0
 
     def _pan_company_domain(self, Model):
         if self.company_id and "company_id" in Model._fields:
@@ -100,7 +218,7 @@ class AutomationConfiguration(models.Model):
         campaign_id = self._origin.id or 0
         Model = env[self.model_id.sudo().model]
         self.env["automation.record"].flush_model()
-        query = Model._search(self._pan_domain(env))
+        query = Model._search(self._pan_domain(env, joining=True))
         alias = query.table
         record = SQL.identifier(alias, "id")
         participant = SQL(

@@ -96,21 +96,10 @@ class TestAudience(CampaignCommon):
 
     def test_members_of_a_list(self):
         news = self.env["mailing.list"].create({"name": "News"})
-        members = self.env["mailing.contact"].create(
-            [
-                {
-                    "name": f"M{i}",
-                    "email": f"m{i}@test.example.com",
-                    "list_ids": [(4, news.id)],
-                }
-                for i in range(2)
-            ]
-        )
-        campaign = self.make_campaign(
-            model_id=self.env["ir.model"]._get("mailing.contact").id,
-            editable_domain=f"[('list_ids', 'in', [{news.id}])]",
-            pan_mailing_list_ids=[Command.set(news.ids)],
-        )
+        members = self.make_members(news, 2)
+        self.make_members([], 1, start=5)
+        campaign = self.on_lists(news)
+        self.assertEqual(campaign.pan_audience_count, 2)
         first = self.add_mailing(campaign, "First")
         second = self.add_mailing(campaign, "Second", first, trigger_interval=1)
         self.go(campaign)
@@ -121,7 +110,7 @@ class TestAudience(CampaignCommon):
         )
         self.work(hours=2)
         self.assertEqual(len(self._mails), 2)
-        self.assertNotIn('"M0" <m0@test.example.com>', self.sent_to())
+        self.assertNotIn(members[0].email, self.sent_to())
         self.assertEqual(self.activities(second, members[0]).state, "rejected")
 
     def test_archived_and_deleted(self):

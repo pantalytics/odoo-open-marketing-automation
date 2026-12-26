@@ -7,6 +7,19 @@ class AutomationConfigurationTest(models.TransientModel):
     _inherit = "automation.configuration.test"
 
     resource_ref = fields.Reference(string="Record")
+    pan_send_to = fields.Char("Send To", compute="_compute_pan_send_to")
+
+    @api.depends("configuration_id")
+    def _compute_pan_send_to(self):
+        """A test sends to who tests, not to the record."""
+        for test in self:
+            addresses = map(
+                self.env["automation.record.step"]._pan_test_address,
+                sorted(
+                    set(test.configuration_id.automation_step_ids.mapped("step_type"))
+                ),
+            )
+            test.pan_send_to = ", ".join(filter(None, addresses))
 
     @api.depends("model")
     def _compute_resource_ref(self):
