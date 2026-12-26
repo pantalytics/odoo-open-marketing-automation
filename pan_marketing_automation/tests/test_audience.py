@@ -2,8 +2,11 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from unittest.mock import patch
 
+import psycopg2
+
 from odoo import Command
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import CampaignCommon
 
@@ -215,3 +218,27 @@ class TestAudience(CampaignCommon):
         self.assertEqual(
             self.sent_to(), sorted(c.email_formatted for c in self.contacts[1:])
         )
+
+    def test_saved_filter_in_use(self):
+        """Without its filter the campaign would be for everybody."""
+        saved = self.env["automation.filter"].create(
+            {
+                "name": "Newsletter",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain": f"[('category_id', 'in', [{self.tag.id}])]",
+            }
+        )
+        campaign = self.make_campaign(filter_id=saved.id, editable_domain="[]")
+        self.add_mailing(campaign, "First")
+        self.go(campaign)
+        self.assertEqual(len(self._mails), 3)
+        with (
+            self.assertRaises(psycopg2.Error),
+            mute_logger("odoo.sql_db"),
+            self.env.cr.savepoint(),
+        ):
+            saved.unlink()
+        self.env.invalidate_all()
+        self.assertEqual(campaign.filter_id, saved)
+        self.work(hours=1)
+        self.assertEqual(self._mails, [])

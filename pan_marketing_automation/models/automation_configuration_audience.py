@@ -21,6 +21,8 @@ class AutomationConfiguration(models.Model):
 
     _inherit = "automation.configuration"
 
+    # Without its filter a campaign would be for everybody.
+    filter_id = fields.Many2one(ondelete="restrict")
     pan_all_contacts = fields.Boolean(
         "All Contacts", compute="_compute_pan_all_contacts", store=True, readonly=False
     )
