@@ -144,6 +144,7 @@
                         <group>
                             <field name="scheduled_date" />
                             <field name="processed_on" />
+                            <field name="pan_confirmed_on" invisible="not pan_confirmed_on" />
                             <field name="pan_reason" invisible="not pan_reason" />
                         </group>
                     </group>

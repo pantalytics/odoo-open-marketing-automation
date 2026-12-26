@@ -165,7 +165,7 @@ module.exports = async function campaign() {
         await row("Invitation").locator(".o_pan_flow_next").click();
         await page.click("[data-trigger=after_step]");
         await modal.waitFor();
-        const delay = await field("trigger_interval", modal).locator("input").inputValue();
+        const delay = await field("pan_delay", modal).locator("input").inputValue();
         const unit = await field("trigger_interval_type", modal).locator("input").inputValue();
         await page.keyboard.press("Escape");
         await modal.waitFor({state: "detached"});
@@ -471,6 +471,46 @@ module.exports = async function campaign() {
         await page.locator(".o_form_button_cancel").click();
         await add("button.btn-primary");
         return ((await now()).length === 2 && clean()) || "not saved";
+    });
+
+    await check("E31", "Double Opt-in: opening the link confirms nothing, the button does", async () => {
+        const list = await admin.create("mailing.list", {name: `Sign up ${RUN}`});
+        const starter = (await admin.call(CAMPAIGN, "pan_create_starter", ["double_opt_in"])).res_id;
+        await admin.call(CAMPAIGN, "write", [[starter], {pan_mailing_list_ids: [[4, list]]}]);
+        await admin.call(CAMPAIGN, "start_automation", [[starter]]);
+        await admin.create("mailing.contact", {
+            name: "Cato",
+            email: "cato@test.example.com",
+            list_ids: [[4, list]],
+        });
+        await intake();
+        await work();
+        const mail = mailbox.mails.find((one) => one.to.join().includes("cato@"));
+        const link = mail?.text.match(/\/campaign\/confirm\/\d+\/\w+/)?.[0];
+        if (!link) {
+            return "no confirm link in the mail";
+        }
+        const confirmed = () =>
+            admin.count("automation.record.step", [
+                ["configuration_id", "=", starter],
+                ["pan_confirmed_on", "!=", false],
+            ]);
+        const visitor = await open(null);
+        await visitor.page.goto(page.url().replace(/\/odoo.*/, link));
+        const button = visitor.page.locator("button:text-is('Confirm')");
+        await button.waitFor();
+        const opened = await confirmed();
+        await button.click();
+        await visitor.page.waitForSelector("h1:has-text('is confirmed')");
+        const errors = visitor.errors.join(" | ");
+        await visitor.close();
+        await work();
+        const listed = await admin.count("mailing.contact", [
+            ["email", "=", "cato@test.example.com"],
+            ["list_ids.name", "=", "Confirmed"],
+        ]);
+        await admin.call(CAMPAIGN, "done_automation", [[starter]]);
+        return errors || (opened === 0 && (await confirmed()) === 1 && listed === 1) || `${opened}, listed ${listed}`;
     });
 
     // ---------------------------------------------------------- a phone, and large numbers

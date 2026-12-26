@@ -105,6 +105,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O06 | Recipient | Unsubscribes | Does not count as "clicked" and starts nothing | must | unit |
 | O07 | Recipient | Is blacklisted; a "not opened" reminder is waiting | Mail that never went is not "not opened": nothing runs | | unit |
 | O08 | Recipient | Opens an unsubscribe link a year old, campaign archived | Still works | | unit |
+| O09 | Recipient | Gets the Double Opt-in mail; a mail filter opens its link | Nothing is confirmed until the button on the page is pressed | must | unit, browser E31 |
+| O10 | Recipient | Opted out of a list that only the filter names | Gets no mail | must | unit |
 
 ## Mails
 
@@ -135,7 +137,9 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R03 | Email Marketing user | Makes or picks a server action with code | Only with the rights Odoo asks for that | | unit |
 | R04 | Email Marketing user without CRM | Opens a campaign on leads | Sees no lead they may not see, also not by name of a participant | must | unit |
 | R05 | User of company A | Opens the list with campaigns of company B | Not there | | unit |
-| R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing is safe; a click address can be guessed by who has one, as in Odoo itself |
+| R07 | Email Marketing user | Changes a running campaign whose participants they cannot all read | Refused, with who can | | unit |
+| R08 | Email Marketing user | Uses a filter | Plain values only: user id, company ids, dates | must | unit |
+| R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing and confirming are safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
 
@@ -152,6 +156,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | browser E27 |
 | J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
 | J11 | Marketer | Retries a selection of failed activities | The job sends them in batches; what may have gone out stays for a decision one by one | must | unit |
+| J12 | Job | The filter of one activity does not work any more | That activity waits and the campaign says why; the others go on | | unit |
+| J13 | Administrator | Uninstalls the app with mails planned | None of them goes out | must | unit, tools/ci_test.sh |
 
 ## Time
 

@@ -22,7 +22,7 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
 | Graph per activity over time | no | The figures answer the question; OCA has one of two weeks. |
 | Report on activities over all campaigns, and one on participants | yes | "What did this customer get from us" goes over all campaigns; lists with filters are enough, charts are not needed. |
 | Link clicks per campaign | yes | It says what people want; Odoo's link tracker has it once the campaign is on the link. |
-| Double opt-in starter campaign | yes | The surest way to prove consent; with Add to Mailing List a user needs no rights on code. |
+| Double opt-in starter campaign | yes | Shows that somebody with access to that mailbox pressed the button, and when. Who signed up, and for what, it does not show. |
 | Starters: welcome, commercial prospection, tag who clicks, hot leads, calls | yes | An empty screen is where a first campaign ends; three or four good ones are enough. |
 | Starters for a webshop: anniversary, after a purchase, repeat customers | no | Needs Sales or eCommerce; later, as a small module of its own. |
 | WhatsApp message as an activity | no | Community has no WhatsApp to send with; a migrated one is named in the report. |
