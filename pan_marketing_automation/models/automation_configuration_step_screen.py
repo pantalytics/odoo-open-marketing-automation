@@ -109,7 +109,8 @@ class AutomationConfigurationStep(models.Model):
 
     @api.constrains("step_type")
     def _check_pan_children(self):
-        self.child_ids._check_parent_configuration()
+        if not self.env.context.get("pan_type_goes"):  # a channel is uninstalled
+            self.child_ids._check_parent_configuration()
 
     @api.onchange("expiry")
     def _onchange_pan_expiry(self):
@@ -212,16 +213,18 @@ class AutomationConfigurationStep(models.Model):
         self.ensure_one()
         types = self._trigger_types()
         trigger = types[self.trigger_type]
-        icons = self._step_icons()
+        icon = self._step_icons().get(self.step_type, "fa fa-cog")
+        missing = self.pan_missing_app and self._pan_problem() and self.pan_missing_app
         return {
             "id": self.id,
             "name": self.name,
             "depth": depth,
             "type": self.step_type,
-            "type_label": dict(
-                self._fields["step_type"]._description_selection(self.env)
-            )[self.step_type],
-            "icon": icons.get(self.step_type, "fa fa-cog"),
+            "type_label": missing
+            or dict(self._fields["step_type"]._description_selection(self.env))[
+                self.step_type
+            ],
+            "icon": "fa fa-chain-broken" if missing else icon,
             "detail": self._pan_detail_text() or "",
             "edit_action": self._pan_edit_action(),
             "event": trigger["name"] if trigger.get("message_configuration") else "",
@@ -265,7 +268,10 @@ class AutomationConfigurationStep(models.Model):
             ("sent", "opened", "clicked", "replied", "bounced") if sends else ("sent",)
         )
         results = []
+        domains = self.env[self._name]._pan_result_domains().get(self.step_type, {})
         for result, count in counts.items():
+            if result in domains and domains[result].is_false():
+                continue  # a text message does not tell whether it was read
             if not count and result not in always:
                 continue
             label = self._fields[f"pan_{result}_count"]._description_string(self.env)

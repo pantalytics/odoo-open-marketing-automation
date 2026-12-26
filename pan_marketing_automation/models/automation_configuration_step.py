@@ -51,6 +51,10 @@ class AutomationConfigurationStep(models.Model):
         index="btree_not_null",
     )
 
+    pan_missing_app = fields.Char(
+        readonly=True, help="What this activity was before its app was uninstalled."
+    )
+
     @api.model
     def _step_icons(self):
         return {**super()._step_icons(), "mailing": "fa fa-envelope"}
@@ -190,6 +194,8 @@ class AutomationConfigurationStep(models.Model):
                 return self.env._(
                     "A list has no email address. Use Mailing Contact and filter on the list."
                 )
+            if self.pan_missing_app and is_html_empty(mailing.body_html):
+                return self.env._("%s is not installed any more.", self.pan_missing_app)
             if not mailing:
                 return self.env._("The activity has no mail.")
             if not (mailing.subject or "").strip():

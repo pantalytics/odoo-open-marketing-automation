@@ -85,10 +85,18 @@ class AutomationRecordStep(models.Model):
             "done": self.env._("Done"),
             "cancel": self.env._("Cancelled"),
         }
+        # What this kind of activity can tell: of a text nobody knows who read it.
+        Step = self.env["automation.configuration.step"]
+        types = Step._trigger_types()
+        told = {
+            event
+            for trigger, (event, _yes) in Step._pan_events().items()
+            if self.step_type in types[trigger].get("step_type", [])
+        }
         return [
             {"name": name, "bad": event in ("bounce", "cancel")}
             for event, name in names.items()
-            if event in happened
+            if event in happened and event in told
         ]
 
     def _pan_flow_row(self, depth):

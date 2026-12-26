@@ -1,5 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
 
@@ -103,3 +105,41 @@ class TestSmsBuild(SmsCommon):
         self.assertEqual(campaign.pan_user_id, admin)
         text.pan_mailing_id.with_user(self.user_marketing).body_plaintext = "Mine"
         self.assertEqual(campaign.pan_user_id, self.user_marketing)
+
+    def test_screens(self):
+        """A text shows as a text: its own button, and nothing opened or replied."""
+        campaign = self.make_campaign()
+        text = self.add_sms(campaign, "Text")
+        self.add_activity(campaign, "Later", text, trigger_interval=1)
+        self.go(campaign)
+        self.click_sms(text, self.contacts[0])
+        campaign.invalidate_recordset(["pan_flow"])
+        row = campaign.pan_flow[0]
+        self.assertEqual(row["type_label"], "SMS")
+        self.assertEqual(row["edit_action"], "action_pan_edit_mailing")
+        self.assertEqual(
+            [figure["result"] for figure in row["results"]],
+            ["sent", "clicked", "bounced"],
+        )
+        names = [following["name"] for following in row["next"]]
+        self.assertIn("Not clicked", names)
+        participant = self.activities(text, self.contacts[0]).record_id
+        marks = [mark["name"] for mark in participant.pan_flow[0]["marks"]]
+        self.assertEqual(marks, ["Clicked"])
+
+    def test_no_sending_from_the_form(self):
+        """Odoo's own buttons and the recipients are not on the form of an activity."""
+        form = self.env["mailing.mailing"].get_view(view_type="form")["arch"]
+        tree = etree.fromstring(form)
+        for path in (
+            "//button[@name='action_launch']",
+            "//button[@name='action_schedule']",
+            "//button[@name='action_put_in_queue']",
+            "//button[@name='action_send_mail']",
+            "//page[@name='ab_testing']",
+            "//div[@name='mailing_model_id_container']",
+        ):
+            nodes = tree.xpath(path)
+            self.assertTrue(nodes, path)
+            for node in nodes:
+                self.assertIn("pan_automation_step_id", node.get("invisible"), path)

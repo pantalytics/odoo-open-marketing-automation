@@ -36,7 +36,7 @@ class AutomationConfigurationStep(models.Model):
         return {
             **super()._trigger_types(),
             "sms_click": {
-                "name": self.env._("SMS clicked"),
+                "name": self.env._("Clicked"),
                 "allow_expiry": True,
                 "step_type": ["sms"],
                 "color": "text-success",
@@ -45,7 +45,7 @@ class AutomationConfigurationStep(models.Model):
                 "message": self.env._("Not clicked yet"),
             },
             "sms_not_clicked": {
-                "name": self.env._("SMS not clicked"),
+                "name": self.env._("Not clicked"),
                 "allow_expiry": True,
                 "step_type": ["sms"],
                 "color": "text-danger",
@@ -54,7 +54,7 @@ class AutomationConfigurationStep(models.Model):
                 "message": False,
             },
             "sms_bounce": {
-                "name": self.env._("SMS bounced"),
+                "name": self.env._("Bounced"),
                 "allow_expiry": True,
                 "step_type": ["sms"],
                 "color": "text-danger",
@@ -86,13 +86,11 @@ class AutomationConfigurationStep(models.Model):
             **domains,
             # Sent stays sent when the provider reports later that it did not arrive.
             "sms": {
+                **domains["mailing"],
                 "sent": done,
                 "opened": Domain.FALSE,
-                "clicked": domains["mailing"]["clicked"],
                 "replied": Domain.FALSE,
                 "bounced": done & Domain("mail_status", "=", "bounce"),
-                "failed": domains["mailing"]["failed"],
-                "left_out": domains["mailing"]["left_out"],
             },
         }
 
@@ -129,6 +127,11 @@ class AutomationConfigurationStep(models.Model):
                 "mailing_sms": True,
             }
         return action
+
+    def _pan_edit_action(self):
+        if self.step_type == "sms":
+            return "action_pan_edit_mailing"
+        return super()._pan_edit_action()
 
     def _pan_problem(self):
         problem = super()._pan_problem()

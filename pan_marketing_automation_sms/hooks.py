@@ -23,7 +23,10 @@ def uninstall_hook(env):
     texts = Step.search([("step_type", "=", "sms")])
     # A text that was a mail before may still have that mail's body.
     texts.pan_mailing_id.write({"body_html": False, "body_arch": False})
-    texts.step_type = "mailing"
+    # The triggers after them follow below.
+    texts.with_context(pan_type_goes=True).write(
+        {"step_type": "mailing", "pan_missing_app": "SMS"}
+    )
     for step in Step.search([("trigger_type", "in", list(TRIGGERS))]):
         step.trigger_type = TRIGGERS[step.trigger_type]
 

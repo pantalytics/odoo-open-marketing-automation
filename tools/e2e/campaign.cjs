@@ -66,7 +66,7 @@ module.exports = async function campaign() {
     };
     const select = async (name, text, scope) => {
         await field(name, scope).locator("input, .o_select_menu_toggler").first().click();
-        await page.locator(`.o_select_menu_item:text-is("${text}")`).first().click();
+        await page.locator(".o_select_menu_item", {hasText: new RegExp(`^${text}$`)}).click();
     };
     const save = async () => {
         await modal.locator(".o_form_button_save").click();

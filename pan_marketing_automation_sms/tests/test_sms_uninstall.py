@@ -29,6 +29,10 @@ class TestSmsUninstall(SmsCommon):
         self.assertEqual(set(history.mapped("step_type")), {"mailing"})
         self.assertEqual(set(history.mapped("state")), {"done"})
         self.assertEqual((text.pan_sent_count, text.pan_clicked_count), (3, 1))
+        campaign.invalidate_recordset(["pan_flow"])
+        row = campaign.pan_flow[0]
+        self.assertEqual(row["type_label"], "SMS")
+        self.assertEqual(row["problem"], "SMS is not installed any more.")
         action = self.env.ref("mass_mailing_sms.mailing_mailing_action_sms")
         self.assertEqual(action.domain, "[('mailing_type', '=', 'sms')]")
 
@@ -38,7 +42,9 @@ class TestSmsUninstall(SmsCommon):
         self.assertEqual((self.texts, self._mails), ([], []))
         left_out = self.activities(second)
         self.assertEqual(set(left_out.mapped("state")), {"cancel"})
-        self.assertEqual(set(left_out.mapped("pan_reason")), {"The mail has no text."})
+        self.assertEqual(
+            set(left_out.mapped("pan_reason")), {"SMS is not installed any more."}
+        )
         self.assertEqual(len(left_out), 4)
         self.assertEqual(self.activities(call, late).state, "done")
         self.assertFalse(self.activities(silent))

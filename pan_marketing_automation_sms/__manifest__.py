@@ -3,7 +3,7 @@
 {
     "name": "Open Marketing Automation: SMS",
     "summary": "Text messages as an activity of a campaign",
-    "version": "19.0.1.0.0",
+    "version": "19.0.1.1.0",
     "category": "Marketing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-marketing-automation",
@@ -12,6 +12,7 @@
     "data": [
         "data/mailing_actions.xml",
         "views/automation_configuration_step_views.xml",
+        "views/mailing_mailing_views.xml",
     ],
     "uninstall_hook": "uninstall_hook",
     "installable": True,

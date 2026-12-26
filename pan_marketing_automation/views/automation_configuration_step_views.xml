@@ -18,11 +18,11 @@
                         <group name="what">
                             <field name="name" placeholder="e.g. Reminder" />
                             <field name="step_type" />
-                            <label for="pan_mailing_id" string="Email" invisible="step_type != 'mailing'" />
+                            <label for="pan_mailing_id" string="Content" invisible="step_type != 'mailing'" />
                             <div name="mailing" class="d-flex flex-wrap align-items-center gap-2" invisible="step_type != 'mailing'">
                                 <field name="pan_mailing_id" readonly="1" options="{'no_open': True}" class="w-auto" invisible="not pan_mailing_id" />
-                                <button name="action_pan_edit_mailing" type="object" string="Create Content" class="btn-secondary btn-sm" invisible="pan_mailing_id" />
-                                <button name="action_pan_edit_mailing" type="object" string="Edit Content" class="btn-secondary btn-sm" invisible="not pan_mailing_id" />
+                                <button name="action_pan_edit_mailing" type="object" string="Create" class="btn-secondary btn-sm" invisible="pan_mailing_id" />
+                                <button name="action_pan_edit_mailing" type="object" string="Edit" class="btn-secondary btn-sm" invisible="not pan_mailing_id" />
                             </div>
                             <field name="mail_template_id" invisible="step_type != 'mail'" required="step_type == 'mail'" context="{'default_model_id': model_id}" />
                             <field name="mail_author_id" invisible="step_type != 'mail'" options="{'no_create': True}" />

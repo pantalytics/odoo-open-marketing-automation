@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="mailing_mailing_view_form" model="ir.ui.view">
+        <field name="name">mailing.mailing.form.pan.sms</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="mass_mailing_sms.mailing_mailing_view_form_sms" />
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <button name="action_put_in_queue" position="attributes">
+                <attribute name="invisible" add="pan_automation_step_id" separator=" or " />
+            </button>
+            <button name="action_send_mail" position="attributes">
+                <attribute name="invisible" add="pan_automation_step_id" separator=" or " />
+            </button>
+        </field>
+    </record>
+</odoo>
