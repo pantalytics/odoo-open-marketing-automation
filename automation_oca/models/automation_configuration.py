@@ -44,8 +44,10 @@ class AutomationConfiguration(models.Model):
          * datetime
          * dateutil
          * time
-         * user
-         * ref """,
+         * uid
+         * company_id
+         * company_ids
+         * context_today() """,
     )
     editable_domain = fields.Char(
         required=True,
@@ -55,8 +57,10 @@ class AutomationConfiguration(models.Model):
          * datetime
          * dateutil
          * time
-         * user
-         * ref """,
+         * uid
+         * company_id
+         * company_ids
+         * context_today() """,
     )
     model_id = fields.Many2one(
         "ir.model",
