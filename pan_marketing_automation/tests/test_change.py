@@ -51,6 +51,21 @@ class TestChange(CampaignCommon):
         self.work(days=9)
         self.assertEqual(self._mails, [])
 
+    def test_incomplete_activity_in_a_running_campaign(self):
+        """Start refuses it. Added or emptied later it is left out, with the reason."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        second = self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        call = self.add_activity(campaign, "Call", second)
+        self.go(campaign)
+        second.pan_mailing_id.write({"body_html": False, "body_arch": False})
+        self.work(hours=2)
+        self.assertEqual(self._mails, [], "No empty mail")
+        left_out = self.activities(second)
+        self.assertEqual(set(left_out.mapped("state")), {"cancel"})
+        self.assertEqual(set(left_out.mapped("pan_reason")), {"The mail has no text."})
+        self.assertEqual(set(self.activities(call).mapped("state")), {"done"})
+
     def test_added_not_opened(self):
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")

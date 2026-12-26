@@ -1,0 +1,105 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo.exceptions import UserError, ValidationError
+from odoo.tests import Form, tagged
+
+from .common import SmsCommon
+
+
+@tagged("post_install", "-at_install", "pan_marketing_automation")
+class TestSmsBuild(SmsCommon):
+    def test_triggers_after_a_text(self):
+        """Clicked, not clicked, bounced and after it. Nobody knows who read a text."""
+        campaign = self.make_campaign()
+        text = self.add_sms(campaign, "Text")
+        mail = self.add_mailing(campaign, "Mail")
+        self.assertEqual(
+            set(text.trigger_child_types),
+            {"after_step", "sms_click", "sms_not_clicked", "sms_bounce"},
+        )
+        self.assertFalse({"sms_click", "sms_bounce"} & set(mail.trigger_child_types))
+        with self.assertRaises(ValidationError):
+            self.add_activity(campaign, "Opened", text, "mail_open")
+
+    def test_the_text_belongs_to_the_campaign(self):
+        campaign = self.make_campaign()
+        text = self.add_sms(campaign, "Text")
+        mailing = text.pan_mailing_id
+        self.assertEqual(mailing.mailing_type, "sms")
+        self.assertTrue(mailing.sms_allow_unsubscribe)
+        action = self.env.ref("mass_mailing_sms.mailing_mailing_action_sms")
+        self.assertIn("('pan_configuration_id', '=', False)", action.domain)
+        for method in ("action_put_in_queue", "action_send_sms", "action_send_mail"):
+            with self.assertRaises(UserError):
+                getattr(mailing, method)()
+        with self.assertRaises(UserError):
+            mailing.action_send_sms(res_ids=self.contacts.ids)
+
+    def test_form(self):
+        campaign = self.make_campaign()
+        steps = self.env["automation.configuration.step"].with_env(campaign.env)
+        with Form(steps.with_context(default_configuration_id=campaign.id)) as f:
+            f.name = "Text"
+            f.step_type = "sms"
+        self.assertEqual(f.record.step_type, "sms")
+
+    def test_not_startable(self):
+        campaign = self.make_campaign()
+        step = self.add_step(campaign, "Text", step_type="sms")
+        with self.assertRaisesRegex(ValidationError, "Text: .* no text message"):
+            campaign.start_automation()
+        step.unlink()
+        step = self.add_sms(campaign, "Empty", text=" ")
+        with self.assertRaisesRegex(ValidationError, "Empty: .* no text"):
+            campaign.start_automation()
+        step.pan_mailing_id.body_plaintext = "Dear {{ object.no_such_field }}"
+        with self.assertRaisesRegex(ValidationError, "Empty: "):
+            campaign.start_automation()
+        step.pan_mailing_id.body_plaintext = "Dear {{ object.name }}"
+        campaign.start_automation()
+        self.assertEqual(campaign.state, "periodic")
+
+    def test_records_without_a_number(self):
+        campaign = self.make_campaign(
+            model_id=self.env["ir.model"]._get("mailing.list").id, editable_domain="[]"
+        )
+        step = self.add_step(campaign, "Text", step_type="sms")
+        self.assertEqual(step._pan_problem(), "These records have no phone number.")
+
+    def test_changing_the_type_keeps_both_texts(self):
+        campaign = self.make_campaign()
+        step = self.add_mailing(campaign, "First")
+        mailing = step.pan_mailing_id
+        step.step_type = "sms"
+        self.assertEqual(mailing.mailing_type, "sms")
+        self.assertEqual(step._pan_problem(), "The text message has no text.")
+        mailing.body_plaintext = "Hello"
+        step.step_type = "mailing"
+        self.assertEqual(mailing.mailing_type, "mail")
+        self.assertIn("Offer", mailing.body_html)
+        self.assertEqual(mailing.body_plaintext, "Hello")
+
+    def test_copy_and_export(self):
+        campaign = self.make_campaign()
+        text = self.add_sms(campaign, "Text")
+        self.add_activity(campaign, "Clicked", text, "sms_click")
+        copy = campaign.copy().automation_direct_step_ids
+        self.assertNotEqual(copy.pan_mailing_id, text.pan_mailing_id)
+        self.assertEqual(copy.pan_mailing_id.mailing_type, "sms")
+        copy.pan_mailing_id.body_plaintext = "Other"
+        self.assertIn("Hello", text.pan_mailing_id.body_plaintext)
+        data = text.sudo()._export_step(
+            {"activity_types": {}, "mail_templates": {}, "server_actions": {}}
+        )
+        vals = campaign._create_step_vals(data)
+        imported = self.env["mailing.mailing"].browse(vals["pan_mailing_id"])
+        for name in ("mailing_type", "body_plaintext", "sms_allow_unsubscribe"):
+            self.assertEqual(imported[name], text.pan_mailing_id[name], name)
+
+    def test_who_changes_the_text_becomes_responsible(self):
+        admin = self.env.ref("base.user_admin")
+        campaign = self.make_campaign(user=admin)
+        text = self.add_sms(campaign, "Text")
+        self.assertEqual(campaign.pan_user_id, admin)
+        text.pan_mailing_id.with_user(self.user_marketing).body_plaintext = "Mine"
+        self.assertEqual(campaign.pan_user_id, self.user_marketing)

@@ -111,11 +111,9 @@ class AutomationRecordStep(models.Model):
         """Make the mails. One that cannot be made does not stop the others."""
         if not self:
             return
-        res_ids = self.record_id.mapped("res_id")
         try:
             with self.env.cr.savepoint():
-                composer = config_step._pan_composer(env, res_ids)
-                composer.with_context(pan_record_steps=self)._action_send_mail()
+                self._pan_make(config_step, env)
         except CONFLICTS:
             raise
         except Exception as error:
@@ -127,6 +125,11 @@ class AutomationRecordStep(models.Model):
             self[half:]._pan_prepare(config_step, env)
             return
         self._pan_leave_out()
+
+    def _pan_make(self, config_step, env):
+        """Make the messages of these participants. Nothing leaves the server yet."""
+        composer = config_step._pan_composer(env, self.record_id.mapped("res_id"))
+        composer.with_context(pan_record_steps=self)._action_send_mail()
 
     def _pan_leave_out(self):
         """Who Odoo leaves out: blacklist, opt-out, no address, had it already."""
@@ -208,14 +211,19 @@ class AutomationRecordStep(models.Model):
                 step._pan_fail(trace.failure_reason or self._pan_cut_off_text())
             else:
                 done |= step
-        if again:
-            # Still here although the campaign runs: a mail server that gives them out slowly.
-            live = again.filtered(lambda s: s.configuration_id._pan_is_running())
-            now = fields.Datetime.now()
-            (again - live)._pan_plan_again(now)
-            live._pan_plan_again(now + timedelta(minutes=wait))
-            live._trigger_activities()
+        again._pan_untried(wait)
         done._pan_finish()._trigger_activities()
+
+    def _pan_untried(self, wait=0):
+        """Nobody tried to send these yet: plan them again."""
+        if not self:
+            return
+        # Still here although the campaign runs: a mail server that gives them out slowly.
+        live = self.filtered(lambda s: s.configuration_id._pan_is_running())
+        now = fields.Datetime.now()
+        (self - live)._pan_plan_again(now)
+        live._pan_plan_again(now + timedelta(minutes=wait))
+        live._trigger_activities()
 
     @api.model
     def _pan_cut_off_text(self):

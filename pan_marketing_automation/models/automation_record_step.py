@@ -292,7 +292,7 @@ class AutomationRecordStep(models.Model):
                         )
                         started |= child
             elif listens == event or (event == "bounce" and listens in MAIL_EVENTS):
-                child._reject(Config._pan_happened_text(event))
+                child._reject(child.configuration_step_id._pan_happened_text(event))
         started._trigger_activities()
 
     # OCA's names for what happened, called by its tracking and by the traces.
