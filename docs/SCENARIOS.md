@@ -89,7 +89,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A14 | Marketer | Filter on a field that is gone after removing a module | That campaign shows an error; the others run | | unit |
 | A15 | Marketer | Only New on a list | Who joins the list after the first Start gets in, also a contact that was there for long; a stop or a copy does not move that date | must | unit |
 | A16 | Marketer | No list, no All Contacts, target Mailing Contact | Nobody; Start asks for a list | must | unit |
-| A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Refused; never everybody | must | unit |
+| A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Emptying is refused, a deleted list lets nobody in; never everybody | must | unit |
 | A18 | Marketer | Adds a list to a running campaign | Asked first, with how many more get in | must | unit, browser E30 |
 | A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
 
