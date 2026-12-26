@@ -129,6 +129,11 @@ class AutomationRecord(models.Model):
             model_data[model][res_id].add(eid)
 
         for model, targets in model_data.items():
+            if model not in self.env:  # its module was uninstalled
+                if self.env.is_system():
+                    for record_ids in targets.values():
+                        result += list(record_ids)
+                continue
             try:
                 self.env[model].check_access("read")
             except AccessError:  # no read access rights
@@ -196,6 +201,8 @@ class AutomationRecord(models.Model):
         by_model_rec_ids = defaultdict(set)
         by_model_checker = {}
         for exc_rec in self.sudo():
+            if exc_rec.model not in self.env:  # its module was uninstalled
+                continue
             by_model_rec_ids[exc_rec.model].add(exc_rec.res_id)
             if exc_rec.model not in by_model_checker:
                 by_model_checker[exc_rec.model] = getattr(

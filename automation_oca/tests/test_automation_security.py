@@ -107,3 +107,20 @@ class TestAutomationSecurity(AutomationTestCase):
         self.assertTrue(record.is_orphan_record)
         self.assertTrue(original_record)
         self.assertTrue(original_record.read())
+
+    @users("user_automation_01")
+    def test_security_uninstalled_model(self):
+        records = self.env["automation.record"].search(
+            [("configuration_id", "=", self.configuration.id)]
+        )
+        self.env.cr.execute(
+            "UPDATE automation_record SET model = 'gone', res_id = NULL,"
+            " is_orphan_record = TRUE WHERE id IN %s",
+            [records._ids],
+        )
+        self.env.invalidate_all()
+        self.assertTrue(records.read(["name", "state"]))
+        domain = [("id", "in", records.ids)]
+        self.assertFalse(self.env["automation.record"].search(domain))
+        self.env.user.group_ids = [(4, self.env.ref("base.group_system").id)]
+        self.assertEqual(records, self.env["automation.record"].search(domain))
