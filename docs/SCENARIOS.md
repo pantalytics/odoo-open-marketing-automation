@@ -117,7 +117,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | unit |
 | M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | unit |
 | M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | unit |
-| M14 | Marketer | Sends an SMS step: no number, opt-out, no credit | Cancelled or failed with the reason; the rest goes on | | todo |
+| M14 | Marketer | Sends an SMS step: no number, opt-out, no credit | Cancelled or failed with the reason; the rest goes on | | unit |
 | M15 | Marketer | Campaign of 6 mails runs a day | Does not get Odoo's "24 hours statistics" mail for each of them | | unit |
 
 ## Rights
@@ -169,7 +169,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | I01 | Administrator | Makes a neutralized copy for testing | The copy sends no mail or text, also when its jobs are put on or a user presses Run | must | unit |
 | I02 | Administrator | Uninstalls with a running campaign | Email Marketing does not send the campaign's mails to everybody afterwards | must | unit |
 | I03 | Administrator | Uninstalls | Mailings with their figures, contacts, opt-outs and activities stay; unsubscribe links work | | todo |
-| I04 | Administrator | Uninstalls SMS Marketing only | Campaigns stay, a text message step does not stop the job | | todo |
+| I04 | Administrator | Uninstalls SMS Marketing only | Campaigns stay, a text message step does not stop the job | | unit |
 | I05 | Administrator | Upgrades while campaigns run | Nobody gets a mail twice, no planned one lost | | todo |
 | I06 | Marketer | Opens a campaign that came from Enterprise | Name, audience, unique field, activities, order, delays and mails as they were | must | todo |
 | I07 | Marketer | That campaign was running | Comes in stopped; starts when the marketer says so | must | todo |
