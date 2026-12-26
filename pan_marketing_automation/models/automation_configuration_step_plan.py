@@ -158,7 +158,7 @@ class AutomationConfigurationStep(models.Model):
             return self._pan_plan(record, happened[event], waits=False)
         if "bounce" in happened:
             return {
-                **self._pan_rejection(self.env._("The mail bounced")),
+                **self._pan_rejection(self._pan_happened_text("bounce")),
                 "scheduled_date": False,
             }
         if not waits and event in happened:
@@ -168,8 +168,8 @@ class AutomationConfigurationStep(models.Model):
             }
         return self._pan_plan(record, base)
 
-    @api.model
     def _pan_happened_text(self, event):
+        """Why this activity does not run, by what happened to the one before it."""
         return {
             "open": self.env._("The mail was opened"),
             "click": self.env._("The mail was clicked"),
