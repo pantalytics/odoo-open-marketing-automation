@@ -268,7 +268,14 @@ class TestAutomationBase(AutomationTestCase):
         self.env["automation.configuration"].cron_automation()
         self.configuration.invalidate_recordset()
         self.assertEqual(1, self.configuration.record_count)
+        self.assertEqual(1, self.configuration.record_run_count)
+        self.assertEqual(0, self.configuration.record_done_count)
         self.assertEqual(0, self.configuration.record_test_count)
+        self.env["automation.record.step"]._cron_automation_steps()
+        self.configuration.invalidate_recordset()
+        self.assertEqual(1, self.configuration.record_count)
+        self.assertEqual(0, self.configuration.record_run_count)
+        self.assertEqual(1, self.configuration.record_done_count)
 
     def test_start_configuration_twice_exception(self):
         """

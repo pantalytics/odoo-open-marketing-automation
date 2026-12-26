@@ -157,7 +157,7 @@ class AutomationConfiguration(models.Model):
             mapped_data[configuration.id][state] = count
         for record in self:
             record.record_done_count = mapped_data[record.id].get("done", 0)
-            record.record_run_count = mapped_data[record.id].get("periodic", 0)
+            record.record_run_count = mapped_data[record.id].get("run", 0)
             record.record_count = sum(mapped_data[record.id].values())
 
     @api.depends()
