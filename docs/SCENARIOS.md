@@ -12,7 +12,7 @@ The last column says how each was run:
 - `✗`: does not do what is expected, with the reason
 
 Where an expectation comes from: docs/DESIGN.md, the public Odoo 19 user documentation, what
-the help pages of other mail tools describe, and what Odoo 19 Community's `mass_mailing` does. Lines
+the help pages of other mail tools describe, and what the code of `mass_mailing` and `mass_mailing_sms` in Odoo 19 Community does. Lines
 marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md.
 
 ## Building
@@ -39,8 +39,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | T01 | Marketer | Tests the campaign on one contact | Goes through the activities, the contact gets nothing | must | todo |
 | T02 | Marketer | Reads the test mail | Sent to the tester's own address, with that contact's personal fields filled in | must | todo |
 | T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | todo |
-| T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record | | todo |
-| T05 | Marketer | Looks at the figures after a test | The test is in none of them * | | todo |
+| T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record * | | todo |
+| T05 | Marketer | Looks at the figures after a test | The test is in none of them | | todo |
 
 ## Starting, stopping, restarting
 

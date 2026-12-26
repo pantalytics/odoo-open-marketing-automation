@@ -62,5 +62,5 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
 11. **Changing a delay (C05).** Proposal: who is waiting keeps the date it had.
 12. **Deleting a campaign that ran (S08).** Proposal: refuse, archive instead; its unsubscribe links have to
     go on working.
-13. **Server actions in a test (T05).** Decision 8 says a test sends nothing but the test mail, but a server
+13. **Server actions in a test (T04).** Decision 8 says a test sends nothing but the test mail, but a server
     action can send. Proposal: ask before it runs on the real record.
