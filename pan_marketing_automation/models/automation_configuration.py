@@ -93,12 +93,17 @@ class AutomationConfiguration(models.Model):
     # Who it runs as
     # ------------------------------------------------------------
 
-    def _pan_env(self):
+    def _pan_env(self, editing=False):
         """The environment the campaign runs in: its responsible's rights, language and
-        time zone, in the campaign's company."""
+        time zone, in the campaign's company.
+
+        What is not saved yet, or with ``editing``, has the rights of who is writing it:
+        its counts would tell them what only somebody else may read."""
         self.ensure_one()
         campaign = self.sudo()
         user = campaign.pan_user_id or campaign.create_uid or self.env.user
+        if (editing or not self.id) and not (self.env.su or self.env.user._is_system()):
+            user = self.env.user
         company = campaign.company_id or user.company_id
         context = {**user.context_get(), "allowed_company_ids": company.ids}
         return self.env(user=user.id, su=False, context=context)

@@ -244,6 +244,74 @@ class TestRights(CampaignCommon):
         mail.subject = "Mine"
         self.assertEqual(campaign.pan_user_id, self.user_marketing)
 
+    def test_another_responsible_sees_fewer(self):
+        """Also when somebody is chosen, or takes it over without changing the audience."""
+        admin = self.env.ref("base.user_admin")
+        self.env["ir.rule"].create(
+            {
+                "name": "Hide from one user",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain_force": f"[('id', '!=', {self.contacts[0].id})]"
+                f" if user.id == {self.user_marketing.id} else []",
+            }
+        )
+        campaign = self.make_campaign(user=admin)
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, trigger_interval=1)
+        self.go(campaign)
+        for user in (self.user_marketing, admin):
+            with self.assertRaises(UserError) as refused, self.env.cr.savepoint():
+                campaign.with_user(user).pan_user_id = self.user_marketing
+            self.assertIn("cannot read 1 participants", str(refused.exception))
+        campaign.invalidate_recordset()
+        self.assertEqual(campaign.pan_user_id, admin)
+        campaign.with_user(admin).pan_user_id = self.user_marketing_1
+        self.assertEqual(campaign.pan_user_id, self.user_marketing_1)
+
+    def test_counts_of_what_is_not_saved(self):
+        """A filter somebody is writing counts what they may read themselves: with the
+        responsible's rights any question about a record would have an answer."""
+        admin = self.env.ref("base.user_admin")
+        hidden = self.contacts[0]
+        self.hide(hidden)
+        campaign = self.make_campaign(user=admin, editable_domain="[('id', '=', 0)]")
+        step = self.add_activity(campaign, "First")
+        campaign.start_automation()
+        self.env.invalidate_all()
+        everybody = f"[('id', 'in', {self.contacts.ids})]"
+
+        def counts(user):
+            """The form, the activity's form and the question before saving."""
+            mine = campaign.with_user(user)
+            form = mine.new({"editable_domain": everybody}, origin=mine)
+            named = mine.new(
+                {
+                    "pan_user_id": admin.id,
+                    "model_id": campaign.model_id.id,
+                    "editable_domain": everybody,
+                }
+            )
+            own = step.with_user(user)
+            vals = {"domain": everybody, "apply_parent_domain": False}
+            activity = own.new(vals, origin=own)
+            added = own.new({**vals, "configuration_id": campaign.id})
+            return [
+                form.pan_audience_count,
+                named.pan_audience_count,
+                activity.pan_matching_count,
+                added.pan_matching_count,
+                mine.pan_count_extra({"editable_domain": everybody}),
+            ]
+
+        self.env["ir.rule"].search([("name", "=like", "Hide one contact%")]).write(
+            {
+                "domain_force": f"[('id', '!=', {hidden.id})]"
+                f" if user.id == {self.user_marketing.id} else []"
+            }
+        )
+        self.assertEqual(counts(admin), [3] * 5)
+        self.assertEqual(counts(self.user_marketing), [2] * 5)
+
     def test_copy_is_of_who_copies(self):
         campaign = self.make_campaign(user=self.env.ref("base.user_admin"))
         copy = campaign.with_user(self.user_marketing).copy()

@@ -43,6 +43,7 @@ class AutomationConfigurationStep(models.Model):
         "configuration_id.editable_domain",
         "configuration_id.filter_id",
     )
+    @api.depends_context("uid")
     def _compute_pan_matching_count(self):
         for step in self:
             step.pan_matching_count = 0
@@ -50,7 +51,7 @@ class AutomationConfigurationStep(models.Model):
                 continue
             try:
                 with self.env.cr.savepoint(flush=False):
-                    env = step.configuration_id._pan_env()
+                    env = step.configuration_id._pan_env(editing=not step.id)
                     step.pan_matching_count = env[
                         step.configuration_id.model
                     ].search_count(step._pan_domain(env))

@@ -69,6 +69,7 @@ class AutomationConfiguration(models.Model):
             )
 
     @api.depends(lambda self: (*self._pan_audience_fields(), "state"))
+    @api.depends_context("uid")
     def _compute_pan_audience_count(self):
         for campaign in self:
             campaign.pan_audience_count = 0
