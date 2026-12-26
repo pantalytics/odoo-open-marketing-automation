@@ -55,6 +55,25 @@ Enterprise.
    may not.
 8. Nothing is sent by a test except the test mail to the tester's own address.
 
+9. **Opt-out.** A mail step leaves out the blacklist and who opted out of the mailing lists the campaign
+   names (`pan_mailing_list_ids`), however the audience is chosen. Its unsubscribe link takes the person
+   off those lists; a campaign without lists puts the address on the blacklist, as Odoo does.
+   Unsubscribing also ends the mails still planned for that address in this campaign.
+10. **Dates.** An empty record date, or one more than a day past when the participant gets in, rejects the
+    activity. The date is worked out again when the activity is due. A date without a time is that day
+    in the company's time zone.
+11. **"Not clicked", "not replied" and "not opened" count from sending**, and do not run after a bounce or
+    when the mail never went out.
+12. **An archived or deleted record** ends its participant, unless the filter asks for archived ones.
+13. **New records get in within the hour.** Default once per record; no "again after a time": duplicate the campaign.
+14. **Starting after a stop** first shows how many overdue activities would run. A changed delay counts for
+    who gets there after.
+15. **A campaign that ran cannot be deleted**, only archived: its unsubscribe links go on working.
+16. **A test** goes activity by activity on one record; one with a server action asks before it runs.
+17. Delays in hours, days, weeks and months; an expiry on every activity; a responsible user per campaign, whose
+    language, time zone and rights the job uses; the number of matching records at the audience and at each activity.
+18. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
+
 ## Rules
 
 Our fields on others' models carry `pan_`. Odoo Enterprise's code is never opened, copied or quoted:
