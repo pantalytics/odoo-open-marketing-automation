@@ -206,8 +206,14 @@ class AutomationConfigurationStep(models.Model):
             return self.env._("Choose an email template.")
         if self.step_type == "action" and not self.server_action_id:
             return self.env._("Choose a server action.")
-        if self.step_type == "activity" and not self.activity_type_id:
-            return self.env._("Choose an activity type.")
+        if self.step_type == "activity":
+            Model = self.env.get(self.configuration_id.model)
+            if Model is not None and "activity_ids" not in Model._fields:
+                return self.env._(
+                    "%s has no activities.", self.configuration_id.model_id.sudo().name
+                )
+            if not self.activity_type_id:
+                return self.env._("Choose an activity type.")
         return False
 
     def _pan_try(self, env, record):
@@ -216,6 +222,10 @@ class AutomationConfigurationStep(models.Model):
         if self.step_type in ("mailing", "mail"):
             composer = self._pan_composer(env, record.ids)
             composer._prepare_mail_values(record.ids)
+        if self.step_type == "activity":
+            # What Odoo asks of who plans one, said now and not per participant.
+            document = env[record._name].browse(record.ids)
+            document.check_access(getattr(document, "_mail_post_access", "write"))
 
     # ------------------------------------------------------------
     # Export

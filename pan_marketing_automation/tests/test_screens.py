@@ -130,6 +130,17 @@ class TestScreens(CampaignCommon):
         self.assertNotIn("activity_done", call.pan_trigger_choices)
         self.assertNotIn("mail_open", mail.pan_trigger_choices)
 
+    def test_no_activities_on_this_target(self):
+        """Odoo has no activities on a mailing contact: said now, not per participant."""
+        campaign = self.make_campaign(
+            model_id=self.env["ir.model"]._get("mailing.contact").id,
+            editable_domain="[]",
+        )
+        self.add_activity(campaign, "Call")
+        self.assertIn("no activities", self.flow(campaign)[0]["problem"])
+        with self.assertRaises(ValidationError):
+            campaign._pan_check_startable()
+
     def test_impossible_flows(self):
         campaign, other = self.make_campaign(), self.make_campaign()
         mail = self.add_mailing(campaign, "Mail")

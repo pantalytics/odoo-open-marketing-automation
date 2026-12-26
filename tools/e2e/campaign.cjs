@@ -1,7 +1,7 @@
 // Copyright 2026 Pantalytics
 // License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-// A marketer's day with pan_marketing_automation: a user with only Email Marketing, without
-// developer mode. Makes its own records, all named after RUN, and archives them at the end.
+// A marketer's day with pan_marketing_automation: a user of Email Marketing who may change
+// contacts, no administrator, without developer mode. Makes its own records, all named after RUN, and archives them at the end.
 //   BIG: how many participants the check of a large campaign takes, 10,000 when not given.
 const {RUN, Session, check, open} = require("./lib.cjs");
 const smtp = require("./smtp.cjs");
@@ -35,16 +35,17 @@ module.exports = async function campaign() {
         group_ids: [
             [4, await admin.ref("base.group_user")],
             [4, await admin.ref("mass_mailing.group_mass_mailing_user")],
+            [4, await admin.ref("base.group_partner_manager")],
         ],
     });
-    const list = await admin.create("mailing.list", {name: `Customers ${RUN}`});
+    const tag = await admin.create("res.partner.category", {name: `Customers ${RUN}`});
     const contacts = [];
     for (const name of ["Anna", "Bram", "Chris"]) {
         contacts.push(
-            await admin.create("mailing.contact", {
+            await admin.create("res.partner", {
                 name: `${name} ${RUN}`,
                 email: `${name.toLowerCase()}@test.example.com`,
-                list_ids: [[4, list]],
+                category_id: [[4, tag]],
             })
         );
     }
@@ -107,10 +108,11 @@ module.exports = async function campaign() {
         }
         return u.errors.splice(0).join(" | ") || true;
     });
-    await check("E12", "by hand: name, target, list, and a mail to create", async () => {
+    await check("E12", "by hand: name, target, and a mail to create", async () => {
         await field("name").locator("input, textarea").fill(name);
-        await choose("model_id", "Mailing Contact");
-        await choose("pan_mailing_list_ids", `Customers ${RUN}`);
+        await field("model_id").locator("input").fill("Contact");
+        await page.locator(".o-autocomplete--dropdown-item", {hasText: /^Contact$/}).click();
+        await shown(".o_field_widget[name=editable_domain]");
         await page.click(".o_pan_flow_add");
         await modal.waitFor();
         await field("name", modal).locator("input").fill("Invitation");
@@ -118,6 +120,8 @@ module.exports = async function campaign() {
         await shown(".o_field_widget[name=subject]");
         await u.settle(1500);
         [id] = await byName(name);
+        // Only the three of this run get in.
+        await admin.call(CAMPAIGN, "write", [[id], {editable_domain: `[('category_id', 'in', [${tag}])]`}]);
         return clean();
     });
     await check("E13", "the mail is made in Odoo's own editor, and Send is not there", async () => {
@@ -189,7 +193,7 @@ module.exports = async function campaign() {
         await u.settle();
         return ((await steps(id)).length === 2 && clean()) || "not deleted";
     });
-    await check("E18", "the browser's back button from a half filled activity", async () => {
+    await check("E18", "back from a half filled activity: kept, as Odoo does, and marked as not complete", async () => {
         await u.go("odoo/marketing-campaigns");
         await page.locator(".o_kanban_record", {hasText: name}).click();
         await shown(".o_pan_flow_add");
@@ -199,7 +203,11 @@ module.exports = async function campaign() {
         await page.goBack();
         await u.settle();
         await openCampaign(id);
-        return ((await steps(id)).length === 2 && clean()) || "a half activity was saved";
+        const kept = (await steps(id)).filter((s) => s.name === "Half");
+        const problem = await row("Half").locator(".o_pan_flow_problem").count();
+        await admin.call(STEP, "unlink", [kept.map((s) => s.id)]);
+        await openCampaign(id);
+        return (kept.length === 1 && problem === 1 && clean()) || `${kept.length} kept, ${problem} marked`;
     });
     await check("E19", "with the keyboard: open an activity, close it, add a next one", async () => {
         await row("Call").locator(".o_pan_flow_name").focus();
@@ -238,11 +246,14 @@ module.exports = async function campaign() {
         return (count === 0 && to === "mia@test.example.com" && clean()) || `${count} got in, mail to ${to}`;
     });
     await check("E21", "a test asks before it works on the real record", async () => {
-        const todo = await admin.ref("mail.mail_activity_data_todo");
+        const reader = await admin.create("mailing.contact", {
+            name: `Reader ${RUN}`,
+            email: "reader@test.example.com",
+        });
         const real = await admin.create(CAMPAIGN, {
             name: `Real ${RUN}`,
             model_id: await model("mailing.contact"),
-            editable_domain: `[('id', '=', ${contacts[0]})]`,
+            editable_domain: `[('id', '=', ${reader})]`,
         });
         await admin.create(STEP, {
             name: "Tag",
@@ -259,14 +270,14 @@ module.exports = async function campaign() {
         await page.locator(".o_pan_flow_run").click();
         const text = await modal.innerText();
         await modal.locator("button:has-text('Cancel')").click();
-        const tags = () => admin.get("mailing.contact", contacts[0], "tag_ids");
+        const tags = () => admin.get("mailing.contact", reader, "tag_ids");
         if (!text.includes("real record") || (await tags()).length) {
             return text;
         }
         await page.locator(".o_pan_flow_run").click();
         await modal.locator("button.btn-primary").click();
         await shown(".o_pan_flow_row[data-state=done]");
-        return ((await tags()).length === 1 && Boolean(todo) && clean()) || "no tag";
+        return ((await tags()).length === 1 && clean()) || "no tag";
     });
 
     // ---------------------------------------------------------- running
@@ -313,7 +324,7 @@ module.exports = async function campaign() {
         await openCampaign(id);
         const clicked = await row("Invitation").locator("[data-result=clicked]").innerText();
         const called = await admin.count("mail.activity", [
-            ["res_model", "=", "mailing.contact"],
+            ["res_model", "=", "res.partner"],
             ["res_id", "in", contacts],
         ]);
         await page.locator("button[name=action_pan_view_clicks]").click();
@@ -328,7 +339,7 @@ module.exports = async function campaign() {
         await page.keyboard.press("Enter");
         await u.settle();
         if ((await page.locator(".o_data_row").count()) !== 1) {
-            return "not found";
+            return `not found: ${await page.locator(".o_control_panel, .o_content").allInnerTexts()}`;
         }
         await page.locator(".o_data_row .o_data_cell").first().click();
         await shown(".o_pan_flow_row");
@@ -360,6 +371,35 @@ module.exports = async function campaign() {
         await page.keyboard.press("Escape");
         await modal.waitFor({state: "detached"});
         return (waiting.length === 3 && text.trim() === "3" && clean()) || `${waiting.length}, said ${text}`;
+    });
+
+    const texts = await admin.count("ir.module.module", [
+        ["name", "=", "pan_marketing_automation_sms"],
+        ["state", "=", "installed"],
+    ]);
+    texts && await check("E29", "a text message: written in its own form, without Send", async () => {
+        const made = await admin.create(CAMPAIGN, {
+            name: `Texts ${RUN}`,
+            model_id: await model("res.partner"),
+        });
+        await openCampaign(made);
+        await page.click(".o_pan_flow_add");
+        await modal.waitFor();
+        await field("name", modal).locator("input").fill("Text");
+        await select("step_type", "SMS", modal);
+        await modal.locator("button[name=action_pan_edit_mailing]:visible").click();
+        await shown(".o_field_widget[name=body_plaintext]");
+        await field("sms_subject").locator("input, textarea").first().fill("Hello");
+        await field("body_plaintext").locator("textarea").fill("See you soon");
+        const send = await page
+            .locator("button[name=action_put_in_queue]:visible, button[name=action_send_mail]:visible, button[name=action_launch]:visible, button[name=action_schedule]:visible, [name=mailing_model_id_container]:visible, .nav-link[name=ab_testing]:visible")
+            .count();
+        await page.locator(".o_control_panel .breadcrumb a", {hasText: `Texts ${RUN}`}).click();
+        await shown(".o_pan_flow_row");
+        await u.settle();
+        const text = await row("Text").innerText();
+        const wrong = /open|repl|mail/i.test(text) || (await row("Text").locator(".o_pan_flow_problem").count());
+        return (!send && !wrong && clean()) || `${send} ${text}`;
     });
 
     // ---------------------------------------------------------- a phone, and large numbers
