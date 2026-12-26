@@ -55,6 +55,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | unit |
 | S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
 | S09 | Marketer | Presses Update Participants | Sees how many get what at once, then confirms |  | unit, browser E25 |
+| S10 | Marketer | Stops a running campaign on a phone | Stop is on the screen, not behind a menu | | unit, browser E26 |
 | S10 | Marketer | Archives a running campaign and gets it back later | It is stopped; what is overdue waits for Start |  | unit |
 
 ## Changing a running campaign
@@ -90,7 +91,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A14 | Marketer | Filter on a field that is gone after removing a module | That campaign shows an error; the others run | | unit |
 | A15 | Marketer | Only New on a list | Who joins the list after the first Start gets in, also a contact that was there for long; a stop or a copy does not move that date | must | unit |
 | A16 | Marketer | No list, no All Contacts, target Mailing Contact | Nobody; Start asks for a list | must | unit |
-| A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Emptying is refused, a deleted list lets nobody in; never everybody | must | unit |
+| A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Both are refused until it is stopped; never everybody | must | unit |
 | A18 | Marketer | Adds a list to a running campaign | Asked first, with how many more get in | must | unit, browser E30 |
 | A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
 | A20 | Marketer | Deletes a saved filter that a campaign uses | Refused; never everybody | must | unit |
@@ -110,6 +111,10 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O08 | Recipient | Opens an unsubscribe link a year old, campaign archived | Still works | | unit |
 | O09 | Recipient | Gets the Double Opt-in mail; a mail filter opens its link | Nothing is confirmed until the button on the page is pressed | must | unit, browser E31 |
 | O10 | Recipient | Opted out of a list that only the filter names | Gets no mail | must | unit |
+| O11 | Recipient | Opens the confirm link again after confirming | The page says it is confirmed, without the button | | unit |
+| O12 | Recipient | Confirms after the campaign was stopped | It counts; the next activity waits until it runs again | | unit |
+| O13 | Recipient | Opens the confirm link on another company's website, with a Dutch browser, or after the contact was deleted | The page opens, in the language of the browser when the website has it | | hand |
+| O14 | Recipient | Presses Confirm before the scripts of the page are there | It is confirmed | | hand, unit |
 
 ## Mails
 
@@ -186,11 +191,13 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | I01 | Administrator | Makes a neutralized copy for testing | The copy sends no mail or text, also when its jobs are put on or a user presses Run | must | unit |
-| I02 | Administrator | Uninstalls with a running campaign | Email Marketing does not send the campaign's mails to everybody afterwards | must | unit |
-| I03 | Administrator | Uninstalls | Mailings with their figures, contacts, opt-outs and activities stay; unsubscribe links work | | todo |
+| I02 | Administrator | Uninstalls with a running campaign | Email Marketing does not send the campaign's mails to everybody afterwards; no planned mail or text goes out by another job | must | unit, `tools/uninstall_test.py` |
+| I03 | Administrator | Uninstalls | Mailings with their figures, contacts, opt-outs and activities stay; unsubscribe links work. The mailings are under Archived; a link puts the address on the blacklist | | hand |
 | I04 | Administrator | Uninstalls SMS Marketing only | Campaigns stay, a text message step does not stop the job | | unit |
-| I05 | Administrator | Upgrades while campaigns run | Nobody gets a mail twice, no planned one lost | | todo |
-| I06 | Marketer | Opens a campaign that came from Enterprise | Name, audience, unique field, activities, order, delays and mails as they were | must | todo |
-| I07 | Marketer | That campaign was running | Comes in stopped; starts when the marketer says so | must | todo |
-| I08 | Marketer | Reads its results, then starts it | Sent, opened, clicked as in Enterprise; participants go on where they were, nobody gets a mail they had | must | todo |
-| I09 | Marketer | It has something this app does not have, such as WhatsApp | Named in the campaign or the migration report, not dropped in silence | | todo |
+| I05 | Administrator | Upgrades while campaigns run | Nobody gets a mail twice, no planned one lost | | hand: 3 campaigns of 700, updated while the jobs ran, then killed. One mail that was going out shows as an error to look at |
+| I06 | Marketer | Opens a campaign that came from Enterprise | Name, audience, unique field, activities, order, delays and mails as they were | must | todo: needs a backup that Migrate took over |
+| I07 | Marketer | That campaign was running | Comes in stopped; starts when the marketer says so | must | todo: as I06 |
+| I08 | Marketer | Reads its results, then starts it | Sent, opened, clicked as in Enterprise; participants go on where they were, nobody gets a mail they had | must | todo: as I06 |
+| I09 | Marketer | It has something this app does not have, such as WhatsApp | Named in the campaign or the migration report, not dropped in silence | | todo: as I06 |
+| I10 | Administrator | Uninstalls CRM while a campaign on leads runs | The campaign stops and says why, its form opens with its figures; CRM can be installed again | | unit, `tools/uninstall_target_test.py` |
+| I11 | Administrator | Installs and updates it next to Sales, Website, CRM, SMS Marketing and Events, with demo data | No error or warning of this app in the log | | hand |

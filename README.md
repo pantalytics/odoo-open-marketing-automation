@@ -98,7 +98,7 @@ this copy goes.
 | Path | What it is |
 |---|---|
 | `automation_oca/`, `pan_*/` | The Odoo modules |
-| `tools/ci_test.sh` | Installs every module here in a fresh database and runs its tests, the JavaScript ones in Chrome too. Docker by default; `ODOO_SRC=` for a local Odoo |
+| `tools/ci_test.sh` | Installs every module here in a fresh database and runs its tests, the JavaScript ones in Chrome too. Then it uninstalls CRM under a running campaign, and the app itself, for real. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/ci_version_bump.sh` | Fails when a module changed and its version did not go up |
 | `tools/e2e/run.cjs` | Opens the app and each of its screens in a browser (Node, Playwright) and fails on any error, then does a marketer's day (`campaign.cjs`). Needs `SMTP_HOST` when Odoo runs in a container |
 | `docs/screens/` | Screenshots, 1440 and 390 pixels wide, on demo data |

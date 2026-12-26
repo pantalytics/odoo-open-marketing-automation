@@ -64,7 +64,7 @@ Enterprise.
    Only New: who joined one of the lists after the first Start, or without lists, whose record was made after it.
    That date is never copied.
    Nothing chosen is nobody, never everybody: a campaign on Mailing Contact needs a list, a list in its filter,
-   or All Contacts. A saved filter that a campaign uses cannot be deleted. A running campaign keeps a list. A change that lets more people in while it runs asks first,
+   or All Contacts. A saved filter that a campaign uses cannot be deleted. A running campaign keeps a list: its last one cannot be deleted. A change that lets more people in while it runs asks first,
    with how many.
    **Opt-out.** A mail step leaves out the blacklist and who opted out of the campaign's lists, those its filter
    names included. The unsubscribe link
@@ -88,12 +88,13 @@ Enterprise.
 18. **Add Tag and Add to Mailing List** are activities with a field, for a target that has tags or an email address.
     They need no server action. Who opted out of a list is never put back on it.
 19. **Double Opt-in** has a link and a trigger of its own: `/campaign/confirm`, signed for one activity of one
-    participant, and a button to press. A click does not confirm: the links Odoo tracks can be guessed, and mail
+    participant, and a button to press. Opened again it says that it is confirmed. Who has the link can confirm, also when the mail was forwarded. A click does not confirm: the links Odoo tracks can be guessed, and mail
     filters open links.
 20. **An error stays with its cause.** An activity whose filter does not work waits, the others go on. Each job
     and each activity clears its own error only.
 21. **Companies.** With several, a campaign is for the one its maker works in; its pages show that one's logo.
-22. **Uninstalling** ends what is planned: OCA's job would run it.
+22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
+    stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
 23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
 
 ## Rules
