@@ -1,0 +1,203 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from contextlib import contextmanager
+from datetime import timedelta
+
+from freezegun import freeze_time
+
+from odoo import Command, fields
+from odoo.addons.mass_mailing.tests.common import MassMailCommon
+
+BODY = """<div><p>Dear <t t-out="object.name or 'reader'"/></p>
+<a href="https://www.example.com/offer">Offer</a>
+<a href="/unsubscribe_from_list">Unsubscribe</a></div>"""
+
+
+class CampaignTools:
+    """What the tests build campaigns with. Works on self.env, committed or not."""
+
+    def make_tag(self):
+        return self.env["res.partner.category"].create({"name": "Campaign audience"})
+
+    def make_contacts(self, count, start=0, **vals):
+        return self.env["res.partner"].create(
+            [
+                {
+                    "name": f"Contact {i}",
+                    "email": f"contact{i}@test.example.com",
+                    "category_id": [Command.link(self.tag.id)],
+                    **vals,
+                }
+                for i in range(start, start + count)
+            ]
+        )
+
+    def make_campaign(self, user=None, **vals):
+        user = user or self.user_marketing
+        return (
+            self.env["automation.configuration"]
+            .with_user(user)
+            .create(
+                {
+                    "name": "Welcome",
+                    "model_id": self.env["ir.model"]._get("res.partner").id,
+                    "editable_domain": f"[('category_id', 'in', [{self.tag.id}])]",
+                    **vals,
+                }
+            )
+        )
+
+    def add_step(self, campaign, name, parent=None, trigger=None, **vals):
+        return (
+            self.env[campaign.automation_step_ids._name]
+            .with_env(campaign.env)
+            .create(
+                {
+                    "name": name,
+                    "configuration_id": campaign.id,
+                    "parent_id": parent.id if parent else False,
+                    "trigger_type": trigger or ("after_step" if parent else "start"),
+                    "trigger_interval": 0,
+                    **vals,
+                }
+            )
+        )
+
+    def add_mailing(
+        self, campaign, name, parent=None, trigger=None, mailing=None, **vals
+    ):
+        step = self.add_step(
+            campaign, name, parent, trigger, step_type="mailing", **vals
+        )
+        self.env["mailing.mailing"].with_env(campaign.env).create(
+            {
+                "subject": f"{name} for {{{{ object.name }}}}",
+                "body_html": BODY,
+                "body_arch": BODY,
+                "email_from": "marketing@test.example.com",
+                "pan_automation_step_id": step.id,
+                "mailing_model_id": campaign.model_id.id,
+                **(mailing or {}),
+            }
+        )
+        return step
+
+    def add_activity(self, campaign, name, parent=None, trigger=None, **vals):
+        return self.add_step(
+            campaign,
+            name,
+            parent,
+            trigger,
+            step_type="activity",
+            activity_type_id=self.env.ref("mail.mail_activity_data_todo").id,
+            activity_summary=name,
+            **vals,
+        )
+
+    def add_action(self, campaign, name, code, parent=None, trigger=None, **vals):
+        action = (
+            self.env["ir.actions.server"]
+            .sudo()
+            .create(
+                {
+                    "name": name,
+                    "model_id": campaign.model_id.id,
+                    "state": "code",
+                    "code": code,
+                    "pan_in_campaigns": True,
+                }
+            )
+        )
+        return self.add_step(
+            campaign,
+            name,
+            parent,
+            trigger,
+            step_type="action",
+            server_action_id=action.id,
+            **vals,
+        )
+
+    def intake(self):
+        self.env["automation.configuration"].cron_automation()
+
+    def job(self):
+        self.env["automation.record.step"]._cron_automation_steps()
+
+    def activities(self, step, records=None):
+        """The participants' activities of a campaign's activity, by participant."""
+        found = (
+            self.env["automation.record.step"]
+            .sudo()
+            .search(
+                [("configuration_step_id", "=", step.id), ("is_test", "=", False)],
+                order="id",
+            )
+        )
+        if records is not None:
+            found = found.filtered(lambda s: s.record_id.res_id in records.ids)
+        return found
+
+
+class CampaignCommon(CampaignTools, MassMailCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.env.company.partner_id.tz = "Europe/Amsterdam"
+        demo = cls.env["automation.configuration"].search([])
+        demo.state = "done"
+        cls.tag = cls.make_tag(cls)
+        cls.contacts = cls.make_contacts(cls, 3)
+        cls.start_time = fields.Datetime.now().replace(
+            minute=0, second=0, microsecond=0
+        )
+
+    @contextmanager
+    def after(self, **delta):
+        """That long after the test began."""
+        with freeze_time(self.start_time + timedelta(minutes=5) + timedelta(**delta)):
+            yield
+
+    @contextmanager
+    def outbox(self):
+        with self.mock_mail_gateway(mail_unlink_sent=True):
+            yield
+
+    def sent_to(self):
+        return sorted(mail["email_to"][0] for mail in self._mails)
+
+    def go(self, campaign, **delta):
+        """Start, take in and run what is due."""
+        with self.after(**delta), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            self.job()
+
+    def work(self, **delta):
+        """The two jobs, that long after the start. Then self._mails is what went out."""
+        with self.after(**delta), self.outbox():
+            self.intake()
+            self.job()
+
+    def trace(self, step, record):
+        return self.activities(step, record).pan_trace_ids
+
+    def click(self, step, record, **delta):
+        trace = self.trace(step, record)
+        code = (
+            self.env["link.tracker.code"]
+            .sudo()
+            .search([("link_id.mass_mailing_id", "=", step.pan_mailing_id.id)], limit=1)
+        )
+        self.assertTrue(code)
+        with self.after(**delta):
+            return (
+                self.env["link.tracker.click"]
+                .sudo()
+                .add_click(
+                    code.code,
+                    ip="192.0.2.1",
+                    country_code="NL",
+                    mailing_trace_id=trace.id,
+                )
+            )

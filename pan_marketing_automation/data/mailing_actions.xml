@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The mails of campaigns are not between the mailings. The uninstall hook puts
+         Odoo's own domain back. -->
+    <record id="mass_mailing.mailing_mailing_action_mail" model="ir.actions.act_window">
+        <field name="domain">[('mailing_type', '=', 'mail'), ('pan_configuration_id', '=', False)]</field>
+    </record>
+</odoo>

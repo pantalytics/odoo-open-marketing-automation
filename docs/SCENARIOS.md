@@ -21,153 +21,153 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 |---|---|---|---|---|---|
 | B01 | Marketer | Builds mail, reminder when not opened, activity when clicked, without developer mode | Saved; every field needed is on the screen | must | todo |
 | B02 | Marketer | Starts from a starter campaign | A new campaign with texts to edit; nobody gets anything until Start | | todo |
-| B03 | Marketer | Adds an activity after a mail | Offered: opened, not opened, clicked, not clicked, replied, not replied, bounced, after this activity | must | todo |
-| B04 | Marketer | Sets a delay of 0, or in hours, days, weeks or months * | Runs at that time, counted from the trigger; 0 at the next run | must | todo |
-| B05 | Marketer | Sets a trigger on a date of the record, minus 7 days | Goes out 7 days before that date | must | todo |
-| B06 | Marketer | Record's date is empty, or passed long ago | That activity does not run; no mail at once * | must | todo |
-| B07 | Salesperson | Moves the record's date after the activity was planned | Goes out on the new date * | | todo |
-| B08 | Marketer | Filters one activity on Country is Netherlands | Only who fits when it runs gets it; the others are rejected there, with their children | must | todo |
-| B09 | Marketer | Sets an expiry on "clicked" of 2 days, recipient clicks on day 3 | Activity is expired, does not run | | todo |
-| B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | todo |
+| B03 | Marketer | Adds an activity after a mail | Offered: opened, not opened, clicked, not clicked, replied, not replied, bounced, after this activity | must | unit |
+| B04 | Marketer | Sets a delay of 0, or in hours, days, weeks or months * | Runs at that time, counted from the trigger; 0 at the next run | must | unit |
+| B05 | Marketer | Sets a trigger on a date of the record, minus 7 days | Goes out 7 days before that date | must | unit |
+| B06 | Marketer | Record's date is empty, or passed long ago | That activity does not run; no mail at once * | must | unit |
+| B07 | Salesperson | Moves the record's date after the activity was planned | Goes out on the new date * | | unit |
+| B08 | Marketer | Filters one activity on Country is Netherlands | Only who fits when it runs gets it; the others are rejected there, with their children | must | unit |
+| B09 | Marketer | Sets an expiry on "clicked" of 2 days, recipient clicks on day 3 | Activity is expired, does not run | | unit |
+| B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | unit |
 | B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | todo |
-| B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | todo |
+| B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
 
 ## Testing
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| T01 | Marketer | Tests the campaign on one contact | Goes through the activities, the contact gets nothing | must | todo |
-| T02 | Marketer | Reads the test mail | Sent to the tester's own address, with that contact's personal fields filled in | must | todo |
-| T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | todo |
+| T01 | Marketer | Tests the campaign on one contact | Goes through the activities, the contact gets nothing | must | unit |
+| T02 | Marketer | Reads the test mail | Sent to the tester's own address, with that contact's personal fields filled in | must | unit |
+| T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | unit |
 | T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record * | | todo |
-| T05 | Marketer | Looks at the figures after a test | The test is in none of them | | todo |
+| T05 | Marketer | Looks at the figures after a test | The test is in none of them | | unit |
 
 ## Starting, stopping, restarting
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| S01 | Marketer | Looks before Start | The number of records that will get in, the same as gets in | must | todo |
-| S02 | Marketer | Starts, double click | Running once; each record one participant | must | todo |
-| S03 | Marketer | Stops or archives with mails due in an hour | None of them goes out | must | todo |
-| S04 | Marketer | Stops while a batch of 5000 is going out | The rest does not go out; what went is counted as sent | must | todo |
-| S05 | Marketer | Starts again a week later | Everybody goes on where they were; nobody gets a mail they had | must | todo |
+| S01 | Marketer | Looks before Start | The number of records that will get in, the same as gets in | must | unit |
+| S02 | Marketer | Starts, double click | Running once; each record one participant | must | unit |
+| S03 | Marketer | Stops or archives with mails due in an hour | None of them goes out | must | unit |
+| S04 | Marketer | Stops while a batch of 5000 is going out | The rest does not go out; what went is counted as sent | must | unit |
+| S05 | Marketer | Starts again a week later | Everybody goes on where they were; nobody gets a mail they had | must | unit |
 | S06 | Marketer | Starts again after a long stop | Before it sends, sees how many overdue mails will go out at once * | | todo |
-| S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | todo |
-| S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | todo |
+| S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | unit |
+| S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
 
 ## Changing a running campaign
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| C01 | Marketer | Changes text or subject of a mail | Who has not had it gets the new text; nobody gets it again | must | todo |
-| C02 | Marketer | Adds an activity after one that already ran | Only who gets there from now on gets it | must | todo |
-| C03 | Marketer | Then chooses Update participants, twice | Who was past that point gets it, once | must | todo |
-| C04 | Marketer | Adds "not opened" and updates participants | Counted from when that mail was sent, not from the update; who opened it does not get it | | todo |
-| C05 | Marketer | Changes a delay from 3 to 5 days | Who gets there after waits 5 days; who was waiting keeps the date it had * | | todo |
-| C06 | Marketer | Deletes an activity with participants waiting in it | They do not get it, the campaign goes on, history of who had it stays | must | todo |
-| C07 | Marketer | Widens the audience filter | New ones get in, the ones inside are untouched | | todo |
-| C08 | Marketer | Narrows the filter | Who no longer fits gets no next activity | | todo |
+| C01 | Marketer | Changes text or subject of a mail | Who has not had it gets the new text; nobody gets it again | must | unit |
+| C02 | Marketer | Adds an activity after one that already ran | Only who gets there from now on gets it | must | unit |
+| C03 | Marketer | Then chooses Update participants, twice | Who was past that point gets it, once | must | unit |
+| C04 | Marketer | Adds "not opened" and updates participants | Counted from when that mail was sent, not from the update; who opened it does not get it | | unit |
+| C05 | Marketer | Changes a delay from 3 to 5 days | Who gets there after waits 5 days; who was waiting keeps the date it had * | | unit |
+| C06 | Marketer | Deletes an activity with participants waiting in it | They do not get it, the campaign goes on, history of who had it stays | must | unit |
+| C07 | Marketer | Widens the audience filter | New ones get in, the ones inside are untouched | | unit |
+| C08 | Marketer | Narrows the filter | Who no longer fits gets no next activity | | unit |
 
 ## Who gets in
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| A01 | Marketer | Contact added after the start that fits | Gets in by itself, with nobody pressing a button | must | todo |
-| A02 | Marketer | How soon after signing up | Within the hour, not at the next quarter of a day: a welcome mail has to be prompt * | must | todo |
-| A03 | Marketer | Two contacts with one address, unique by email | One participant, one mail | must | todo |
-| A04 | Marketer | `Jan@x.nl` and `jan@x.nl `, unique by email | One participant | | todo |
-| A05 | Marketer | Two contacts with one address, no unique field | One mail to that address all the same | must | todo |
-| A06 | Marketer | Unique by email, ten contacts without one | They do not count as one person with an address; none gets a mail, none is an error | | todo |
-| A07 | Marketer | Target is a mailing list, in the filter of Mailing Contact | Members of that list get in, also those added later | must | todo |
-| A08 | Marketer | Member taken off the list half way | Gets no next mail of the campaign | must | todo |
-| A09 | Salesperson | Archives the contact half way | Gets no next mail * | must | todo |
-| A10 | Salesperson | Deletes the record half way | Its participant ends, the others go on, screens and reports open | must | todo |
-| A11 | Salesperson | Corrects the email half way | The next mail goes to the new address | | todo |
-| A12 | Marketer | Contact without an email | Mail activity cancelled with the reason; server actions and activities still run | | todo |
-| A13 | Marketer | Contact left the filter and fits again | Does not start again | | todo |
-| A14 | Marketer | Filter on a field that is gone after removing a module | That campaign shows an error; the others run | | todo |
+| A01 | Marketer | Contact added after the start that fits | Gets in by itself, with nobody pressing a button | must | unit |
+| A02 | Marketer | How soon after signing up | Within the hour, not at the next quarter of a day: a welcome mail has to be prompt * | must | unit |
+| A03 | Marketer | Two contacts with one address, unique by email | One participant, one mail | must | unit |
+| A04 | Marketer | `Jan@x.nl` and `jan@x.nl `, unique by email | One participant | | unit |
+| A05 | Marketer | Two contacts with one address, no unique field | One mail to that address all the same | must | unit |
+| A06 | Marketer | Unique by email, ten contacts without one | They do not count as one person with an address; none gets a mail, none is an error | | unit |
+| A07 | Marketer | Target is a mailing list, in the filter of Mailing Contact | Members of that list get in, also those added later | must | unit |
+| A08 | Marketer | Member taken off the list half way | Gets no next mail of the campaign | must | unit |
+| A09 | Salesperson | Archives the contact half way | Gets no next mail * | must | unit |
+| A10 | Salesperson | Deletes the record half way | Its participant ends, the others go on, screens and reports open | must | unit |
+| A11 | Salesperson | Corrects the email half way | The next mail goes to the new address | | unit |
+| A12 | Marketer | Contact without an email | Mail activity cancelled with the reason; server actions and activities still run | | unit |
+| A13 | Marketer | Contact left the filter and fits again | Does not start again | | unit |
+| A14 | Marketer | Filter on a field that is gone after removing a module | That campaign shows an error; the others run | | unit |
 
 ## Opt-out and blacklist
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| O01 | Recipient | Unsubscribes from the first mail | Gets no other mail of this campaign, also one that is already planned | must | todo |
-| O02 | Recipient | Uses the unsubscribe button of Gmail or Outlook | The same, with one click | must | todo |
-| O03 | Recipient | Unsubscribed from the list before the campaign started | Never gets a mail of a campaign on that list * | must | todo |
-| O04 | Recipient | Unsubscribes in a campaign on one list, member of two | Off that list, still on the other * | | todo |
-| O05 | Recipient | On the blacklist, or added to it half way | No mail; participant shows Blacklisted Address | must | todo |
-| O06 | Recipient | Unsubscribes | Does not count as "clicked" and starts nothing | must | todo |
-| O07 | Recipient | Is blacklisted; a "not opened" reminder is waiting | Mail that never went is not "not opened": nothing runs | | todo |
-| O08 | Recipient | Opens an unsubscribe link a year old, campaign archived | Still works | | todo |
+| O01 | Recipient | Unsubscribes from the first mail | Gets no other mail of this campaign, also one that is already planned | must | unit |
+| O02 | Recipient | Uses the unsubscribe button of Gmail or Outlook | The same, with one click | must | unit |
+| O03 | Recipient | Unsubscribed from the list before the campaign started | Never gets a mail of a campaign on that list * | must | unit |
+| O04 | Recipient | Unsubscribes in a campaign on one list, member of two | Off that list, still on the other * | | unit |
+| O05 | Recipient | On the blacklist, or added to it half way | No mail; participant shows Blacklisted Address | must | unit |
+| O06 | Recipient | Unsubscribes | Does not count as "clicked" and starts nothing | must | unit |
+| O07 | Recipient | Is blacklisted; a "not opened" reminder is waiting | Mail that never went is not "not opened": nothing runs | | unit |
+| O08 | Recipient | Opens an unsubscribe link a year old, campaign archived | Still works | | unit |
 
 ## Mails
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | M01 | Marketer | Makes the mail of an activity | Odoo's own mail editor, with its templates, blocks and mobile preview | must | todo |
-| M02 | Marketer | Personal field in subject and text, "Dear Anna" | Filled per recipient; empty gives the fallback, never code | must | todo |
-| M03 | Marketer | Personal field that does not exist | Told when saving or testing, not found out by 1000 recipients | | todo |
+| M02 | Marketer | Personal field in subject and text, "Dear Anna" | Filled per recipient; empty gives the fallback, never code | must | unit |
+| M03 | Marketer | Personal field that does not exist | Told when saving or testing, not found out by 1000 recipients | | unit |
 | M04 | Marketer | Two companies, campaign of company B | Only records of B or of no company; sender, logo and links of B | must | todo |
-| M05 | Marketer | Sets From and Reply-To, later leaves the company | On every mail as set, also when the job sends it: never OdooBot or the server's user | must | todo |
-| M06 | Recipient | Clicks a link | Right page, on the company's own address; click is on that activity and person | must | todo |
-| M07 | Recipient | Clicks the same link three times | The next activity runs once | | todo |
-| M08 | Recipient | Clicks with images blocked | Counts as opened too; no "not opened" reminder | | todo |
-| M09 | Recipient | Replies | Lands where Reply-To says, counts as replied; "not replied" does not run | must | todo |
+| M05 | Marketer | Sets From and Reply-To, later leaves the company | On every mail as set, also when the job sends it: never OdooBot or the server's user | must | unit |
+| M06 | Recipient | Clicks a link | Right page, on the company's own address; click is on that activity and person | must | unit |
+| M07 | Recipient | Clicks the same link three times | The next activity runs once | | unit |
+| M08 | Recipient | Clicks with images blocked | Counts as opened too; no "not opened" reminder | | unit |
+| M09 | Recipient | Replies | Lands where Reply-To says, counts as replied; "not replied" does not run | must | unit |
 | M10 | Recipient | Replies with an out-of-office | Does not count as replied * | | todo |
-| M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | todo |
-| M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | todo |
-| M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | todo |
+| M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | unit |
+| M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | unit |
+| M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | unit |
 | M14 | Marketer | Sends an SMS step: no number, opt-out, no credit | Cancelled or failed with the reason; the rest goes on | | todo |
-| M15 | Marketer | Campaign of 6 mails runs a day | Does not get Odoo's "24 hours statistics" mail for each of them | | todo |
+| M15 | Marketer | Campaign of 6 mails runs a day | Does not get Odoo's "24 hours statistics" mail for each of them | | unit |
 
 ## Rights
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| R01 | Email Marketing user | Builds, tests, starts, stops, reads results | Can, without being Administrator | must | todo |
-| R02 | Employee without Email Marketing | Opens the app or its records over the API | Refused | | todo |
-| R03 | Email Marketing user | Makes or picks a server action with code | Only with the rights Odoo asks for that | | todo |
-| R04 | Email Marketing user without CRM | Opens a campaign on leads | Sees no lead they may not see, also not by name of a participant | must | todo |
-| R05 | User of company A | Opens the list with campaigns of company B | Not there | | todo |
+| R01 | Email Marketing user | Builds, tests, starts, stops, reads results | Can, without being Administrator | must | unit |
+| R02 | Employee without Email Marketing | Opens the app or its records over the API | Refused | | unit |
+| R03 | Email Marketing user | Makes or picks a server action with code | Only with the rights Odoo asks for that | | unit |
+| R04 | Email Marketing user without CRM | Opens a campaign on leads | Sees no lead they may not see, also not by name of a participant | must | unit |
+| R05 | User of company A | Opens the list with campaigns of company B | Not there | | unit |
 | R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | todo |
 
 ## The job, errors and large numbers
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| J01 | Job | Server stops half way in a batch | Next run goes on; nobody gets a mail twice | must | todo |
-| J02 | Marketer | Looks at who was in flight when it stopped | Shown as an error; Retry by hand runs it once and the children go on from there | | todo |
-| J03 | Job | Two runs at the same time, or a user runs by hand meanwhile | One of them does each activity | must | todo |
-| J04 | Job | One record fails: broken field, no rights, deleted | That one is an error with the reason, the others go on | must | todo |
-| J05 | Job | Server action raises an error after it changed something | Nothing of it is kept, error on that participant, others go on | | todo |
-| J06 | Mail server | Is down | Mail failed with the reason, not counted as sent; Retry sends it once | must | todo |
+| J01 | Job | Server stops half way in a batch | Next run goes on; nobody gets a mail twice | must | unit |
+| J02 | Marketer | Looks at who was in flight when it stopped | Shown as an error; Retry by hand runs it once and the children go on from there | | unit |
+| J03 | Job | Two runs at the same time, or a user runs by hand meanwhile | One of them does each activity | must | unit |
+| J04 | Job | One record fails: broken field, no rights, deleted | That one is an error with the reason, the others go on | must | unit |
+| J05 | Job | Server action raises an error after it changed something | Nothing of it is kept, error on that participant, others go on | | unit |
+| J06 | Mail server | Is down | Mail failed with the reason, not counted as sent; Retry sends it once | must | unit |
 | J07 | Job | 10,000 participants due at once | Done in batches over several runs, other jobs get their turn | must | todo |
-| J08 | Job | One campaign has 10,000 due, another has 1 | The one does not wait until the 10,000 are done | | todo |
+| J08 | Job | One campaign has 10,000 due, another has 1 | The one does not wait until the 10,000 are done | | unit |
 | J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | todo |
-| J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | todo |
+| J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
 
 ## Time
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | todo |
+| Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | unit |
 | Z02 | Marketer | Contact signs up at 3 at night | Mail does not go out at night * | | todo |
 
 ## Results
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| V01 | Marketer | Reads an activity and clicks on "Opened" | Sent, opened, clicked, replied, bounced; the list behind each has as many people as the figure | must | todo |
-| V02 | Salesperson | Asks what one contact had | The participant: each activity, when, and why one was not done | | todo |
-| V03 | Marketer | Asks why somebody did not get the mail | A reason in words: filter, opt-out, no address, expired, error | must | todo |
-| V04 | Marketer | Mail is cleaned up by Odoo after months | Figures stay | | todo |
+| V01 | Marketer | Reads an activity and clicks on "Opened" | Sent, opened, clicked, replied, bounced; the list behind each has as many people as the figure | must | unit |
+| V02 | Salesperson | Asks what one contact had | The participant: each activity, when, and why one was not done | | unit |
+| V03 | Marketer | Asks why somebody did not get the mail | A reason in words: filter, opt-out, no address, expired, error | must | unit |
+| V04 | Marketer | Mail is cleaned up by Odoo after months | Figures stay | | unit |
 
 ## Copy, install, removal, coming from Enterprise
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| I01 | Administrator | Makes a neutralized copy for testing | The copy sends no mail or text, also when its jobs are put on or a user presses Run | must | todo |
-| I02 | Administrator | Uninstalls with a running campaign | Email Marketing does not send the campaign's mails to everybody afterwards | must | todo |
+| I01 | Administrator | Makes a neutralized copy for testing | The copy sends no mail or text, also when its jobs are put on or a user presses Run | must | unit |
+| I02 | Administrator | Uninstalls with a running campaign | Email Marketing does not send the campaign's mails to everybody afterwards | must | unit |
 | I03 | Administrator | Uninstalls | Mailings with their figures, contacts, opt-outs and activities stay; unsubscribe links work | | todo |
 | I04 | Administrator | Uninstalls SMS Marketing only | Campaigns stay, a text message step does not stop the job | | todo |
 | I05 | Administrator | Upgrades while campaigns run | Nobody gets a mail twice, no planned one lost | | todo |

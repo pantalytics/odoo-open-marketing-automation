@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- Who may use Email Marketing builds and runs campaigns. -->
+    <record id="mass_mailing.group_mass_mailing_user" model="res.groups">
+        <field name="implied_ids" eval="[(4, ref('automation_oca.group_automation_manager'))]" />
+    </record>
+
+    <record id="automation_record_rule" model="ir.rule">
+        <field name="name">Participants: company of the campaign</field>
+        <field name="model_id" ref="automation_oca.model_automation_record" />
+        <field name="domain_force">['|', ('configuration_id.company_id', 'in', company_ids), ('configuration_id.company_id', '=', False)]</field>
+    </record>
+    <record id="automation_record_step_rule" model="ir.rule">
+        <field name="name">Participants' activities: company of the campaign</field>
+        <field name="model_id" ref="automation_oca.model_automation_record_step" />
+        <field name="domain_force">['|', ('record_id.configuration_id.company_id', 'in', company_ids), ('record_id.configuration_id.company_id', '=', False)]</field>
+    </record>
+    <record id="mailing_mailing_rule" model="ir.rule">
+        <field name="name">Mails of campaigns: company of the campaign</field>
+        <field name="model_id" ref="mass_mailing.model_mailing_mailing" />
+        <field name="domain_force">['|', '|', ('pan_configuration_id', '=', False), ('pan_configuration_id.company_id', 'in', company_ids), ('pan_configuration_id.company_id', '=', False)]</field>
+    </record>
+
+    <!-- A user of Email Marketing sees the server actions made available in campaigns;
+         an administrator sees them all, as without this module. -->
+    <record id="ir_actions_server_rule_campaigns" model="ir.rule">
+        <field name="name">Server actions available in campaigns</field>
+        <field name="model_id" ref="base.model_ir_actions_server" />
+        <field name="groups" eval="[(4, ref('mass_mailing.group_mass_mailing_user'))]" />
+        <field name="domain_force">[('pan_in_campaigns', '=', True)]</field>
+    </record>
+    <record id="ir_actions_server_rule_system" model="ir.rule">
+        <field name="name">Server actions: administrators</field>
+        <field name="model_id" ref="base.model_ir_actions_server" />
+        <field name="groups" eval="[(4, ref('base.group_system'))]" />
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

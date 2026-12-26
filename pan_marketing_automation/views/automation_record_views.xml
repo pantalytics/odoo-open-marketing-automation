@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="automation_record_view_form" model="ir.ui.view">
+        <field name="name">automation.record.form.pan</field>
+        <field name="model">automation.record</field>
+        <field name="inherit_id" ref="automation_oca.automation_record_form_view" />
+        <field name="arch" type="xml">
+            <field name="state" position="before">
+                <button type="object" name="action_pan_remove" string="Take Out" invisible="is_test or pan_end_reason" />
+            </field>
+            <field name="configuration_id" position="after">
+                <field name="pan_end_reason" invisible="not pan_end_reason" />
+                <field name="pan_unsubscribed" invisible="not pan_unsubscribed" />
+            </field>
+        </field>
+    </record>
+
+    <record id="automation_record_step_view_list" model="ir.ui.view">
+        <field name="name">automation.record.step.list.pan</field>
+        <field name="model">automation.record.step</field>
+        <field name="inherit_id" ref="automation_oca.automation_record_step_tree_view" />
+        <field name="arch" type="xml">
+            <list position="inside">
+                <field name="pan_trace_status" />
+                <field name="pan_reason" />
+            </list>
+        </field>
+    </record>
+</odoo>

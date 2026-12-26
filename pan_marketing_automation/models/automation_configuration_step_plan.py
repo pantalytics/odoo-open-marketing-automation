@@ -1,0 +1,196 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from datetime import datetime, time, timedelta
+
+import pytz
+from dateutil.relativedelta import relativedelta
+
+from odoo import api, fields, models
+from odoo.fields import Domain
+from odoo.tools.safe_eval import safe_eval
+
+# trigger: (what has to happen to the activity before, does it wait for that or
+# run because it did not happen)
+EVENTS = {
+    "mail_open": ("open", True),
+    "mail_not_open": ("open", False),
+    "mail_reply": ("reply", True),
+    "mail_not_reply": ("reply", False),
+    "mail_click": ("click", True),
+    "mail_not_clicked": ("click", False),
+    "mail_bounce": ("bounce", True),
+    "activity_done": ("done", True),
+    "activity_cancel": ("cancel", True),
+    "activity_not_done": ("done", False),
+}
+
+
+class AutomationConfigurationStep(models.Model):
+    """When an activity runs, and for whom."""
+
+    _inherit = "automation.configuration.step"
+
+    @api.model
+    def _pan_events(self):
+        """What each trigger listens to. For other modules with a channel of their own."""
+        return EVENTS
+
+    def _pan_waits(self):
+        """The activity waits for something the recipient does."""
+        self.ensure_one()
+        return self._pan_events().get(self.trigger_type, (None, False))[1]
+
+    # ------------------------------------------------------------
+    # The date
+    # ------------------------------------------------------------
+
+    def _pan_delta(self):
+        return relativedelta(**{self.trigger_interval_type: self.trigger_interval})
+
+    def _pan_timezone(self):
+        campaign = self.sudo().configuration_id
+        company = (
+            campaign.company_id or campaign.pan_user_id.company_id or self.env.company
+        )
+        name = company.partner_id.tz or campaign.pan_user_id.tz
+        return pytz.timezone(name if name in pytz.all_timezones_set else "UTC")
+
+    def _pan_record_date(self, record):
+        """The record's date in UTC. A date without a time is that day in the company's
+        time zone."""
+        name = self.sudo().trigger_date_field_id.name
+        value = name and record[name]
+        if not value:
+            return False
+        if isinstance(value, datetime):
+            return value
+        local = self._pan_timezone().localize(datetime.combine(value, time.min))
+        return local.astimezone(pytz.utc).replace(tzinfo=None)
+
+    def _pan_shift(self, date):
+        """The date plus the delay, by the calendar of the company: a day before 00:00
+        stays 00:00 when the clocks change."""
+        zone = self._pan_timezone()
+        local = pytz.utc.localize(date).astimezone(zone).replace(tzinfo=None)
+        moved = zone.localize(local + self._pan_delta())
+        return moved.astimezone(pytz.utc).replace(tzinfo=None)
+
+    def _pan_plan(self, record, base, waits=None):
+        """The values of a participant's activity.
+
+        :param base: the moment the delay counts from
+        :param waits: False when what it waits for has happened
+        """
+        self.ensure_one()
+        step = self.sudo()
+        waits = step._pan_waits() if waits is None else waits
+        vals = {"pan_record_date": False, "do_not_wait": False}
+        if waits:
+            return {
+                **vals,
+                "scheduled_date": False,
+                "expiry_date": step._pan_expiry(base),
+            }
+        date = base + step._pan_delta()
+        if step.trigger_date_kind == "date":
+            value = step._pan_record_date(record.sudo())
+            vals["pan_record_date"] = value
+            date = value and step._pan_shift(value)
+            reason = False
+            if not date:
+                reason = self.env._("The record has no date")
+            elif date < fields.Datetime.now() - timedelta(days=1):
+                reason = self.env._("The date has passed")
+            if reason:
+                return {**vals, **self._pan_rejection(reason), "scheduled_date": date}
+        return {**vals, "scheduled_date": date, "expiry_date": step._pan_expiry(date)}
+
+    @api.model
+    def _pan_rejection(self, reason):
+        return {
+            "state": "rejected",
+            "pan_reason": reason,
+            "processed_on": fields.Datetime.now(),
+        }
+
+    def _pan_expiry(self, date):
+        if not self.expiry or not self.expiry_interval:
+            return False
+        return date + relativedelta(**{self.expiry_interval_type: self.expiry_interval})
+
+    def _get_trigger_interval_hours(self):
+        hours = {"weeks": 7 * 24, "months": 30 * 24}.get(self.trigger_interval_type)
+        return (
+            self.trigger_interval * hours
+            if hours
+            else super()._get_trigger_interval_hours()
+        )
+
+    # OCA's own calls, answered by the plan above.
+
+    def _get_record_activity_scheduled_date(self, record, force=False):
+        plan = self._pan_plan(
+            record, fields.Datetime.now(), waits=False if force else None
+        )
+        return plan["scheduled_date"]
+
+    def _create_record_activity_vals(self, record, **kwargs):
+        return {
+            "configuration_step_id": self.id,
+            **self._pan_plan(record, fields.Datetime.now()),
+            **kwargs,
+        }
+
+    # ------------------------------------------------------------
+    # What follows an activity
+    # ------------------------------------------------------------
+
+    def _pan_plan_after(self, record, base, happened):
+        """Plan this activity after one that has been done.
+
+        :param dict happened: what the recipient did with that one, and when
+        """
+        self.ensure_one()
+        event, waits = self._pan_events().get(self.trigger_type, (None, False))
+        if event is None:
+            return self._pan_plan(record, base)
+        if waits and event in happened:
+            return self._pan_plan(record, happened[event], waits=False)
+        if "bounce" in happened:
+            return {
+                **self._pan_rejection(self.env._("The mail bounced")),
+                "scheduled_date": False,
+            }
+        if not waits and event in happened:
+            return {
+                **self._pan_rejection(self._pan_happened_text(event)),
+                "scheduled_date": False,
+            }
+        return self._pan_plan(record, base)
+
+    @api.model
+    def _pan_happened_text(self, event):
+        return {
+            "open": self.env._("The mail was opened"),
+            "click": self.env._("The mail was clicked"),
+            "reply": self.env._("The mail was replied to"),
+            "bounce": self.env._("The mail bounced"),
+            "done": self.env._("The activity was done"),
+            "cancel": self.env._("The activity was cancelled"),
+        }.get(event, event)
+
+    # ------------------------------------------------------------
+    # The filter
+    # ------------------------------------------------------------
+
+    def _pan_domain(self, env):
+        """Whom this activity is for, for the campaign's responsible (``env``)."""
+        self.ensure_one()
+        step = self.with_env(env).sudo()
+        campaign = step.configuration_id
+        domain = Domain(safe_eval(step.domain or "[]", campaign._get_eval_context()))
+        if not step.apply_parent_domain:
+            return domain & campaign._pan_company_domain(env[campaign.model])
+        if step.parent_id:
+            return domain & step.parent_id._pan_domain(env)
+        return domain & campaign._pan_domain(env)
