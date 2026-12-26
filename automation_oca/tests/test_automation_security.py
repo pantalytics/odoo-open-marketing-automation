@@ -124,3 +124,29 @@ class TestAutomationSecurity(AutomationTestCase):
         self.assertFalse(self.env["automation.record"].search(domain))
         self.env.user.group_ids = [(4, self.env.ref("base.group_system").id)]
         self.assertEqual(records, self.env["automation.record"].search(domain))
+
+    def test_uninstall_model_with_records(self):
+        """What keeps the configurations of a model from going with it goes first."""
+        other = self.configuration.copy(
+            {"model_id": self.env.ref("base.model_res_users").id}
+        )
+        other_step = self.env["automation.configuration.step"].create(
+            {
+                "name": "Other",
+                "configuration_id": other.id,
+                "step_type": "activity",
+                "activity_type_id": self.env.ref("mail.mail_activity_data_todo").id,
+            }
+        )
+        records = self.env["automation.record"].search(
+            [("configuration_id", "=", self.configuration.id)]
+        )
+        self.assertTrue(records)
+        self.configuration.model_id._unlink_automation_records()
+        self.assertFalse(records.exists())
+        self.assertFalse(self.configuration.automation_step_ids)
+        self.env.cr.execute(
+            "DELETE FROM automation_configuration WHERE id = %s",
+            [self.configuration.id],
+        )
+        self.assertTrue(other_step.exists())
