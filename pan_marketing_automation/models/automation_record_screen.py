@@ -107,7 +107,8 @@ class AutomationRecordStep(models.Model):
         date = self.scheduled_date if self.state == "scheduled" else self.processed_on
         states = dict(self._fields["state"]._description_selection(self.env))
         open_step = self.state == "scheduled" and bool(self.configuration_step_id)
-        failed = self.state in ("error", "cancel", "rejected", "expired")
+        # Not for who was left out on purpose: a reminder to who opened the mail.
+        failed = self.state in ("error", "cancel")
         return {
             "id": self.id,
             "name": self.name or "",

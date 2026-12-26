@@ -56,7 +56,9 @@
     }
 
     .o_pan_flow_result {
-        flex: 1 0 5rem;
+        flex: 1 0 4rem;
+        padding-left: 0 !important; // buttons are wider on a phone
+        padding-right: 0 !important;
         border-radius: 0;
         text-align: center;
     }

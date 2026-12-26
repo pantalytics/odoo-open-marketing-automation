@@ -4,6 +4,8 @@ Campaigns that run by themselves, on Odoo 19 Community: who fits a filter gets
 in, and then one step follows another. A mail, a reminder three days later to
 who did not open it, a call for a colleague when somebody clicked.
 
+![A campaign](docs/screens/campaign.png)
+
 **In development.** Nothing here is released yet. What the app has to do is in
 [docs/DESIGN.md](docs/DESIGN.md). What was tried, and what came out, is in
 [docs/SCENARIOS.md](docs/SCENARIOS.md): a line that says `todo` there is not
@@ -14,10 +16,31 @@ proven, so do not count on it.
 | Module | What | State | Licence |
 |---|---|---|---|
 | `automation_oca` | The engine and its screens, from the OCA | Ported to 19.0, its own tests run in CI | AGPL-3 |
-| `pan_marketing_automation` | The app: mailings from Email Marketing as a step, opt-out, large numbers, results | Being built | LGPL-3 |
-| `pan_marketing_automation_sms` | A text message as a step; installs itself with SMS Marketing | Being built | LGPL-3 |
+| `pan_marketing_automation` | The app: mailings from Email Marketing as an activity, opt-out, large numbers, screens, results, starter campaigns | Works in tests and in a browser on demo data, not in use anywhere yet | LGPL-3 |
+| `pan_marketing_automation_sms` | A text message as an activity; installs itself with SMS Marketing | Works in tests with a stand-in for the SMS provider, no real text was sent yet | LGPL-3 |
 
-A module that is not in this repository yet has no folder here.
+## What the app does
+
+- **Marketing Automation** is a menu of its own, for users of Email Marketing. Four
+  starter campaigns are there to begin with: Welcome, Double Opt-in, Tag Who Clicks
+  and, with CRM, Follow Up a Lead.
+- A campaign has a target, such as contacts, mailing contacts or leads, a filter that
+  shows how many records it matches, and a unique field so that one address gets in
+  once.
+- The activities stand under each other: an email made in Odoo's own mail editor, an
+  email template, a server action, a to-do for a colleague, or a text message with SMS
+  Marketing. Under each you add what comes next: opened, not opened, clicked, not
+  clicked, replied, not replied, bounced.
+- **Test** takes one record through it, activity by activity, without waiting; the mail
+  goes to you. It asks first when an activity works on the real record.
+- **Start** says how many records get in, and after a stop how many activities are
+  overdue. **Stop** stops at once.
+- Each activity shows how many were sent, opened, clicked, replied and bounced, and
+  opens the list behind each figure. A participant shows what it had, when, and why
+  something was left out.
+
+Who tests a campaign or plans activities on contacts also needs the right to change
+contacts (Contact, Creation), as everywhere in Odoo.
 
 ## What `automation_oca` does
 
@@ -32,7 +55,8 @@ A module that is not in this repository yet has no folder here.
   days, or go by a date of the record. A job runs what is due every hour.
 - A campaign can be tried on one record, and exported and imported.
 
-Its menu is Automation, for users with the Automation rights User or Manager.
+Its menu is Automation, for users with the Automation rights User or Manager. With
+`pan_marketing_automation` that menu is off: its own takes over.
 
 ## Installing
 
@@ -74,7 +98,8 @@ this copy goes.
 | `automation_oca/`, `pan_*/` | The Odoo modules |
 | `tools/ci_test.sh` | Installs every module here in a fresh database and runs its tests, the JavaScript ones in Chrome too. Docker by default; `ODOO_SRC=` for a local Odoo |
 | `tools/ci_version_bump.sh` | Fails when a module changed and its version did not go up |
-| `tools/e2e/run.cjs` | Opens the app and each of its screens in a browser (Node, Playwright) and fails on any error |
+| `tools/e2e/run.cjs` | Opens the app and each of its screens in a browser (Node, Playwright) and fails on any error, then does a marketer's day (`campaign.cjs`). Needs `SMTP_HOST` when Odoo runs in a container |
+| `docs/screens/` | Screenshots, 1440 and 390 pixels wide, on demo data |
 | `docs/DESIGN.md` | The goal and the decisions |
 | `docs/SCENARIOS.md` | What people do with it and what goes wrong, and how each was run |
 | `docs/GAPS.md` | What the design left open, and what was decided |

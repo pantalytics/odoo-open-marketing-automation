@@ -6,7 +6,7 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <list string="Link Clicks" create="0" edit="0" delete="0" default_order="create_date desc">
-                <field name="link_id" />
+                <field name="pan_url" string="Link" />
                 <field name="campaign_id" string="Campaign" column_invisible="context.get('pan_one_campaign')" />
                 <field name="mass_mailing_id" string="Mail" optional="show" />
                 <field name="country_id" optional="hide" />
@@ -20,12 +20,12 @@
         <field name="priority">90</field>
         <field name="arch" type="xml">
             <search string="Link Clicks">
-                <field name="link_id" />
+                <field name="pan_url" string="Link" />
                 <field name="campaign_id" string="Campaign" />
                 <field name="mass_mailing_id" string="Mail" />
                 <filter name="clicked" string="Clicked" date="create_date" />
                 <group>
-                    <filter name="group_link" string="Link" context="{'group_by': 'link_id'}" />
+                    <filter name="group_link" string="Link" context="{'group_by': 'pan_url'}" />
                     <filter name="group_campaign" string="Campaign" context="{'group_by': 'campaign_id'}" />
                     <filter name="group_mail" string="Mail" context="{'group_by': 'mass_mailing_id'}" />
                 </group>

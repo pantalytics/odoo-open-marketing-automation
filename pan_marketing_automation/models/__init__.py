@@ -15,6 +15,7 @@ from . import automation_record_screen
 from . import ir_actions_server
 from . import mail_compose_message
 from . import mail_mail
+from . import link_tracker
 from . import mailing_contact
 from . import mailing_mailing
 from . import mailing_trace

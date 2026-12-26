@@ -245,6 +245,7 @@ class TestScreens(CampaignCommon):
         self.assertEqual(rows["Clicked"]["state"], "done")
         self.assertEqual(rows["Rejected"]["state"], "rejected")
         self.assertTrue(rows["Rejected"]["reason"])
+        self.assertFalse(rows["Rejected"]["retry"])
         self.assertEqual(rows["First"]["depth"], 0)
         self.assertEqual(rows["Rejected"]["depth"], 1)
 

@@ -19,8 +19,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| B01 | Marketer | Builds mail, reminder when not opened, activity when clicked, without developer mode | Saved; every field needed is on the screen | must | todo |
-| B02 | Marketer | Starts from a starter campaign | A new campaign with texts to edit; nobody gets anything until Start | | todo |
+| B01 | Marketer | Builds mail, reminder when not opened, activity when clicked, without developer mode | Saved; every field needed is on the screen | must | browser E12, E14, E15 |
+| B02 | Marketer | Starts from a starter campaign | A new campaign with texts to edit; nobody gets anything until Start | | browser E10 |
 | B03 | Marketer | Adds an activity after a mail | Offered: opened, not opened, clicked, not clicked, replied, not replied, bounced, after this activity | must | unit |
 | B04 | Marketer | Sets a delay of 0, or in hours, days, weeks or months * | Runs at that time, counted from the trigger; 0 at the next run | must | unit |
 | B05 | Marketer | Sets a trigger on a date of the record, minus 7 days | Goes out 7 days before that date | must | unit |
@@ -29,7 +29,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B08 | Marketer | Filters one activity on Country is Netherlands | Only who fits when it runs gets it; the others are rejected there, with their children | must | unit |
 | B09 | Marketer | Sets an expiry on "clicked" of 2 days, recipient clicks on day 3 | Activity is expired, does not run | | unit |
 | B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | unit |
-| B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | todo |
+| B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | browser E17 |
 | B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
 
 ## Testing
@@ -39,7 +39,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | T01 | Marketer | Tests the campaign on one contact | Goes through the activities, the contact gets nothing | must | unit |
 | T02 | Marketer | Reads the test mail | Sent to the tester's own address, with that contact's personal fields filled in | must | unit |
 | T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | unit |
-| T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record * | | todo |
+| T04 | Marketer | Tests a server action or activity step | Told beforehand that it runs on the real record * | | browser E21 |
 | T05 | Marketer | Looks at the figures after a test | The test is in none of them | | unit |
 
 ## Starting, stopping, restarting
@@ -51,7 +51,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | S03 | Marketer | Stops or archives with mails due in an hour | None of them goes out | must | unit |
 | S04 | Marketer | Stops while a batch of 5000 is going out | The rest does not go out; what went is counted as sent | must | unit |
 | S05 | Marketer | Starts again a week later | Everybody goes on where they were; nobody gets a mail they had | must | unit |
-| S06 | Marketer | Starts again after a long stop | Before it sends, sees how many overdue mails will go out at once * | | todo |
+| S06 | Marketer | Starts again after a long stop | Before it sends, sees how many overdue mails will go out at once * | | browser E25 |
 | S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | unit |
 | S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
 
@@ -104,7 +104,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| M01 | Marketer | Makes the mail of an activity | Odoo's own mail editor, with its templates, blocks and mobile preview | must | todo |
+| M01 | Marketer | Makes the mail of an activity | Odoo's own mail editor, with its templates, blocks and mobile preview | must | browser E13 |
 | M02 | Marketer | Personal field in subject and text, "Dear Anna" | Filled per recipient; empty gives the fallback, never code | must | unit |
 | M03 | Marketer | Personal field that does not exist | Told when saving or testing, not found out by 1000 recipients | | unit |
 | M04 | Marketer | Two companies, campaign of company B | Only records of B or of no company; sender, logo and links of B | must | todo |
@@ -143,7 +143,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J06 | Mail server | Is down | Mail failed with the reason, not counted as sent; Retry sends it once | must | unit |
 | J07 | Job | 10,000 participants due at once | Done in batches over several runs, other jobs get their turn | must | todo |
 | J08 | Job | One campaign has 10,000 due, another has 1 | The one does not wait until the 10,000 are done | | unit |
-| J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | todo |
+| J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | browser E27 |
 | J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
 
 ## Time
