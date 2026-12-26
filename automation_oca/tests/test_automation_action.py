@@ -232,3 +232,21 @@ class TestAutomationAction(AutomationTestCase):
         self.assertFalse(self.partner_01.comment)
         self.env["automation.record.step"]._cron_automation_steps()
         self.assertIn("My Value", self.partner_01.comment)
+
+    def test_record(self):
+        """
+        We will check that `record` can be used on the code of the server actions
+        """
+        self.action.code = "record.write({'comment': 'My Record'})"
+        activity = self.create_server_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        self.env["automation.record.step"]._cron_automation_steps()
+        self.assertIn("My Record", self.partner_01.comment)
+        self.assertEqual(
+            "done",
+            self.env["automation.record.step"]
+            .search([("configuration_step_id", "=", activity.id)])
+            .state,
+        )

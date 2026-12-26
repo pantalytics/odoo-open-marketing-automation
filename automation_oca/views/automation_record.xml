@@ -154,7 +154,7 @@
                                             >
                                                 <h3 class="mb0 mt0">
                                                     <a
-                                                        type="edit"
+                                                        type="open"
                                                         class="oe_kanban_action oe_kanban_action_a"
                                                         t-att-title="record.name.raw_value"
                                                     >

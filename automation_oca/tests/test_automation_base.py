@@ -176,6 +176,34 @@ class TestAutomationBase(AutomationTestCase):
         self.assertEqual(record.state, "error")
         self.assertTrue(record.error_trace)
 
+    def test_exception_database(self):
+        """
+        A database error on a step must not stop the execution of the other ones and
+        what was done by the failing step must be reverted
+        """
+        self.error_action.code = (
+            "records.write({'comment': 'Half done'})\nenv.cr.execute('SELECT 1 / 0')"
+        )
+        activity = self.create_server_action(server_action_id=self.error_action.id)
+        other_activity = self.create_activity_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        with mute_logger("odoo.sql_db"):
+            self.env["automation.record.step"]._cron_automation_steps()
+        record = self.env["automation.record.step"].search(
+            [("configuration_step_id", "=", activity.id)]
+        )
+        self.assertEqual(record.state, "error")
+        self.assertIn("DivisionByZero", record.error_trace)
+        self.assertNotIn("Half done", self.partner_01.comment)
+        self.assertEqual(
+            "done",
+            self.env["automation.record.step"]
+            .search([("configuration_step_id", "=", other_activity.id)])
+            .state,
+        )
+
     def test_record_resource_information(self):
         """
         Check the record computed fields of record
@@ -268,7 +296,14 @@ class TestAutomationBase(AutomationTestCase):
         self.env["automation.configuration"].cron_automation()
         self.configuration.invalidate_recordset()
         self.assertEqual(1, self.configuration.record_count)
+        self.assertEqual(1, self.configuration.record_run_count)
+        self.assertEqual(0, self.configuration.record_done_count)
         self.assertEqual(0, self.configuration.record_test_count)
+        self.env["automation.record.step"]._cron_automation_steps()
+        self.configuration.invalidate_recordset()
+        self.assertEqual(1, self.configuration.record_count)
+        self.assertEqual(0, self.configuration.record_run_count)
+        self.assertEqual(1, self.configuration.record_done_count)
 
     def test_start_configuration_twice_exception(self):
         """
@@ -494,6 +529,30 @@ class TestAutomationBase(AutomationTestCase):
             f.model_id = self.env.ref("base.model_res_users")
             self.assertFalse(f.filter_id)
 
+    def test_configuration_filter_without_model(self):
+        """
+        Selecting a filter sets the model, and the filter must be kept.
+        Removing the filter must keep the model and the steps.
+        """
+        partner_filter = self.env["automation.filter"].create(
+            {
+                "name": "My filter",
+                "model_id": self.env.ref("base.model_res_partner").id,
+                "domain": "[('id', '=', 1)]",
+            }
+        )
+        with Form(self.env["automation.configuration"]) as f:
+            f.name = "My other configuration"
+            f.filter_id = partner_filter
+            self.assertEqual(f.model_id, self.env.ref("base.model_res_partner"))
+            self.assertEqual(f.filter_id, partner_filter)
+        self.create_server_action()
+        self.configuration.filter_id = partner_filter
+        with Form(self.configuration) as f:
+            f.filter_id = self.env["automation.filter"]
+            self.assertEqual(f.model_id, self.env.ref("base.model_res_partner"))
+        self.assertEqual(1, len(self.configuration.automation_step_ids))
+
     def test_filter_onchange(self):
         with Form(self.env["automation.filter"]) as f:
             f.name = "My other configuration"
@@ -539,6 +598,25 @@ class TestAutomationBase(AutomationTestCase):
         self.assertEqual(self.configuration, record.configuration_id)
         self.assertEqual(1, self.configuration.record_test_count)
         self.assertEqual(0, self.configuration.record_count)
+
+    def test_test_wizard_without_records(self):
+        """
+        The wizard must be opened when there are no records of the model
+        """
+        model = self.env["ir.model"]._get("mail.blacklist")
+        self.env["mail.blacklist"].with_context(active_test=False).search([]).unlink()
+        configuration = self.env["automation.configuration"].create(
+            {"name": "Test configuration", "model_id": model.id}
+        )
+        with Form(
+            self.env["automation.configuration.test"].with_context(
+                default_configuration_id=configuration.id
+            )
+        ) as f:
+            self.assertFalse(f.resource_ref)
+            f.resource_ref = self.env["mail.blacklist"].create(
+                {"email": "test@test.com"}
+            )
 
     def test_check_icons(self):
         action = self.create_server_action()

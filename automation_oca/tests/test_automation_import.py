@@ -121,3 +121,64 @@ class TestAutomationBase(AutomationTestCase):
             action.with_context(lang="fr_FR").name,
             "Configuration d'Automatisation de Test",
         )
+
+    def test_import_automation_step_values(self):
+        """
+        The imported steps must have the same values as the exported ones
+        """
+        date_field = self.env.ref("base.field_res_partner__create_date")
+        activity = self.configuration.automation_step_ids.filtered("activity_type_id")
+        activity.write(
+            {
+                "trigger_date_kind": "date",
+                "trigger_date_field_id": date_field.id,
+                "activity_verification_domain": "[('name', '!=', False)]",
+                "activity_verification_domain_error": "Set a name",
+            }
+        )
+        child = self.create_server_action(
+            parent_id=activity.id,
+            trigger_type="activity_not_done",
+            expiry=True,
+            expiry_interval=2,
+            expiry_interval_type="days",
+        )
+        data = json.loads(json.dumps(self.configuration._export_configuration()))
+        configuration = self.env["automation.configuration"]._create_document_from_data(
+            data
+        )
+        new_activity = configuration.automation_step_ids.filtered("activity_type_id")
+        for step, new_step, step_fields in [
+            (
+                activity,
+                new_activity,
+                [
+                    "trigger_date_kind",
+                    "trigger_date_field_id",
+                    "activity_verification_domain",
+                    "activity_verification_domain_error",
+                ],
+            ),
+            (
+                child,
+                new_activity.child_ids,
+                ["expiry", "expiry_interval", "expiry_interval_type"],
+            ),
+        ]:
+            for field in step_fields:
+                self.assertEqual(step[field], new_step[field], field)
+
+    def test_import_automation_step_defaults(self):
+        """
+        A file without the optional values can be imported
+        """
+        data = self.configuration._export_configuration()
+        for step in data["steps"]:
+            del step["trigger_interval_type"]
+        configuration = self.env["automation.configuration"]._create_document_from_data(
+            data
+        )
+        self.assertEqual(
+            {"hours"},
+            set(configuration.automation_step_ids.mapped("trigger_interval_type")),
+        )
