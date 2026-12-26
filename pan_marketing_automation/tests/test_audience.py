@@ -242,3 +242,51 @@ class TestAudience(CampaignCommon):
         self.assertEqual(campaign.filter_id, saved)
         self.work(hours=1)
         self.assertEqual(self._mails, [])
+
+    def merge(self, *contacts):
+        """Contacts > Merge. The last one stays."""
+        contacts = self.env["res.partner"].union(*contacts)
+        self.env["base.partner.merge.automatic.wizard"].create({})._merge(
+            contacts.ids, contacts[-1]
+        )
+
+    def test_merged_contact(self):
+        """The contact that stays goes on where the other was, at its own address."""
+        double, stays = self.contacts[:2]
+        stays.category_id = False
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, "mail_not_open", trigger_interval=2)
+        self.go(campaign)
+        self.assertEqual(len(self._mails), 2)
+        before = self.participants(campaign)
+        self.merge(double, stays)
+        self.assertEqual(stays.category_id, self.tag)
+        self.work(hours=1)
+        self.assertEqual(self._mails, [])
+        self.assertEqual(self.participants(campaign), before)
+        self.work(hours=3)
+        self.assertEqual(
+            self.sent_to(),
+            sorted((stays + self.contacts[2]).mapped("email_formatted")),
+        )
+
+    def test_merged_contacts_that_are_both_in(self):
+        """One of the two goes on."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_mailing(campaign, "Second", first, trigger_interval=2)
+        self.go(campaign)
+        self.merge(*self.contacts[:2])
+        self.work(hours=1)
+        self.assertEqual(self._mails, [])
+        self.work(hours=3)
+        self.assertEqual(
+            self.sent_to(), sorted(c.email_formatted for c in self.contacts[1:])
+        )
+        # Two that go, into one that was not in.
+        new = self.make_contacts(1, start=20, category_id=False)
+        self.merge(*self.contacts[1:], new)
+        self.work(hours=4)
+        self.assertEqual(self._mails, [])
+        self.assertEqual(self.participants(campaign).mapped("res_id").count(new.id), 1)
