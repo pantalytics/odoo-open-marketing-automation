@@ -1,0 +1,198 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_marketing_automation_sms
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:55+0000\n"
+"PO-Revision-Date: 2026-12-26 12:55+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"Language: nl\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_configuration_step__step_type
+msgid "Activity Type"
+msgstr "Activiteitstype"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_automation_configuration_step
+msgid "Automation Steps"
+msgstr "Automatiseringsstappen"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_base
+msgid "Base"
+msgstr "Basis"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "Bounced"
+msgstr "Bounced"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Bounced after"
+msgstr "Gebounced na"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_sms__pan_record_step_id
+msgid "Campaign Activity"
+msgstr "Campagneactiviteit"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_automation_record_step
+msgid "Campaign Participant Activity"
+msgstr "Activiteit van campagnedeelnemer"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "Clicked"
+msgstr "Geklikt"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Clicked after"
+msgstr "Geklikt na"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_configuration__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_configuration_step__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_record_step__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_mailing_mailing__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_composer__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_sms__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_tracker__display_name
+msgid "Display Name"
+msgstr "Schermnaam"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "Fill in your own phone number first."
+msgstr "Vul eerst je eigen telefoonnummer in."
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_configuration__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_configuration_step__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_automation_record_step__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_mailing_mailing__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_composer__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_sms__id
+#: model:ir.model.fields,field_description:pan_marketing_automation_sms.field_sms_tracker__id
+msgid "ID"
+msgstr "ID"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_sms_tracker
+msgid "Link SMS to mailing/sms tracking models"
+msgstr "Sms koppelen aan mailing-/sms-trackingmodellen"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_automation_configuration
+msgid "Marketing Campaign"
+msgstr "Marketingcampagne"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_mailing_mailing
+msgid "Mass Mailing"
+msgstr "Bulkmailing"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Not bounced yet"
+msgstr "Nog niet gebounced"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Not clicked"
+msgstr "Niet geklikt"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Not clicked within"
+msgstr "Niet geklikt binnen"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "Not clicked yet"
+msgstr "Nog niet geklikt"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "Not sent"
+msgstr "Niet verzonden"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_sms_sms
+msgid "Outgoing SMS"
+msgstr "Uitgaande SMS"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model.fields.selection,name:pan_marketing_automation_sms.selection__automation_configuration_step__step_type__sms
+msgid "SMS"
+msgstr "SMS"
+
+#. module: pan_marketing_automation_sms
+#: model:ir.model,name:pan_marketing_automation_sms.model_sms_composer
+msgid "Send SMS Wizard"
+msgstr "Wizard sms verzenden"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "Sent"
+msgstr "Verzonden"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "The activity has no text message."
+msgstr "De activiteit heeft geen sms."
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "The text message has no text."
+msgstr "De sms heeft geen tekst."
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "The text message was clicked"
+msgstr "Er is geklikt in de sms"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "The text message was not delivered"
+msgstr "De sms is niet afgeleverd"
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_configuration_step.py:0
+msgid "These records have no phone number."
+msgstr "Deze records hebben geen telefoonnummer."
+
+#. module: pan_marketing_automation_sms
+#. odoo-python
+#: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
+msgid "This is a copy for testing: it sends no text messages."
+msgstr "Dit is een testkopie: ze verzendt geen sms'en."
