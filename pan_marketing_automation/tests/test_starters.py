@@ -83,13 +83,14 @@ class TestStarters(CampaignCommon):
         self.assertEqual(contact.tag_ids.mapped("name"), ["Interested"])
 
     def test_lead(self):
-        if "crm.lead" not in self.env:
-            self.skipTest("needs CRM")
+        """Offered with CRM only. Without it there is nothing more to run."""
         keys = [
             starter["key"]
             for starter in self.env["automation.configuration"].pan_get_starters()
         ]
-        self.assertIn("lead", keys)
+        self.assertEqual("lead" in keys, "crm.lead" in self.env)
+        if "lead" not in keys:
+            return
         salesman = self.env.ref("sales_team.group_sale_salesman_all_leads")
         self.user_marketing.group_ids += salesman
         campaign = self.starter("lead")

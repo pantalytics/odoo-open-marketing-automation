@@ -64,6 +64,12 @@ class TestMail(CampaignCommon, HttpCase):
         self.assertEqual(clicks.link_id.url, "https://www.example.com/offer")
 
     def test_not_in_email_marketing(self):
+        self.env["mailing.mailing"].create(
+            {
+                "subject": "Plain",
+                "mailing_model_id": self.env.ref("base.model_res_partner").id,
+            }
+        )
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")
         mailing = first.pan_mailing_id
