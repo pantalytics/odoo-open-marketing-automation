@@ -389,6 +389,16 @@ class TestAutomationMail(AutomationTestCase, MockEmail, HttpCase):
             [("url", "=", "https://www.twitter.com")]
         )
         self.assertTrue(tracker)
+        # Bots and link previews are redirected, but they are not clicks
+        for headers in [{"User-Agent": "Googlebot"}, {"Odoo-Link-Preview": "True"}]:
+            response = self.url_open(
+                f"/r/{tracker.code}/au/{record_activity.id}/{record_activity._get_mail_tracking_token()}",
+                allow_redirects=False,
+                headers=headers,
+            )
+            self.assertEqual(301, response.status_code)
+            self.assertFalse(record_activity.mail_clicked_on)
+            self.assertFalse(record_child_activity.scheduled_date)
         self.url_open(
             f"/r/{tracker.code}/au/{record_activity.id}/{record_activity._get_mail_tracking_token()}",
             allow_redirects=False,
