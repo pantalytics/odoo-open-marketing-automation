@@ -218,3 +218,15 @@ class TestOptOut(CampaignCommon, HttpCase):
         path = url.group(1).replace("&amp;", "&")
         for page in (path, path.replace("confirm_unsubscribe", "unsubscribe")):
             self.assertIn(f"company_logo?company={other.id}", self.url_open(page).text)
+
+    def test_opted_out_during_a_batch(self):
+        """The batch plans its mail again; the next one leaves it out."""
+        campaign, first, _second, _tag = self.series()
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            activity = self.activities(first, self.contacts[0])
+            activity.record_id.pan_unsubscribed = True
+            self.job()
+        self.assertEqual(len(self._mails), 2)
+        self.assertEqual((activity.state, activity.pan_reason), ("cancel", "Opted Out"))

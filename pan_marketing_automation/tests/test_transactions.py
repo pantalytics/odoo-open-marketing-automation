@@ -314,3 +314,22 @@ if record.name == 'Contact 3':
             self.job()
         self.assertEqual(len(self.sent), 2)
         self.assertEqual(self.states(step), {"done": 2, "expired": 10})
+
+    def test_stopped_while_it_runs_actions(self):
+        step = self.add_action(self.campaign, "Action", "pass")
+        self.begin()
+        Step = self.registry["automation.record.step"]
+        finish, finished = Step._pan_finish, []
+
+        def finish_and_stop(steps, reason=False):
+            finished.append(steps)
+            if len(finished) == 2:
+                with self.other() as env:
+                    env["automation.configuration"].browse(
+                        self.campaign.id
+                    ).done_automation()
+            return finish(steps, reason)
+
+        with patch.object(Step, "_pan_finish", finish_and_stop):
+            self.job()
+        self.assertEqual(self.states(step), {"done": 2, "scheduled": 10})
