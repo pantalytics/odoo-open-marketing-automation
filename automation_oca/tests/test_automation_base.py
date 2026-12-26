@@ -261,6 +261,25 @@ class TestAutomationBase(AutomationTestCase):
         self.env["automation.record.step"]._cron_automation_steps()
         self.assertEqual("expired", record_activity.state)
 
+    def test_not_running(self):
+        """
+        The steps of a configuration that is not running wait until it runs again
+        """
+        activity = self.create_server_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        self.configuration.done_automation()
+        record_activity = self.env["automation.record.step"].search(
+            [("configuration_step_id", "=", activity.id)]
+        )
+        self.env["automation.record.step"]._cron_automation_steps()
+        self.assertEqual("scheduled", record_activity.state)
+        self.configuration.back_to_draft()
+        self.configuration.start_automation()
+        self.env["automation.record.step"]._cron_automation_steps()
+        self.assertEqual("done", record_activity.state)
+
     def test_cancel(self):
         """
         Testing that cancelled actions are not executed

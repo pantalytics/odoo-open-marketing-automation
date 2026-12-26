@@ -276,6 +276,9 @@ class AutomationRecordStep(models.Model):
             [
                 ("state", "=", "scheduled"),
                 ("scheduled_date", "<=", fields.Datetime.now()),
+                "|",
+                ("is_test", "=", True),
+                ("configuration_id.state", "in", ["periodic", "ondemand"]),
             ]
         ):
             childs |= activity.run(trigger_activity=False)
