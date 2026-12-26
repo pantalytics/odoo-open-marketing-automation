@@ -1,7 +1,7 @@
 # Copyright 2024 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from datetime import datetime
+from datetime import datetime, timedelta
 
 from freezegun import freeze_time
 
@@ -259,6 +259,23 @@ class TestAutomationBase(AutomationTestCase):
         )
         self.assertEqual("scheduled", record_activity.state)
         self.env["automation.record.step"]._cron_automation_steps()
+        self.assertEqual("expired", record_activity.state)
+
+    def test_expiry_overdue(self):
+        """
+        An action that expired before the cron arrived is not executed
+        """
+        activity = self.create_server_action(
+            expiry=True, expiry_interval=1, trigger_interval=1
+        )
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        record_activity = self.env["automation.record.step"].search(
+            [("configuration_step_id", "=", activity.id)]
+        )
+        with freeze_time(record_activity.expiry_date + timedelta(hours=1)):
+            self.env["automation.record.step"]._cron_automation_steps()
         self.assertEqual("expired", record_activity.state)
 
     def test_not_running(self):

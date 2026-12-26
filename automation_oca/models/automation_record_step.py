@@ -271,6 +271,13 @@ class AutomationRecordStep(models.Model):
         return True
 
     def _cron_automation_steps(self):
+        self.search(
+            [
+                ("state", "=", "scheduled"),
+                ("expiry_date", "!=", False),
+                ("expiry_date", "<=", fields.Datetime.now()),
+            ]
+        )._expiry()
         childs = self.browse()
         for activity in self.search(
             [
@@ -283,13 +290,6 @@ class AutomationRecordStep(models.Model):
         ):
             childs |= activity.run(trigger_activity=False)
         childs._trigger_activities()
-        self.search(
-            [
-                ("state", "=", "scheduled"),
-                ("expiry_date", "!=", False),
-                ("expiry_date", "<=", fields.Datetime.now()),
-            ]
-        )._expiry()
 
     def _trigger_activities(self):
         # Creates a cron trigger.
