@@ -213,7 +213,8 @@ class AutomationRecordStep(models.Model):
             user = record[self.configuration_step_id.activity_user_field_id.name]
         if user:
             vals["user_id"] = user.id
-        record.activity_schedule(**vals)
+        with self.env.cr.savepoint():
+            record.activity_schedule(**vals)
         return True
 
     def _run_mail(self):
@@ -260,12 +261,13 @@ class AutomationRecordStep(models.Model):
         context = {}
         if self.configuration_step_id.server_context:
             context.update(json.loads(self.configuration_step_id.server_context))
-        self.configuration_step_id.server_action_id.with_context(
-            **context,
-            active_model=self.record_id.model,
-            active_id=self.record_id.res_id,
-            active_ids=[self.record_id.res_id],
-        ).run()
+        with self.env.cr.savepoint():
+            self.configuration_step_id.server_action_id.with_context(
+                **context,
+                active_model=self.record_id.model,
+                active_id=self.record_id.res_id,
+                active_ids=[self.record_id.res_id],
+            ).run()
         return True
 
     def _cron_automation_steps(self):

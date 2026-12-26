@@ -176,6 +176,34 @@ class TestAutomationBase(AutomationTestCase):
         self.assertEqual(record.state, "error")
         self.assertTrue(record.error_trace)
 
+    def test_exception_database(self):
+        """
+        A database error on a step must not stop the execution of the other ones and
+        what was done by the failing step must be reverted
+        """
+        self.error_action.code = (
+            "records.write({'comment': 'Half done'})\nenv.cr.execute('SELECT 1 / 0')"
+        )
+        activity = self.create_server_action(server_action_id=self.error_action.id)
+        other_activity = self.create_activity_action()
+        self.configuration.editable_domain = f"[('id', '=', {self.partner_01.id})]"
+        self.configuration.start_automation()
+        self.env["automation.configuration"].cron_automation()
+        with mute_logger("odoo.sql_db"):
+            self.env["automation.record.step"]._cron_automation_steps()
+        record = self.env["automation.record.step"].search(
+            [("configuration_step_id", "=", activity.id)]
+        )
+        self.assertEqual(record.state, "error")
+        self.assertIn("DivisionByZero", record.error_trace)
+        self.assertNotIn("Half done", self.partner_01.comment)
+        self.assertEqual(
+            "done",
+            self.env["automation.record.step"]
+            .search([("configuration_step_id", "=", other_activity.id)])
+            .state,
+        )
+
     def test_record_resource_information(self):
         """
         Check the record computed fields of record
