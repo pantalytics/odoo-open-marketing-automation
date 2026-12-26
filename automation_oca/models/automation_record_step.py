@@ -263,6 +263,7 @@ class AutomationRecordStep(models.Model):
         self.configuration_step_id.server_action_id.with_context(
             **context,
             active_model=self.record_id.model,
+            active_id=self.record_id.res_id,
             active_ids=[self.record_id.res_id],
         ).run()
         return True
