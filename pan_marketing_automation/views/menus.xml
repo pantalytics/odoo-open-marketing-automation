@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- One menu for one app: the one of automation_oca is off for as long as this module
+         is here. The uninstall hook puts it back. -->
+    <record id="automation_oca.automation_root_menu" model="ir.ui.menu">
+        <field name="active" eval="False" />
+    </record>
+
+    <menuitem id="menu_root" name="Marketing Automation" sequence="116" web_icon="pan_marketing_automation,static/description/icon.png" groups="mass_mailing.group_mass_mailing_user" />
+    <menuitem id="menu_campaigns" name="Campaigns" parent="menu_root" sequence="10" action="automation_configuration_action" />
+    <menuitem id="menu_reporting" name="Reporting" parent="menu_root" sequence="50" />
+    <menuitem id="menu_activities" name="Activities" parent="menu_reporting" sequence="10" action="automation_record_step_action" />
+    <menuitem id="menu_participants" name="Participants" parent="menu_reporting" sequence="20" action="automation_record_action" />
+    <menuitem id="menu_clicks" name="Link Clicks" parent="menu_reporting" sequence="30" action="link_tracker_click_action" />
+    <menuitem id="menu_configuration" name="Configuration" parent="menu_root" sequence="90" />
+    <menuitem id="menu_tags" name="Tags" parent="menu_configuration" sequence="10" action="automation_tag_action" />
+</odoo>

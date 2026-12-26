@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_ir_model_fields_mailing_user,ir.model.fields mailing user,base.model_ir_model_fields,mass_mailing.group_mass_mailing_user,1,0,0,0
 access_ir_actions_server_mailing_user,ir.actions.server mailing user,base.model_ir_actions_server,mass_mailing.group_mass_mailing_user,1,0,0,0
+access_pan_campaign_start,pan.campaign.start,model_pan_campaign_start,mass_mailing.group_mass_mailing_user,1,1,1,1

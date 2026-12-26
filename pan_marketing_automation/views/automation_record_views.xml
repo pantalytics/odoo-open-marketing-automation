@@ -1,29 +1,211 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <odoo>
+    <!-- Participants -->
     <record id="automation_record_view_form" model="ir.ui.view">
         <field name="name">automation.record.form.pan</field>
         <field name="model">automation.record</field>
-        <field name="inherit_id" ref="automation_oca.automation_record_form_view" />
+        <field name="inherit_id" eval="False" />
+        <field name="mode">primary</field>
+        <field name="priority">5</field>
         <field name="arch" type="xml">
-            <field name="state" position="before">
-                <button type="object" name="action_pan_remove" string="Take Out" invisible="is_test or pan_end_reason" />
-            </field>
-            <field name="configuration_id" position="after">
-                <field name="pan_end_reason" invisible="not pan_end_reason" />
-                <field name="pan_unsubscribed" invisible="not pan_unsubscribed" />
-            </field>
+            <form string="Participant" create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <button name="action_pan_remove" type="object" string="Take Out" class="btn-secondary" invisible="is_test or pan_end_reason or state == 'done'" confirm="Nothing more that is planned will happen for this participant." confirm-label="Take Out" />
+                    <field name="state" widget="statusbar" />
+                </header>
+                <sheet>
+                    <widget name="web_ribbon" title="Test" bg_color="text-bg-warning" invisible="not is_test" />
+                    <field name="is_test" invisible="1" />
+                    <field name="is_orphan_record" invisible="1" />
+                    <div class="oe_title">
+                        <h1>
+                            <field name="resource_ref" options="{'hide_model': True}" readonly="1" invisible="is_orphan_record" />
+                            <field name="name" invisible="not is_orphan_record" />
+                        </h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="configuration_id" />
+                            <field name="create_date" string="Started" />
+                        </group>
+                        <group>
+                            <field name="pan_end_reason" invisible="not pan_end_reason" />
+                            <field name="pan_unsubscribed" invisible="not pan_unsubscribed" />
+                        </group>
+                    </group>
+                    <field name="pan_flow" widget="pan_participant_flow" nolabel="1" />
+                </sheet>
+            </form>
         </field>
     </record>
 
+    <record id="automation_record_view_list" model="ir.ui.view">
+        <field name="name">automation.record.list.pan</field>
+        <field name="model">automation.record</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <list string="Participants" create="0" edit="0" delete="0">
+                <field name="name" />
+                <field name="configuration_id" column_invisible="context.get('pan_one_campaign')" />
+                <field name="create_date" string="Started" />
+                <field name="pan_end_reason" optional="show" />
+                <field name="pan_unsubscribed" optional="hide" />
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state == 'run'" />
+            </list>
+        </field>
+    </record>
+
+    <record id="automation_record_view_search" model="ir.ui.view">
+        <field name="name">automation.record.search.pan</field>
+        <field name="model">automation.record</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <search string="Participants">
+                <field name="name" />
+                <field name="configuration_id" />
+                <filter name="run" string="In Progress" domain="[('state', '=', 'run')]" />
+                <filter name="done" string="Completed" domain="[('state', '=', 'done')]" />
+                <separator />
+                <filter name="unsubscribed" string="Unsubscribed" domain="[('pan_unsubscribed', '=', True)]" />
+                <separator />
+                <filter name="started" string="Started" date="create_date" />
+                <group>
+                    <filter name="group_campaign" string="Campaign" context="{'group_by': 'configuration_id'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_started" string="Started" context="{'group_by': 'create_date'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="automation_record_view_pivot" model="ir.ui.view">
+        <field name="name">automation.record.pivot.pan</field>
+        <field name="model">automation.record</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <pivot string="Participants">
+                <field name="configuration_id" type="row" />
+                <field name="state" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="automation_record_action" model="ir.actions.act_window">
+        <field name="name">Participants</field>
+        <field name="res_model">automation.record</field>
+        <field name="view_mode">list,pivot,form</field>
+        <field name="domain">[('is_test', '=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No participants yet</p></field>
+    </record>
+
+    <!-- What the participants had -->
     <record id="automation_record_step_view_list" model="ir.ui.view">
         <field name="name">automation.record.step.list.pan</field>
         <field name="model">automation.record.step</field>
-        <field name="inherit_id" ref="automation_oca.automation_record_step_tree_view" />
+        <field name="inherit_id" eval="False" />
+        <field name="mode">primary</field>
+        <field name="priority">5</field>
         <field name="arch" type="xml">
-            <list position="inside">
-                <field name="pan_trace_status" />
-                <field name="pan_reason" />
+            <list string="Activities" create="0" edit="0" delete="0" action="action_pan_open_participant" type="object" default_order="id desc">
+                <field name="record_id" />
+                <field name="configuration_id" column_invisible="context.get('pan_one_campaign')" />
+                <field name="name" />
+                <field name="step_type" optional="hide" />
+                <field name="scheduled_date" optional="show" />
+                <field name="processed_on" optional="show" />
+                <field name="pan_reason" optional="show" />
+                <field name="state" widget="badge" decoration-success="state == 'done'" decoration-info="state in ('scheduled', 'running')" decoration-danger="state == 'error'" decoration-warning="state in ('cancel', 'rejected', 'expired')" />
             </list>
         </field>
+    </record>
+
+    <record id="automation_record_step_view_form" model="ir.ui.view">
+        <field name="name">automation.record.step.form.pan</field>
+        <field name="model">automation.record.step</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <form string="Activity" create="0" edit="0" delete="0" duplicate="0">
+                <header>
+                    <field name="state" widget="statusbar" statusbar_visible="scheduled,done" />
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="record_id" />
+                            <field name="configuration_id" />
+                            <field name="name" />
+                            <field name="step_type" />
+                        </group>
+                        <group>
+                            <field name="scheduled_date" />
+                            <field name="processed_on" />
+                            <field name="pan_reason" invisible="not pan_reason" />
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="automation_record_step_view_search" model="ir.ui.view">
+        <field name="name">automation.record.step.search.pan</field>
+        <field name="model">automation.record.step</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <search string="Activities">
+                <field name="record_id" filter_domain="[('record_id.name', 'ilike', self)]" />
+                <field name="name" />
+                <field name="configuration_id" />
+                <filter name="scheduled" string="Scheduled" domain="[('state', 'in', ('scheduled', 'running'))]" />
+                <filter name="done" string="Done" domain="[('state', '=', 'done')]" />
+                <filter name="left_out" string="Left Out" domain="[('state', 'in', ('cancel', 'rejected', 'expired'))]" />
+                <filter name="error" string="Error" domain="[('state', '=', 'error')]" />
+                <separator />
+                <filter name="scheduled_date" string="Scheduled Date" date="scheduled_date" />
+                <filter name="processed_on" string="Processed Date" date="processed_on" />
+                <group>
+                    <filter name="group_campaign" string="Campaign" context="{'group_by': 'configuration_id'}" />
+                    <filter name="group_activity" string="Activity" context="{'group_by': 'configuration_step_id'}" />
+                    <filter name="group_type" string="Activity Type" context="{'group_by': 'step_type'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_processed" string="Processed Date" context="{'group_by': 'processed_on'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="automation_record_step_view_pivot" model="ir.ui.view">
+        <field name="name">automation.record.step.pivot.pan</field>
+        <field name="model">automation.record.step</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <pivot string="Activities">
+                <field name="configuration_id" type="row" />
+                <field name="configuration_step_id" type="row" />
+                <field name="state" type="col" />
+            </pivot>
+        </field>
+    </record>
+
+    <record id="automation_record_step_view_graph" model="ir.ui.view">
+        <field name="name">automation.record.step.graph.pan</field>
+        <field name="model">automation.record.step</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <graph string="Activities" type="bar" stacked="1">
+                <field name="processed_on" interval="day" />
+                <field name="state" />
+            </graph>
+        </field>
+    </record>
+
+    <record id="automation_record_step_action" model="ir.actions.act_window">
+        <field name="name">Activities</field>
+        <field name="res_model">automation.record.step</field>
+        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="domain">[('is_test', '=', False)]</field>
+        <field name="context">{'create': False}</field>
+        <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No activities yet</p></field>
     </record>
 </odoo>

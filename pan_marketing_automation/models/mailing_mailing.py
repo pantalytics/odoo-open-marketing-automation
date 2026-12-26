@@ -84,6 +84,15 @@ class MailingMailing(models.Model):
     def _get_seen_list(self):
         return set() if self.pan_configuration_id else super()._get_seen_list()
 
+    def action_pan_open_campaign(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "res_model": "automation.configuration",
+            "res_id": self.pan_configuration_id.id,
+            "views": [(False, "form")],
+        }
+
     def _pan_follow_campaign(self):
         for mailing in self:
             campaign = mailing.pan_configuration_id

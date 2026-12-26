@@ -22,6 +22,8 @@ class TestUninstall(CampaignCommon):
         group = self.env.ref("mass_mailing.group_mass_mailing_user")
         manager = self.env.ref("automation_oca.group_automation_manager")
         self.assertIn(manager, group.implied_ids)
+        menu = self.env.ref("automation_oca.automation_root_menu")
+        self.assertFalse(menu.active)
         uninstall_hook(self.env)
         campaign, first, mailings = campaign.sudo(), first.sudo(), mailings.sudo()
         self.assertEqual(campaign.state, "done")
@@ -36,6 +38,7 @@ class TestUninstall(CampaignCommon):
         cron = self.env.ref("automation_oca.cron_configuration_run")
         self.assertEqual((cron.interval_number, cron.interval_type), (6, "hours"))
         self.assertNotIn(manager, group.implied_ids)
+        self.assertTrue(menu.active)
         post_init_hook(self.env)
         self.assertEqual((cron.interval_number, cron.interval_type), (30, "minutes"))
 

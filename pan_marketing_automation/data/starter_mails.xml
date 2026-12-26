@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <!-- The mails of the starter campaigns, in the blocks of Odoo's mail editor. -->
+    <template id="starter_mail">
+        <div class="o_layout oe_unremovable oe_unmovable bg-200 o_default_theme" data-name="Mailing">
+            <div class="container o_mail_wrapper o_mail_regular oe_unremovable" style="max-width: 600px; margin: 0 auto;">
+                <div class="row">
+                    <div class="col o_mail_no_options o_mail_wrapper_td bg-white oe_structure o_editable" style="background-color: #ffffff;">
+                        <section class="s_text_block o_mail_snippet_general pt40 pb16" style="padding: 32px 24px 16px;" data-snippet="s_text_block" data-name="Text">
+                            <div class="container s_allow_columns" style="font-family: Arial, Helvetica, sans-serif; font-size: 15px; line-height: 1.5;">
+                                <t t-out="0" />
+                                <p style="margin: 24px 0 0;" t-out="company.name" />
+                            </div>
+                        </section>
+                        <section class="s_text_block o_mail_snippet_general pt16 pb16" style="padding: 16px 24px;" data-snippet="s_text_block" data-name="Text">
+                            <div class="container s_allow_columns" style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; text-align: center;">
+                                <p style="margin: 0;"><a href="/unsubscribe_from_list">Unsubscribe</a></p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </template>
+    <template id="starter_mail_button">
+        <p style="margin: 24px 0; text-align: center;">
+            <a t-att-href="href" class="btn btn-primary" style="background-color: #714b67; border: 1px solid #714b67; border-radius: 4px; color: #ffffff; display: inline-block; padding: 10px 20px; text-decoration: none;" t-out="0" />
+        </p>
+    </template>
+
+    <template id="starter_mail_welcome">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Welcome!</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>Good to have you with us. From now on you hear our news first.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Have a look around</t>
+        </t>
+    </template>
+    <template id="starter_mail_reminder">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Did you see our welcome?</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>We wrote you a few days ago. This is where you find us.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Have a look around</t>
+        </t>
+    </template>
+    <template id="starter_mail_confirm">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Please confirm your email address</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>You signed up for our mails. Is this your address?</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="confirm_url" />Yes, this is my address</t>
+            <p>Was it not you? Then there is nothing to do.</p>
+        </t>
+    </template>
+    <template id="starter_mail_news">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Something new for you</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>We have something new. Read all about it.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Read more</t>
+        </t>
+    </template>
+    <template id="starter_mail_lead">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Thank you for your interest</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>We received your request and get back to you soon. This is what we do for others.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Read more</t>
+        </t>
+    </template>
+    <template id="starter_mail_lead_reminder">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Can we help you?</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>Do you have a question about our offer? Reply to this mail, we are glad to help.</p>
+        </t>
+    </template>
+
+    <template id="confirmed_page" name="Address Confirmed">
+        <t t-call="mass_mailing.layout">
+            <div class="container text-center py-5">
+                <h1>Thank you</h1>
+                <p>Your email address is confirmed.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

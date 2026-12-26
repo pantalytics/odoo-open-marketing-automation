@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.CampaignFlow">
+        <div class="o_pan_flow" t-att-aria-busy="state.busy">
+            <div t-foreach="rows" t-as="row" t-key="row.id" class="o_pan_flow_row" t-att-class="{ o_pan_flow_child: row.depth }" t-attf-style="--pan-depth: {{row.depth}}" t-att-data-id="row.id">
+                <div class="o_pan_flow_when text-muted">
+                    <span t-if="row.event" class="fw-bold"><i t-if="row.event_icon" class="me-1" t-att-class="row.event_icon" aria-hidden="true" /><t t-esc="row.event" /></span>
+                    <span><i class="fa fa-clock-o me-1" aria-hidden="true" /><t t-esc="row.when" /></span>
+                    <span t-if="row.expiry"><i class="fa fa-hourglass-end me-1" aria-hidden="true" />Expires after <t t-esc="row.expiry" /></span>
+                    <span t-if="row.filtered"><i class="fa fa-filter me-1" aria-hidden="true" />Filter</span>
+                </div>
+                <div class="o_pan_flow_card">
+                    <div class="d-flex align-items-center gap-2 p-2">
+                        <span class="o_pan_flow_icon" t-att-title="row.type_label"><i t-att-class="row.icon" role="img" t-att-aria-label="row.type_label" /></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <button type="button" class="o_pan_flow_name btn btn-link p-0 fw-bold text-start text-truncate mw-100" t-on-click="() => this.openActivity(row.id)" t-esc="row.name" />
+                            <div t-if="row.detail and row.detail !== row.name" class="text-muted small text-truncate" t-esc="row.detail" />
+                        </div>
+                        <button t-if="row.edit_action" type="button" class="o_pan_flow_mail btn btn-secondary btn-sm text-nowrap" t-on-click="() => this.call(row, row.edit_action)">
+                            <t t-if="row.detail">Edit Content</t><t t-else="">Create Content</t>
+                        </button>
+                        <button type="button" class="o_pan_flow_delete btn btn-link btn-sm text-muted px-2" title="Delete" aria-label="Delete" t-on-click="() => this.deleteActivity(row)"><i class="fa fa-trash-o" /></button>
+                    </div>
+                    <div t-if="row.problem" class="o_pan_flow_problem px-2 pb-2 text-warning-emphasis"><i class="fa fa-exclamation-triangle me-1" aria-hidden="true" /><t t-esc="row.problem" /></div>
+                    <div t-if="row.results.length" class="o_pan_flow_results">
+                        <button t-foreach="row.results" t-as="figure" t-key="figure.result" type="button" class="o_pan_flow_result btn btn-link" t-att-data-result="figure.result" t-on-click="() => this.openResults(row, figure.result)">
+                            <span class="fw-bold" t-esc="figure.count" />
+                            <span t-if="figure.share !== null" class="text-muted small ms-1"><t t-esc="figure.share" />%</span>
+                            <span class="d-block text-muted small fw-normal" t-esc="figure.name" />
+                        </button>
+                    </div>
+                    <div class="border-top">
+                        <Dropdown>
+                            <button type="button" class="o_pan_flow_next btn btn-link btn-sm w-100"><i class="fa fa-plus me-1" aria-hidden="true" />Add Next Activity</button>
+                            <t t-set-slot="content">
+                                <DropdownItem t-foreach="row.next" t-as="next" t-key="next.trigger" attrs="{ 'data-trigger': next.trigger }" onSelected="() => this.addNext(row, next.trigger)"><i class="fa-fw me-2" t-att-class="next.icon" aria-hidden="true" /><t t-esc="next.name" /></DropdownItem>
+                            </t>
+                        </Dropdown>
+                    </div>
+                </div>
+            </div>
+            <button type="button" class="o_pan_flow_add btn btn-secondary" t-att-disabled="state.busy" t-on-click="() => this.addActivity()">Add Activity</button>
+        </div>
+    </t>
+
+    <t t-name="pan_marketing_automation.ParticipantFlow">
+        <div class="o_pan_flow" t-att-aria-busy="state.busy">
+            <div t-foreach="rows" t-as="row" t-key="row.id" class="o_pan_flow_row" t-att-class="{ o_pan_flow_child: row.depth }" t-attf-style="--pan-depth: {{row.depth}}" t-att-data-id="row.id" t-att-data-state="row.state">
+                <div class="o_pan_flow_when text-muted">
+                    <span t-if="row.event" class="fw-bold"><i t-if="row.event_icon" class="me-1" t-att-class="row.event_icon" aria-hidden="true" /><t t-esc="row.event" /></span>
+                    <span t-if="row.date"><i class="fa fa-clock-o me-1" aria-hidden="true" /><t t-esc="formatDate(row.date)" /></span>
+                    <span t-if="row.waits">Waiting</span>
+                </div>
+                <div class="o_pan_flow_card">
+                    <div class="d-flex align-items-center flex-wrap gap-2 p-2">
+                        <span class="o_pan_flow_icon" t-att-title="row.type_label"><i t-att-class="row.icon" role="img" t-att-aria-label="row.type_label" /></span>
+                        <div class="flex-grow-1 min-w-0">
+                            <div class="fw-bold text-truncate" t-esc="row.name" />
+                            <div t-if="row.reason" class="small" t-att-class="row.state === 'error' ? 'text-danger' : 'text-muted'" t-esc="row.reason" />
+                        </div>
+                        <span t-foreach="row.marks" t-as="mark" t-key="mark.name" class="badge" t-att-class="mark.bad ? 'text-bg-danger' : 'text-bg-info'" t-esc="mark.name" />
+                        <span class="badge" t-attf-class="{{ { done: 'text-bg-success', error: 'text-bg-danger', scheduled: 'text-bg-light', running: 'text-bg-info' }[row.state] || 'text-bg-warning' }}" t-esc="row.state_label" />
+                        <button t-if="row.run" type="button" class="o_pan_flow_run btn btn-primary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.run(row)">Run</button>
+                        <button t-if="row.cancel" type="button" class="o_pan_flow_cancel btn btn-secondary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.call(row, 'cancel')">Cancel</button>
+                        <button t-if="row.retry" type="button" class="o_pan_flow_retry btn btn-secondary btn-sm" t-att-disabled="state.busy" t-on-click="() => this.call(row, 'retry')">Retry</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

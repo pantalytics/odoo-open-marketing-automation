@@ -318,7 +318,11 @@ if record.id == {self.contacts[1].id}:
             steps._pan_prepare(first, campaign._pan_env())
             steps.write({"state": "running", "pan_run": 7})
             self.env["mail.mail"].process_email_queue()
-        self.assertEqual(self._mails, [])
+        # Other apps' demo data can have mails of their own in the queue.
+        ours = [
+            m for m in self._mails if m["email_to"][0] in self.contacts.mapped("email")
+        ]
+        self.assertEqual(ours, [])
 
     def test_wakes_the_job_once_a_minute(self):
         campaign = self.make_campaign()

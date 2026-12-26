@@ -1,6 +1,17 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import http
 from odoo.addons.mass_mailing.controllers.main import MassMailController
+
+
+class ConfirmedController(http.Controller):
+    @http.route(
+        "/campaign/confirmed", type="http", auth="public", methods=["GET"], website=True
+    )
+    def confirmed(self):
+        """Where the button of the starter campaign Double Opt-in ends. The click on
+        the way here is what confirms; this page only says so."""
+        return http.request.render("pan_marketing_automation.confirmed_page", {})
 
 
 class CampaignMailController(MassMailController):

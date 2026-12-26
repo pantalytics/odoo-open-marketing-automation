@@ -1,0 +1,32 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import fields, models
+
+
+class PanCampaignStart(models.TransientModel):
+    _name = "pan.campaign.start"
+    _description = "Start a Campaign"
+
+    configuration_id = fields.Many2one(
+        "automation.configuration", required=True, ondelete="cascade"
+    )
+    audience_count = fields.Integer(related="configuration_id.pan_audience_count")
+    overdue_count = fields.Integer(
+        related="configuration_id.pan_overdue_count",
+        help="They run at once.",
+    )
+    outdated_count = fields.Integer(related="configuration_id.pan_outdated_count")
+    update_participants = fields.Boolean(
+        "Update Participants",
+        default=True,
+        help="Plan the activities that were added later for who is past that point.",
+    )
+
+    def action_start(self):
+        self.ensure_one()
+        campaign = self.configuration_id
+        if not campaign._pan_is_running():
+            campaign.start_automation()
+            if self.update_participants and campaign.pan_outdated_count:
+                campaign.update_participants()
+        return {"type": "ir.actions.act_window_close"}

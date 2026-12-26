@@ -1,0 +1,95 @@
+.o_field_widget.o_field_pan_campaign_flow,
+.o_field_widget.o_field_pan_participant_flow {
+    display: block;
+    width: 100%;
+}
+
+.o_pan_flow {
+    --pan-step: 2.5rem;
+    max-width: 48rem;
+
+    @include media-breakpoint-down(md) {
+        --pan-step: 0.75rem;
+    }
+
+    .o_pan_flow_row {
+        margin-left: calc(var(--pan-depth) * var(--pan-step));
+        margin-bottom: map-get($spacers, 3);
+    }
+
+    .o_pan_flow_child {
+        border-left: 2px solid $border-color;
+        padding-left: map-get($spacers, 2);
+    }
+
+    .o_pan_flow_when {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 map-get($spacers, 3);
+        font-size: $font-size-sm;
+        margin-bottom: map-get($spacers, 1);
+    }
+
+    .o_pan_flow_card {
+        border: 1px solid $border-color;
+        border-radius: $border-radius;
+        background: $o-view-background-color;
+        overflow: hidden;
+    }
+
+    .o_pan_flow_icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: $border-radius;
+        background: $o-action;
+        color: $white;
+    }
+
+    .o_pan_flow_results {
+        display: flex;
+        flex-wrap: wrap;
+        border-top: 1px solid $border-color;
+    }
+
+    .o_pan_flow_result {
+        flex: 1 0 5rem;
+        border-radius: 0;
+        text-align: center;
+    }
+
+    .o_pan_flow_next {
+        border-radius: 0;
+    }
+}
+
+.o_form_view .o_field_widget.o_pan_number {
+    flex: none;
+    width: 4rem !important; // a field takes the whole line on a phone
+}
+
+// The number below it counts what the audience and the activities before leave.
+.o_pan_domain .o_domain_show_selection_button {
+    display: none;
+}
+
+.o_pan_starters {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: map-get($spacers, 3);
+
+    .o_pan_starter {
+        display: flex;
+        flex-direction: column;
+        gap: map-get($spacers, 1);
+        white-space: normal;
+    }
+}
+
+.o_pan_nocontent .o_nocontent_help {
+    max-width: 62rem;
+    width: 100%;
+}

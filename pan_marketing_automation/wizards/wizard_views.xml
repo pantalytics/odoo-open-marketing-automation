@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="pan_campaign_start_view_form" model="ir.ui.view">
+        <field name="name">pan.campaign.start.form</field>
+        <field name="model">pan.campaign.start</field>
+        <field name="arch" type="xml">
+            <form string="Start">
+                <field name="configuration_id" invisible="1" />
+                <group>
+                    <field name="audience_count" />
+                    <field name="overdue_count" invisible="not overdue_count" />
+                    <field name="outdated_count" invisible="not outdated_count" />
+                    <field name="update_participants" invisible="not outdated_count" />
+                </group>
+                <footer>
+                    <button name="action_start" type="object" string="Start" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="automation_configuration_test_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.test.form.pan</field>
+        <field name="model">automation.configuration.test</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <form string="Test">
+                <field name="configuration_id" invisible="1" />
+                <field name="model" invisible="1" />
+                <group>
+                    <field name="resource_ref" required="1" options="{'hide_model': True, 'no_create': True, 'no_open': True}" />
+                </group>
+                <footer>
+                    <button name="test_record" type="object" string="Test" class="btn-primary" data-hotkey="q" />
+                    <button string="Discard" class="btn-secondary" special="cancel" data-hotkey="x" />
+                </footer>
+            </form>
+        </field>
+    </record>
+</odoo>

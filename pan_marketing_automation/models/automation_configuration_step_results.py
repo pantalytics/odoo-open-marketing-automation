@@ -7,7 +7,16 @@ from odoo.fields import Domain
 
 _logger = logging.getLogger(__name__)
 
-RESULTS = ("sent", "opened", "clicked", "replied", "bounced", "failed", "left_out")
+RESULTS = (
+    "scheduled",
+    "sent",
+    "opened",
+    "clicked",
+    "replied",
+    "bounced",
+    "failed",
+    "left_out",
+)
 
 
 class AutomationConfigurationStep(models.Model):
@@ -18,6 +27,7 @@ class AutomationConfigurationStep(models.Model):
     pan_matching_count = fields.Integer(
         "Matching Records", compute="_compute_pan_matching_count"
     )
+    pan_scheduled_count = fields.Integer("Scheduled", compute="_compute_pan_results")
     pan_sent_count = fields.Integer("Sent", compute="_compute_pan_results")
     pan_opened_count = fields.Integer("Opened", compute="_compute_pan_results")
     pan_clicked_count = fields.Integer("Clicked", compute="_compute_pan_results")
@@ -52,6 +62,7 @@ class AutomationConfigurationStep(models.Model):
         """For each kind of activity, a domain on the participants' activities per figure."""
         done = Domain("state", "=", "done")
         ended = {
+            "scheduled": Domain("state", "in", ["scheduled", "running"]),
             "failed": Domain("state", "=", "error"),
             "left_out": Domain("state", "in", ["cancel", "rejected", "expired"]),
         }
@@ -85,7 +96,12 @@ class AutomationConfigurationStep(models.Model):
     def _pan_result_domain(self, result, step_type):
         domains = self._pan_result_domains()
         default = {"sent": Domain("state", "=", "done"), **domains["mail"]}
-        if step_type not in domains and result not in ("sent", "failed", "left_out"):
+        if step_type not in domains and result not in (
+            "scheduled",
+            "sent",
+            "failed",
+            "left_out",
+        ):
             return Domain.FALSE
         return (
             domains.get(step_type, default)[result]
@@ -118,7 +134,7 @@ class AutomationConfigurationStep(models.Model):
             "res_model": "automation.record.step",
             "view_mode": "list,form",
             "domain": list(self._pan_result_domain(result, self.step_type)),
-            "context": {"create": False},
+            "context": {"create": False, "pan_one_campaign": True},
         }
 
 
@@ -144,7 +160,21 @@ class AutomationConfiguration(models.Model):
             "type": "ir.actions.act_window",
             "name": self.env._("Clicks"),
             "res_model": "link.tracker.click",
-            "view_mode": "list",
+            "views": [
+                (
+                    self.env.ref(
+                        "pan_marketing_automation.link_tracker_click_view_list"
+                    ).id,
+                    "list",
+                )
+            ],
+            "search_view_id": self.env.ref(
+                "pan_marketing_automation.link_tracker_click_view_search"
+            ).id,
             "domain": list(self._pan_click_domain()),
-            "context": {"create": False},
+            "context": {
+                "create": False,
+                "pan_one_campaign": True,
+                "search_default_group_link": 1,
+            },
         }

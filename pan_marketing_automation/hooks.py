@@ -40,6 +40,7 @@ def uninstall_hook(env):
     env.ref(
         "mass_mailing.mailing_mailing_action_mail"
     ).domain = "[('mailing_type', '=', 'mail')]"
+    env.ref("automation_oca.automation_root_menu").active = True
     env.ref(INTAKE).write({"interval_number": 6, "interval_type": "hours"})
     env.ref("mass_mailing.group_mass_mailing_user").implied_ids = [
         Command.unlink(env.ref("automation_oca.group_automation_manager").id)
