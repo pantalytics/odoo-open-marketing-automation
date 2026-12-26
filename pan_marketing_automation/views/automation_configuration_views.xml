@@ -47,8 +47,8 @@
                             <field name="pan_all_contacts" invisible="model != 'mailing.contact' or pan_mailing_list_ids" />
                             <field name="pan_only_new" invisible="not model" />
                             <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
-                            <field name="domain" string="Filter" widget="domain" readonly="1" invisible="not filter_id" options="{'foldable': True, 'model': 'model'}" />
-                            <field name="editable_domain" widget="domain" invisible="filter_id or not model" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="domain" string="Filter" widget="domain" class="o_pan_domain" readonly="1" invisible="not filter_id" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="editable_domain" widget="domain" class="o_pan_domain" invisible="filter_id or not model" options="{'foldable': True, 'model': 'model'}" />
                             <field name="field_id" invisible="not model" options="{'no_create': True, 'no_open': True}" />
                             <field name="pan_audience_count" invisible="not model" />
                         </group>

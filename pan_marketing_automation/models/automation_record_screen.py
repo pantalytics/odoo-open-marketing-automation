@@ -43,19 +43,19 @@ class AutomationRecord(models.Model):
 
     @api.depends("pan_end_reason", "state", "automation_step_ids.pan_reason")
     def _compute_pan_ended_because(self):
-        """Why somebody left, or why nothing was done for who is through already."""
+        """Why somebody left, or why no mail was sent to who is through."""
         ends = dict(self._fields["pan_end_reason"]._description_selection(self.env))
+        sends = self.env["automation.record.step"]._pan_opt_out_types()
         for participant in self:
-            steps = participant.automation_step_ids
+            steps = participant.automation_step_ids.sorted("id")
+            steps = steps.filtered(lambda s: s.step_type in sends) or steps
             reason = ends.get(participant.pan_end_reason)
             if (
                 not reason
                 and participant.state == "done"
                 and "done" not in steps.mapped("state")
             ):
-                reason = next(
-                    filter(None, steps.sorted("id").mapped("pan_reason")), False
-                )
+                reason = next(filter(None, steps.mapped("pan_reason")), False)
             participant.pan_ended_because = reason
 
     @api.depends("automation_step_ids.state")

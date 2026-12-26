@@ -48,9 +48,7 @@ class AutomationConfiguration(models.Model):
                 )
             )
             for step in campaign.automation_direct_step_ids:
-                counts[step._origin] += step._pan_count_reached(
-                    env, fits & step._pan_due_at_start(env, fits)
-                )
+                step._pan_count_from(env, step._pan_due_at_start(env, fits), counts)
         Step = campaign.env["automation.record.step"]
         due = Step._pan_due_domain(running=False) & Domain(
             "configuration_id", "=", campaign.id
@@ -62,9 +60,7 @@ class AutomationConfiguration(models.Model):
                 planned |= Step.search(due)
             for step, activities in planned.grouped("configuration_step_id").items():
                 fitting = activities._pan_fitting(step).record_id.mapped("res_id")
-                counts[step] += step._pan_count_reached(
-                    env, Domain("id", "in", fitting)
-                )
+                step._pan_count_from(env, Domain("id", "in", fitting), counts)
         return counts
 
 
@@ -92,6 +88,14 @@ class AutomationConfigurationStep(models.Model):
             and plan["scheduled_date"] <= now
         ]
         return Domain("id", "in", due)
+
+    def _pan_count_from(self, env, domain, counts):
+        """Count this activity for these records, and what follows it at once."""
+        counts[self] += self._pan_count_reached(env, domain)
+        for child in self.child_ids.filtered(lambda s: s.trigger_type == "after_step"):
+            due = child._pan_due_at_start(env, domain)
+            if not due.is_false():
+                child._pan_count_from(env, due, counts)
 
     def _pan_count_reached(self, env, domain):
         """For how many of these records it does something: a mail goes to an address, once,

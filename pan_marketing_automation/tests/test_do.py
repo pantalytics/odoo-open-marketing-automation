@@ -153,13 +153,14 @@ class TestDo(CampaignCommon):
         with self.after():
             start = self.dialog(campaign.action_pan_start())
         self.assertEqual(start.audience, "4 (News)")
-        self.assertEqual(start.now.split("\n"), ["First: 2", "For One: 1", "Warm: 4"])
+        self.assertEqual(
+            start.now.split("\n"), ["First: 2", "Later: 2", "For One: 1", "Warm: 4"]
+        )
         with self.after(), self.outbox():
             start.action_start()
             self.intake()
             self.job()
-        first_batch = [m for m in self._mails if m["subject"].startswith("First")]
-        self.assertEqual(len(first_batch), 2, "What it said")
+        self.assertEqual(len(self._mails), 5, "What it said")
 
     def test_start_again_says_what_is_overdue(self):
         campaign = self.make_campaign()
@@ -227,6 +228,7 @@ class TestDo(CampaignCommon):
         self.env["mail.blacklist"]._add(self.contacts[0].email)
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")
+        self.add_activity(campaign, "Call", first)
         self.go(campaign)
         blocked = self.activities(first, self.contacts[0]).record_id
         self.assertEqual(blocked.state, "done")
