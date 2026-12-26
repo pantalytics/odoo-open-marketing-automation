@@ -599,6 +599,25 @@ class TestAutomationBase(AutomationTestCase):
         self.assertEqual(1, self.configuration.record_test_count)
         self.assertEqual(0, self.configuration.record_count)
 
+    def test_test_wizard_without_records(self):
+        """
+        The wizard must be opened when there are no records of the model
+        """
+        model = self.env["ir.model"]._get("mail.blacklist")
+        self.env["mail.blacklist"].with_context(active_test=False).search([]).unlink()
+        configuration = self.env["automation.configuration"].create(
+            {"name": "Test configuration", "model_id": model.id}
+        )
+        with Form(
+            self.env["automation.configuration.test"].with_context(
+                default_configuration_id=configuration.id
+            )
+        ) as f:
+            self.assertFalse(f.resource_ref)
+            f.resource_ref = self.env["mail.blacklist"].create(
+                {"email": "test@test.com"}
+            )
+
     def test_check_icons(self):
         action = self.create_server_action()
         mail = self.create_mail_activity()
