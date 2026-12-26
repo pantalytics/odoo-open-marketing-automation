@@ -11,6 +11,7 @@
                 <sheet>
                     <field name="configuration_id" invisible="1" />
                     <field name="model" invisible="1" />
+                    <field name="pan_target_problem" invisible="1" />
                     <field name="model_id" invisible="1" />
                     <field name="trigger_interval" invisible="1" />
                     <field name="pan_trigger_choices" invisible="1" />
@@ -63,7 +64,7 @@
                         </group>
                     </group>
                     <group name="filter">
-                        <field name="domain" string="Filter" widget="domain" class="o_pan_domain" options="{'foldable': True, 'model': 'model'}" />
+                        <field name="domain" string="Filter" widget="domain" class="o_pan_domain" invisible="pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
                         <field name="pan_matching_count" />
                     </group>
                 </sheet>

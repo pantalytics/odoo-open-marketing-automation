@@ -1,8 +1,11 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from odoo.addons.pan_marketing_automation.hooks import post_init_hook, uninstall_hook
+from odoo.exceptions import UserError
 from odoo.tests import tagged
-from odoo.tools import file_open
+from odoo.tools import SQL, file_open
 
 from .common import CampaignCommon
 
@@ -52,6 +55,56 @@ class TestUninstall(CampaignCommon):
         self.assertTrue(menu.active)
         post_init_hook(self.env)
         self.assertEqual((cron.interval_number, cron.interval_type), (30, "minutes"))
+
+    def test_the_target_goes(self):
+        """The app of a campaign's target is uninstalled; tools/uninstall_target_test.py
+        does that for real."""
+        campaign, _first, second = self.running_campaign()
+        tag = self.add_tag(campaign, "Tag")
+        self.env["automation.configuration"].sudo()._pan_target_goes(
+            ["res.partner", "res.partner.category"]
+        )
+        self.assertEqual(campaign.state, "done")
+        self.assertFalse(tag.pan_tag_ref)
+        participants = self.activities(second).record_id
+        self.assertEqual(participants.mapped("res_id"), [0, 0, 0])
+        self.assertEqual(
+            set(self.activities(second).mapped("pan_reason")), {"Record deleted"}
+        )
+        # What is left of the app is the name of the model.
+        [(gone,)] = self.env.execute_query(
+            SQL(
+                """INSERT INTO ir_model (model, name, "order", state)
+                   VALUES ('gone.app', '{"en_US": "Gone"}', 'id', 'base') RETURNING id"""
+            )
+        )
+        self.env.cr.execute(
+            "UPDATE automation_configuration SET model_id = %s WHERE id = %s",
+            [gone, campaign.id],
+        )
+        self.env.cr.execute(
+            "UPDATE automation_record SET model = 'gone.app' WHERE configuration_id = %s",
+            [campaign.id],
+        )
+        self.env.invalidate_all()
+        reason = "Gone is not installed any more."
+        for user in (self.user_marketing, self.env.ref("base.user_admin")):
+            seen = campaign.with_user(user)
+            for model in (seen, seen.automation_step_ids, participants):
+                records = model.with_user(user)
+                arch = records.get_view(view_type="form")["arch"]
+                shown = {
+                    node.get("name")
+                    for node in etree.fromstring(arch).iter("field")
+                    if node.get("name") in records._fields
+                }
+                self.assertTrue(records.read(sorted(shown)))
+            self.assertEqual(seen.pan_target_problem, reason)
+            for method in (seen.action_pan_start, seen.action_pan_test):
+                with self.assertRaisesRegex(UserError, reason):
+                    method()
+        self.work(hours=3)
+        self.assertEqual(self._mails, [])
 
     def test_neutralize(self):
         campaign, _first, second = self.running_campaign()

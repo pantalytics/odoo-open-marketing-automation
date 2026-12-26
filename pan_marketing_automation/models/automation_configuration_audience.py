@@ -40,6 +40,25 @@ class AutomationConfiguration(models.Model):
         help="Participants who are past an activity that was added later.",
     )
 
+    pan_target_problem = fields.Char(
+        "Uninstalled Target", compute="_compute_pan_target_problem"
+    )
+
+    @api.depends("model_id")
+    @api.depends_context("lang")
+    def _compute_pan_target_problem(self):
+        for campaign in self:
+            target = campaign.model_id.sudo()
+            campaign.pan_target_problem = (
+                self.env._("%s is not installed any more.", target.name)
+                if target and target.model not in self.env
+                else False
+            )
+
+    def _pan_check_target(self):
+        if self.pan_target_problem:
+            raise UserError(self.pan_target_problem)
+
     @api.constrains("field_id")
     def _check_pan_field(self):
         for campaign in self:

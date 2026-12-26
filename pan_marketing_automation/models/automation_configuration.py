@@ -283,6 +283,7 @@ class AutomationConfiguration(models.Model):
 
     def _pan_check_startable(self):
         self.ensure_one()
+        self._pan_check_target()
         steps = self.sudo().automation_step_ids
         if not steps:
             raise UserError(

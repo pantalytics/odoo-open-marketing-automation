@@ -52,6 +52,7 @@ class AutomationConfigurationStep(models.Model):
     activity_user_id = fields.Many2one(string="User")
     activity_user_field_id = fields.Many2one(string="User Field")
 
+    pan_target_problem = fields.Char(related="configuration_id.pan_target_problem")
     # The dialog's way to write trigger_interval, which is below 0 for before a date.
     pan_delay = fields.Integer("Delay", compute="_compute_pan_delay", readonly=False)
     pan_delay_side = fields.Selection(

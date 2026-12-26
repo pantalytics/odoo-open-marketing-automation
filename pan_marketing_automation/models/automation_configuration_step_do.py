@@ -33,8 +33,9 @@ class AutomationConfigurationStep(models.Model):
         return [(kind, self.env[kind]._description) for kind in sorted(kinds)]
 
     def _pan_tag_field(self):
-        model = self.configuration_id.model
-        return self.env[model]._fields[TAGS[model]] if model in TAGS else None
+        Model = self.env.get(self.configuration_id.model)
+        name = TAGS.get(self.configuration_id.model)
+        return Model._fields[name] if Model is not None and name else None
 
     def _pan_tag(self):
         """The tag, when it is there and one for this target."""

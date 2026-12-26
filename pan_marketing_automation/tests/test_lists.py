@@ -28,6 +28,25 @@ class TestLists(CampaignCommon):
         campaign.editable_domain = "[]"
         self.assertEqual(campaign.pan_audience_count, 3)
 
+    def test_a_list_in_use_is_not_deleted(self):
+        both, only = self.news | self.offers, self.news
+        self.make_members(both)
+        filtered = f"[('list_ids', 'in', {only.ids})]"
+        for campaign in (
+            self.on_lists(only),
+            self.on_lists(editable_domain=filtered),
+            self.on_lists(both),
+        ):
+            self.add_mailing(campaign, "News")
+            self.go(campaign)
+            lists = campaign._pan_lists()
+            with self.assertRaisesRegex(UserError, "Stop it first"):
+                lists.unlink()
+            campaign.done_automation()
+        self.go(campaign, hours=1)
+        only.unlink()
+        self.assertEqual(campaign.pan_mailing_list_ids, self.offers)
+
     def test_only_new_goes_by_the_subscription(self):
         """Also for a contact that is there for long, and from the first Start."""
         old, known = self.make_members([], 2)
@@ -128,7 +147,11 @@ class TestLists(CampaignCommon):
         campaign = self.on_lists(self.news)
         mail = self.add_mailing(campaign, "Welcome")
         self.go(campaign)
-        self.news.unlink()
+        # Odoo refuses this while it runs; the database does not.
+        self.env.flush_all()
+        self.env.cr.execute("DELETE FROM mailing_list WHERE id = %s", self.news.ids)
+        self.env.invalidate_all()
+        self.assertFalse(campaign.pan_mailing_list_ids)
         self.make_members(self.offers, 1, start=9)
         self.work(hours=1)
         self.assertEqual(len(self.activities(mail)), 3)

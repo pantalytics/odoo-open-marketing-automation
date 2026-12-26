@@ -107,6 +107,7 @@ class AutomationConfiguration(models.Model):
 
     def action_pan_test(self):
         self.ensure_one()
+        self._pan_check_target()
         if not self.automation_step_ids:
             raise UserError(self.env._("Add an activity before you test the campaign."))
         return {

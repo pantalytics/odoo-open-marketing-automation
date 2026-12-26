@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-26 12:55+0000\n"
-"PO-Revision-Date: 2026-12-26 12:55+0000\n"
+"POT-Creation-Date: 2026-12-26 15:17+0000\n"
+"PO-Revision-Date: 2026-12-26 15:17+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "Language: nl\n"
@@ -94,6 +94,7 @@ msgstr "%s is geen gebruiker van E-mailmarketing."
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
 #: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
 msgid "%s is not installed any more."
 msgstr "%s is niet meer geïnstalleerd."
@@ -700,11 +701,14 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_filter__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_base_partner_merge_automatic_wizard__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_model__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__display_name
@@ -866,11 +870,14 @@ msgstr "Uren"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_filter__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_base_partner_merge_automatic_wizard__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_model__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__id
@@ -968,6 +975,7 @@ msgid "Mail Render Mixin"
 msgstr "E-mail Render Mixin"
 
 #. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mailing_list
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_list_id
 msgid "Mailing List"
 msgstr "Mailinglijst"
@@ -1025,6 +1033,11 @@ msgstr ""
 "Leden van deze lijsten komen erin. De afmeldlink haalt ze van de lijst."
 
 #. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr ""
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__message_id
 msgid "Message"
 msgstr "Bericht"
@@ -1034,6 +1047,11 @@ msgstr "Bericht"
 #: code:addons/pan_marketing_automation/models/automation_record_step_do.py:0
 msgid "Missing email address"
 msgstr "E-mailadres ontbreekt"
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_ir_model
+msgid "Models"
+msgstr "Modellen"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__months
@@ -1715,6 +1733,14 @@ msgstr "Het record heeft geen datum"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid "The running campaign \"%s\" needs its mailing list. Stop it first."
+msgstr ""
+"De actieve campagne \"%s\" heeft haar mailinglijst nodig. Stop de campagne "
+"eerst."
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
 msgid "The server action saves by itself. What it did is kept."
 msgstr "De serveractie slaat zelf op. Wat ze deed blijft bewaard."
@@ -1788,6 +1814,12 @@ msgstr "URL"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_utm_campaign_id
 msgid "UTM Campaign"
 msgstr "UTM Campagne"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_target_problem
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_target_problem
+msgid "Uninstalled Target"
+msgstr "Verwijderd doel"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__field_id

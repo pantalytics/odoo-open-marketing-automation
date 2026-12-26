@@ -157,6 +157,30 @@ class AutomationConfiguration(models.Model):
         if self._pan_leaves_archived(env):
             gone(SQL("AND target.active IS TRUE"))._pan_end("archived")
 
+    @api.model
+    def _pan_target_goes(self, models):
+        """The app of these models is uninstalled: stop, and forget the records and tags.
+        Another one can get the same id when the app is back."""
+        campaigns = self.search([("model_id.model", "in", models)])
+        running = campaigns.filtered(lambda c: c._pan_is_running())
+        running.state = "done"
+        Participant = self.env["automation.record"].sudo()
+        Participant.search([("model", "in", models), ("state", "=", "run")])._pan_end(
+            "deleted"
+        )
+        self.env.flush_all()
+        self.env.cr.execute(
+            "UPDATE automation_record SET res_id = NULL, is_orphan_record = TRUE"
+            " WHERE model = ANY(%s)",
+            [models],
+        )
+        self.env.cr.execute(
+            "UPDATE automation_configuration_step SET pan_tag_ref = NULL"
+            " WHERE SPLIT_PART(pan_tag_ref, ',', 1) = ANY(%s)",
+            [models],
+        )
+        self.env.invalidate_all()
+
     def _pan_leaves_archived(self, env, domain=None):
         """An archived record leaves, unless the filter asks for archived ones."""
         Model = env[self.sudo().model]

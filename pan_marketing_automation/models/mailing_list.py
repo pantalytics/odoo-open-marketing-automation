@@ -1,0 +1,31 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import api, models
+from odoo.exceptions import UserError
+
+from .automation_configuration import RUNNING
+from .automation_configuration_audience import CONTACT
+
+
+class MailingList(models.Model):
+    _inherit = "mailing.list"
+
+    @api.ondelete(at_uninstall=False)
+    def _unlink_except_running(self):
+        """Without its last list a running campaign rejects everybody who is in it."""
+        campaigns = self.env["automation.configuration"].sudo()
+        running = campaigns.search(
+            [("state", "in", RUNNING), ("model_id.model", "=", CONTACT)]
+        )
+        for campaign in running:
+            try:
+                lists = campaign._pan_lists()
+            except Exception:  # its filter does not work, which the campaign shows
+                continue
+            if lists & self and not lists - self:
+                raise UserError(
+                    self.env._(
+                        'The running campaign "%s" needs its mailing list. Stop it first.',
+                        campaign.name,
+                    )
+                )

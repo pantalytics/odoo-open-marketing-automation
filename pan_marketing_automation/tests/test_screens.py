@@ -1,7 +1,10 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from lxml import etree
+
 from odoo.exceptions import UserError, ValidationError
 from odoo.tests import Form, tagged
+from odoo.tools.safe_eval import safe_eval
 
 from .common import CampaignCommon
 
@@ -170,6 +173,24 @@ class TestScreens(CampaignCommon):
             self.assertTrue(form._get_modifier("pan_mailing_list_ids", "invisible"))
         with self.assertRaises(ValidationError):
             form.record.pan_mailing_list_ids = news
+
+    def test_stop_on_a_phone(self):
+        """A phone shows the first button, the others are behind a menu."""
+        arch = self.env["automation.configuration"].get_view(view_type="form")["arch"]
+        buttons = etree.fromstring(arch).findall(".//header/button")
+        for state, first in (
+            ("draft", "action_pan_start"),
+            ("done", "action_pan_start"),
+            ("periodic", "done_automation"),
+            ("ondemand", "done_automation"),
+        ):
+            values = {"state": state, "active": True, "pan_target_problem": False}
+            shown = [
+                button.get("name")
+                for button in buttons
+                if not safe_eval(button.get("invisible", "False"), dict(values))
+            ]
+            self.assertEqual(shown[0], first, state)
 
     def test_start_dialog(self):
         campaign = self.make_campaign()

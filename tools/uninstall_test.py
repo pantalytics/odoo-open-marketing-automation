@@ -1,12 +1,13 @@
-"""Uninstall for real, which a unit test may not: planned mails do not go out after it.
+"""Uninstall for real, which a unit test may not: planned mails and texts do not go out.
 
 ci_test.sh gives this to `odoo shell` twice, in a database with the modules: the first
-time it plans and uninstalls, the second time, in a new process, it runs OCA's jobs.
+time it plans and uninstalls, the second time, in a new process, it runs Odoo's jobs and OCA's.
 """
 
 import sys
 
 from odoo.addons.base.models.ir_mail_server import IrMail_Server
+from odoo.addons.sms.tools.sms_api import SmsApi
 
 env = globals()["env"]  # odoo shell's
 sent = []
@@ -19,8 +20,10 @@ def send_email(self, message, *args, **kwargs):
 
 
 IrMail_Server.send_email = send_email
+SmsApi._contact_iap = lambda self, *args, **kwargs: sent.append(args) or []
 REF = "uninstall test"
 Step = env["automation.record.step"]
+TEXTS = "pan_record_step_id" in env["sms.sms"]._fields
 
 
 def add_step(campaign, name, **vals):
@@ -37,7 +40,15 @@ def add_step(campaign, name, **vals):
 
 def plan_and_uninstall():
     contacts = env["res.partner"].create(
-        [{"name": n, "email": f"{n}@test.example.com", "ref": REF} for n in "abc"]
+        [
+            {
+                "name": name,
+                "email": f"{name}@test.example.com",
+                "phone": f"+3247000000{i}",
+                "ref": REF,
+            }
+            for i, name in enumerate("abc")
+        ]
     )
     template = env["mail.template"].create(
         {
@@ -75,14 +86,30 @@ def plan_and_uninstall():
             step_type="mail",
             mail_template_id=template.id,
         )
+        if TEXTS:
+            text = add_step(campaign, "Text", trigger_interval=1, step_type="sms")
+            env["mailing.mailing"].with_context(
+                **text.action_pan_edit_mailing()["context"]
+            ).create({"subject": "Text", "body_plaintext": "Hello"})
         campaign.start_automation()
         campaign.run_automation()
         Step._cron_automation_steps()
         if name == "Stopped":
             campaign.done_automation()
     planned = Step.search_count([("state", "=", "scheduled")])
-    if (len(sent), planned) != (2 * len(contacts), 2 * len(contacts)):
+    kinds = 2 if TEXTS else 1
+    if (len(sent), planned) != (2 * len(contacts), 2 * kinds * len(contacts)):
         sys.exit(f"FAILED: sent {sent}, planned {planned}")
+    if TEXTS:  # and one that a stopped server left in the queue
+        env["sms.sms"].create(
+            {
+                "number": contacts[0].phone,
+                "body": "Hello",
+                "pan_record_step_id": Step.search(
+                    [("step_type", "=", "sms"), ("state", "=", "scheduled")], limit=1
+                ).id,
+            }
+        )
     # What waits is due the moment the modules are gone.
     env.cr.execute(
         "UPDATE automation_record_step SET scheduled_date = now() - interval '1 hour'"
@@ -102,6 +129,8 @@ def nothing_goes_out():
     env["automation.configuration"].cron_automation()
     Step._cron_automation_steps()
     env["mail.mail"].process_email_queue()
+    env["sms.sms"]._process_queue()
+    env["mailing.mailing"]._process_mass_mailing_queue()
     waiting = Step.search_count([("state", "=", "scheduled")])
     if left or sent or waiting:
         sys.exit(

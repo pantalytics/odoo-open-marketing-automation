@@ -17,10 +17,12 @@ from . import automation_record_step_engine
 from . import automation_record_step_mail
 from . import automation_record_screen
 from . import ir_actions_server
+from . import ir_model
 from . import mail_compose_message
 from . import mail_mail
 from . import link_tracker
 from . import mail_render_mixin
+from . import mailing_list
 from . import mailing_mailing
 from . import mailing_subscription
 from . import mailing_trace

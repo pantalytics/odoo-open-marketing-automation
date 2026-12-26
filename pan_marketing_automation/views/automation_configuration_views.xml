@@ -9,12 +9,16 @@
         <field name="arch" type="xml">
             <form string="Campaign" js_class="pan_campaign_form">
                 <header>
-                    <button name="action_pan_start" type="object" string="Start" class="btn-primary" invisible="state not in ('draft', 'done') or not active" data-hotkey="q" />
-                    <button name="run_automation" type="object" string="Add Participants" class="btn-primary" invisible="state != 'ondemand'" />
-                    <button name="action_pan_test" type="object" string="Test" class="btn-secondary" data-hotkey="k" />
+                    <button name="action_pan_start" type="object" string="Start" class="btn-primary" invisible="state not in ('draft', 'done') or not active or pan_target_problem" data-hotkey="q" />
+                    <!-- Right after Start: a phone shows the first button only. -->
                     <button name="done_automation" type="object" string="Stop" class="btn-secondary" invisible="state not in ('periodic', 'ondemand')" data-hotkey="x" />
+                    <button name="run_automation" type="object" string="Add Participants" class="btn-primary" invisible="state != 'ondemand'" />
+                    <button name="action_pan_test" type="object" string="Test" class="btn-secondary" invisible="pan_target_problem" data-hotkey="k" />
                     <field name="state" widget="statusbar" statusbar_visible="draft,periodic,done" />
                 </header>
+                <div class="alert alert-danger mb-0" role="alert" invisible="not pan_target_problem">
+                    <field name="pan_target_problem" class="mb-0" />
+                </div>
                 <div class="alert alert-danger mb-0" role="alert" invisible="not pan_error">
                     <field name="pan_error" class="mb-0" />
                 </div>
@@ -47,10 +51,10 @@
                             <field name="pan_all_contacts" invisible="model != 'mailing.contact' or pan_mailing_list_ids" />
                             <field name="pan_only_new" invisible="not model" />
                             <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
-                            <field name="domain" string="Filter" widget="domain" class="o_pan_domain" readonly="1" invisible="not filter_id" options="{'foldable': True, 'model': 'model'}" />
-                            <field name="editable_domain" widget="domain" class="o_pan_domain" invisible="filter_id or not model" options="{'foldable': True, 'model': 'model'}" />
-                            <field name="field_id" invisible="not model" options="{'no_create': True, 'no_open': True}" />
-                            <field name="pan_audience_count" invisible="not model" />
+                            <field name="domain" string="Filter" widget="domain" class="o_pan_domain" readonly="1" invisible="not filter_id or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="editable_domain" widget="domain" class="o_pan_domain" invisible="filter_id or not model or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="field_id" invisible="not model or pan_target_problem" options="{'no_create': True, 'no_open': True}" />
+                            <field name="pan_audience_count" invisible="not model or pan_target_problem" />
                         </group>
                         <group name="settings">
                             <field name="pan_user_id" widget="many2one_avatar_user" />

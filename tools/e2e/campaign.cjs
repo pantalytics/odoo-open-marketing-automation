@@ -515,7 +515,7 @@ module.exports = async function campaign() {
 
     // ---------------------------------------------------------- a phone, and large numbers
 
-    await check("E26", "on a phone nothing sticks out, and an activity can be added", async () => {
+    await check("E26", "on a phone nothing sticks out, an activity can be added, and Stop is on the screen", async () => {
         const phone = await open(LOGIN, {password: PASSWORD, phone: true});
         const wide = [];
         const measure = async (what) => {
@@ -536,6 +536,13 @@ module.exports = async function campaign() {
         const participant = await admin.call(PARTICIPANT, "search", [[["configuration_id", "=", id]]]);
         await phone.go(`odoo/marketing-campaigns/${id}/automation.record/${participant[0]}`);
         await measure("participant");
+        const [running] = await admin.call(CAMPAIGN, "search", [
+            [["state", "=", "periodic"], ["id", "not in", before]],
+        ]);
+        await phone.go(`odoo/marketing-campaigns/${running}`);
+        if (!(await phone.page.locator("button[name=done_automation]").isVisible())) {
+            wide.push("no Stop");
+        }
         const errors = phone.errors.join(" | ");
         await phone.close();
         return errors || wide.join(", ") || true;
