@@ -222,12 +222,16 @@ class AutomationConfiguration(models.Model):
             record.run_automation()
 
     def _get_eval_context(self):
-        """Prepare the context used when evaluating python code
+        """Prepare the context used when evaluating the domains. Only plain values,
+        as the domains are written by the users and evaluated with other rights.
         :returns: dict -- evaluation context given to safe_eval
         """
+        today = fields.Date.context_today(self)
         return {
-            "ref": self.env.ref,
-            "user": self.env.user,
+            "uid": self.env.uid,
+            "company_id": self.env.company.id,
+            "company_ids": self.env.companies.ids,
+            "context_today": lambda: today,
             "time": safe_time,
             "datetime": safe_datetime,
             "dateutil": safe_dateutil,

@@ -5,6 +5,8 @@ from datetime import datetime
 
 from freezegun import freeze_time
 
+from odoo import models
+from odoo.api import Environment
 from odoo.exceptions import ValidationError
 from odoo.tests import Form
 from odoo.tools import mute_logger
@@ -159,6 +161,30 @@ class TestAutomationBase(AutomationTestCase):
                 ]
             ),
         )
+
+    def test_eval_context(self):
+        """
+        The domains are evaluated with plain values: no records and no methods of them
+        """
+        context = self.configuration._get_eval_context()
+        for name, value in context.items():
+            self.assertNotIsInstance(value, models.BaseModel, name)
+            self.assertNotIsInstance(
+                getattr(value, "__self__", None), (models.BaseModel, Environment)
+            )
+        self.configuration.editable_domain = (
+            f"[('id', '=', {self.partner_01.id}), ('create_uid', '=', uid), "
+            "('company_id', 'in', [False] + company_ids), "
+            "('create_date', '<=', (context_today() + "
+            "dateutil.relativedelta.relativedelta(days=1)).strftime('%Y-%m-%d'))]"
+        )
+        self.assertEqual(
+            self.configuration._get_automation_records_to_create(), self.partner_01
+        )
+        for name in ("user", "ref"):
+            self.configuration.editable_domain = f"[('id', 'in', [{name}])]"
+            with self.assertRaises(ValueError):
+                self.configuration._get_automation_records_to_create()
 
     def test_exception(self):
         """
