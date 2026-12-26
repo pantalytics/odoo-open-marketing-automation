@@ -23,7 +23,7 @@ Enterprise.
 
 | Module | What | Licence |
 |---|---|---|
-| `automation_oca` | OCA's module (OCA/automation 18.0), ported to 19.0. The OCA has no 19.0 yet. Only what the port needs changes here, so it can go to the OCA as it is and be dropped from here when theirs is out. Bugs found on the way: own commit each, for the OCA too | AGPL-3 |
+| `automation_oca` | OCA's module (OCA/automation 18.0), ported to 19.0. The OCA has not released 19.0 yet. Only what the port needs changes here, so it can go to the OCA as it is and be dropped from here when theirs is out. Their open pull request 58 has the same fields and models, compared on 2026-12-26: switching needs no data step. Bugs found on the way: own commit each, for the OCA too | AGPL-3 |
 | `pan_marketing_automation` | Ours: the app. Mailings as a step, opt-out, batches, results, screens, starter campaigns | LGPL-3 |
 | `pan_marketing_automation_sms` | Ours, installs itself with `mass_mailing_sms`: a text message as a step | LGPL-3 |
 
