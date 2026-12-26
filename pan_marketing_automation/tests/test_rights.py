@@ -1,0 +1,218 @@
+# Copyright 2026 Pantalytics B.V.
+# License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+from odoo import Command
+from odoo.exceptions import AccessError, UserError
+from odoo.tests import new_test_user, tagged
+
+from .common import CampaignCommon
+
+
+@tagged("post_install", "-at_install", "pan_marketing_automation")
+class TestRights(CampaignCommon):
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.colleague = new_test_user(cls.env, "colleague", groups="base.group_user")
+
+    def test_marketing_user_does_it_all(self):
+        self.assertFalse(self.user_marketing.has_group("base.group_system"))
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.add_activity(campaign, "Call", first)
+        campaign.web_read(
+            {name: {} for name in campaign._fields if name != "activity_ids"}
+        )
+        first.web_read({name: {} for name in first._fields})
+        self.env["automation.configuration.test"].with_user(self.user_marketing).create(
+            {
+                "configuration_id": campaign.id,
+                "resource_ref": f"res.partner,{self.contacts[0].id}",
+            }
+        ).test_record()
+        self.go(campaign)
+        self.assertEqual(len(self._mails), 3)
+        participants = campaign.env["automation.record"].search(
+            [("configuration_id", "=", campaign.id), ("is_test", "=", False)]
+        )
+        self.assertEqual(len(participants), 3)
+        participants.web_read({"name": {}, "state": {}, "resource_ref": {}})
+        participants.automation_step_ids.web_read(
+            {name: {} for name in participants.automation_step_ids._fields}
+        )
+        self.assertEqual(first.pan_sent_count, 3)
+        campaign.done_automation()
+        self.assertEqual(campaign.state, "done")
+
+    def test_employee_is_refused(self):
+        campaign = self.make_campaign()
+        self.add_mailing(campaign, "First")
+        self.go(campaign)
+        for model in (
+            "automation.configuration",
+            "automation.configuration.step",
+            "automation.record",
+            "automation.record.step",
+        ):
+            with self.subTest(model), self.assertRaises(AccessError):
+                self.env[model].with_user(self.colleague).search([])
+        with self.assertRaises(AccessError):
+            campaign.with_user(self.colleague).start_automation()
+
+    def test_server_actions(self):
+        campaign = self.make_campaign()
+        allowed = self.add_action(campaign, "Allowed", "pass").sudo().server_action_id
+        secret = self.env["ir.actions.server"].create(
+            {
+                "name": "Secret",
+                "model_id": campaign.model_id.id,
+                "state": "code",
+                "code": "pass",
+            }
+        )
+        Action = self.env["ir.actions.server"].with_user(self.user_marketing)
+        self.assertIn(allowed, Action.search([]))
+        self.assertNotIn(secret, Action.search([]))
+        self.assertIn(
+            secret, Action.with_user(self.env.ref("base.user_admin")).search([])
+        )
+        with self.assertRaises(AccessError):
+            Action.browse(allowed.id).code = "record.unlink()"
+        with self.assertRaises(AccessError):
+            Action.create(
+                {"name": "Mine", "model_id": campaign.model_id.id, "state": "code"}
+            )
+        with self.assertRaises(AccessError):
+            self.add_step(
+                campaign, "Pick", step_type="action", server_action_id=secret.id
+            )
+        step = campaign.automation_step_ids
+        with self.assertRaises(AccessError):
+            step.server_action_id = secret.id
+
+    def hide(self, partner):
+        """A record the marketing user may not read."""
+        self.env["ir.rule"].create(
+            {
+                "name": "Hide one contact",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "groups": [
+                    Command.link(
+                        self.env.ref("mass_mailing.group_mass_mailing_user").id
+                    )
+                ],
+                "domain_force": f"[('id', '!=', {partner.id})]",
+            }
+        )
+        self.env["ir.rule"].create(
+            {
+                "name": "Hide one contact from everybody",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain_force": f"[('id', '!=', {partner.id})]",
+            }
+        )
+
+    def test_participant_whose_record_is_hidden(self):
+        campaign = self.make_campaign(user=self.env.ref("base.user_admin"))
+        first = self.add_mailing(campaign, "First")
+        self.go(campaign)
+        hidden = self.contacts[0]
+        hidden.name = "Secret Person"
+        activity = self.activities(first, hidden)
+        self.hide(hidden)
+        self.env.invalidate_all()
+        Participant = self.env["automation.record"].with_user(self.user_marketing)
+        Activity = self.env["automation.record.step"].with_user(self.user_marketing)
+        domain = [("configuration_id", "=", campaign.id)]
+        self.assertEqual(Participant.search_count(domain), 2)
+        self.assertEqual(Activity.search_count(domain), 2)
+        self.assertNotIn(activity.id, Activity.search(domain).ids)
+        self.assertEqual(first.with_user(self.user_marketing).pan_sent_count, 2)
+        with self.assertRaises(AccessError):
+            Activity.browse(activity.id).read(["record_id"])
+        with self.assertRaises(AccessError):
+            Participant.browse(activity.record_id.id).read(["name"])
+        name = Participant.browse(activity.record_id.id).sudo().display_name
+        self.assertNotIn("Secret", name)
+
+    def test_runs_with_the_responsibles_rights(self):
+        hidden = self.contacts[0]
+        self.hide(hidden)
+        self.env.invalidate_all()
+        campaign = self.make_campaign()
+        self.assertEqual(campaign.pan_user_id, self.user_marketing)
+        first = self.add_activity(campaign, "First", trigger_interval=1)
+        self.assertEqual(campaign.pan_audience_count, 2)
+        self.go(campaign)
+        self.assertEqual(len(self.activities(first)), 2)
+        self.env["ir.rule"].create(
+            {
+                "name": "Hide another",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain_force": f"[('id', '!=', {self.contacts[1].id})]",
+            }
+        )
+        self.work(hours=2)
+        self.assertEqual(
+            self.activities(first).mapped("pan_reason"),
+            ["The campaign's responsible may not read the record", False],
+        )
+
+    def test_who_changes_it_answers_for_it(self):
+        admin = self.env.ref("base.user_admin")
+        campaign = self.make_campaign(user=admin)
+        first = self.add_mailing(campaign, "First")
+        campaign.invalidate_recordset()
+        other = campaign.with_user(self.user_marketing)
+        with self.assertRaises(UserError):
+            other.pan_user_id = self.user_marketing_1
+        self.assertEqual(campaign.pan_user_id, admin)
+        first.pan_mailing_id.with_user(self.user_marketing).subject = "Mine"
+        self.assertEqual(campaign.pan_user_id, self.user_marketing)
+        first.with_user(self.user_marketing_1).domain = "[('active', '=', True)]"
+        self.assertEqual(campaign.pan_user_id, self.user_marketing_1)
+        campaign.pan_user_id = admin
+        other.editable_domain = "[]"
+        self.assertEqual(campaign.pan_user_id, self.user_marketing)
+
+    def test_language_and_time_zone_of_the_responsible(self):
+        self.user_marketing.tz = "Asia/Tokyo"
+        campaign = self.make_campaign()
+        env = campaign.sudo()._pan_env()
+        self.assertEqual((env.uid, env.su), (self.user_marketing.id, False))
+        self.assertEqual(env.context["tz"], "Asia/Tokyo")
+        self.assertEqual(env.context["lang"], self.user_marketing.lang)
+
+    def test_companies(self):
+        other = self.env["res.company"].create({"name": "Other Company"})
+        admin = self.env.ref("base.user_admin")
+        admin.company_ids = [Command.link(other.id)]
+        campaign = self.make_campaign(user=admin, company_id=other.id)
+        first = self.add_mailing(campaign, "First")
+        self.go(campaign)
+        self.assertEqual(len(self._mails), 3)
+        self.assertEqual(campaign.sudo()._pan_env().company, other)
+        self.env.invalidate_all()
+        for records in (
+            campaign,
+            first,
+            first.pan_mailing_id,
+            self.activities(first),
+            self.activities(first).record_id,
+        ):
+            mine = self.env[records._name].with_user(self.user_marketing)
+            with self.subTest(records._name):
+                self.assertFalse(mine.search([("id", "in", records.ids)]))
+        plain = self.env["mailing.mailing"].create(
+            {"subject": "Plain", "email_from": "a@b.nl"}
+        )
+        self.assertTrue(plain.with_user(self.user_marketing).subject)
+
+    def test_no_real_participant_is_deleted(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.go(campaign)
+        participant = (
+            self.activities(first).record_id[:1].with_user(self.user_marketing)
+        )
+        with self.assertRaises(UserError):
+            participant.unlink()
