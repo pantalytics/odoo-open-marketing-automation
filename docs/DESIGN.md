@@ -45,15 +45,17 @@ Enterprise.
 4. **Batches.** The crons take a limited number of steps, commit per batch and trigger themselves
    again (Odoo 19's `_commit_progress`). One mailing step sends all its due participants of the batch in one go,
    not one composer per person.
-5. **Stopping stops.** Done or archived: scheduled steps do not run. Starting again goes on
-   where it was. Changing a running campaign: a new step applies to who gets there after, and "Update
+5. **Stopping stops.** Done or archived: scheduled steps do not run. Archiving a running campaign
+   stops it, and out of the archive it stays stopped until Start. Starting again goes on where it was. Changing a running campaign: a new step applies to who gets there after, and "Update
    participants" adds it for who is past that point, asked for by the user.
 6. **Words** are Odoo's standard ones: Campaign, Activity, Participant, Trigger, Test, Start, Stop.
    No explaining sentences on the screen. Brand and icon as the other Open apps.
 7. Rights: a user of Email Marketing builds and runs campaigns. A server action in a campaign needs
    the rights Odoo asks for server actions. No new way for a user to read or write records they
    may not. A filter gets plain values only (`uid`, company ids, dates), no records. Who changes what a running
-   campaign does becomes its responsible; refused when they cannot read every participant.
+   campaign does becomes its responsible; refused when they cannot read every participant,
+   also when somebody is chosen as the responsible. A count of what is not saved yet has the rights of who is
+   writing it, not of the responsible.
 8. Nothing is sent by a test except the test mail to the tester's own address.
 
 9. **Audience.** Target, Mailing Lists, Only New and Filter are conditions of their own and all count. The
@@ -62,7 +64,7 @@ Enterprise.
    Only New: who joined one of the lists after the first Start, or without lists, whose record was made after it.
    That date is never copied.
    Nothing chosen is nobody, never everybody: a campaign on Mailing Contact needs a list, a list in its filter,
-   or All Contacts. A running campaign keeps a list. A change that lets more people in while it runs asks first,
+   or All Contacts. A saved filter that a campaign uses cannot be deleted. A running campaign keeps a list. A change that lets more people in while it runs asks first,
    with how many.
    **Opt-out.** A mail step leaves out the blacklist and who opted out of the campaign's lists, those its filter
    names included. The unsubscribe link
@@ -73,12 +75,14 @@ Enterprise.
     in the company's time zone.
 11. **"Not clicked", "not replied" and "not opened" count from sending**, and do not run after a bounce or
     when the mail never went out.
-12. **An archived or deleted record** ends its participant, unless the filter asks for archived ones.
+12. **An archived or deleted record** ends its participant, unless the filter asks for archived ones. Of merged
+    contacts the one that stays goes on where the other was; when both are in, its own participant goes on.
 13. **New records get in within the hour.** Default once per record; no "again after a time": duplicate the campaign.
 14. **Before Start and Update Participants** the dialog says who gets in and how many get which activity at once,
     overdue ones after a stop included. A changed delay counts for who gets there after.
 15. **A campaign that ran cannot be deleted**, only archived: its unsubscribe links go on working.
 16. **A test** goes activity by activity on one record; one that works on the record asks before it runs.
+    Links in a campaign's mails and texts go to the website of its company, when that has one with a domain.
 17. Delays in hours, days, weeks and months; an expiry on every activity; a responsible user per campaign, whose
     language, time zone and rights the job uses; a stop does not move an expiry; the number of matching records at the audience and at each activity.
 18. **Add Tag and Add to Mailing List** are activities with a field, for a target that has tags or an email address.

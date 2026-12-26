@@ -55,6 +55,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | S07 | Recipient | Clicks a link while the campaign is stopped | The link works, the click counts, the next activity waits until it runs again | | unit |
 | S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
 | S09 | Marketer | Presses Update Participants | Sees how many get what at once, then confirms |  | unit, browser E25 |
+| S10 | Marketer | Archives a running campaign and gets it back later | It is stopped; what is overdue waits for Start |  | unit |
 
 ## Changing a running campaign
 
@@ -92,6 +93,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A17 | Marketer | Empties the lists of a running campaign, or somebody deletes the list | Emptying is refused, a deleted list lets nobody in; never everybody | must | unit |
 | A18 | Marketer | Adds a list to a running campaign | Asked first, with how many more get in | must | unit, browser E30 |
 | A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
+| A20 | Marketer | Deletes a saved filter that a campaign uses | Refused; never everybody | must | unit |
+| A21 | Salesperson | Merges two contacts, one or both in the campaign | The one that stays goes on once, and does not get the first mail again |  | unit |
 
 ## Opt-out and blacklist
 
@@ -115,7 +118,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | M01 | Marketer | Makes the mail of an activity | Odoo's own mail editor, with its templates, blocks and mobile preview | must | browser E13 |
 | M02 | Marketer | Personal field in subject and text, "Dear Anna" | Filled per recipient; empty gives the fallback, never code | must | unit |
 | M03 | Marketer | Personal field that does not exist | Told when saving or testing, not found out by 1000 recipients | | unit |
-| M04 | Marketer | Two companies, campaign of company B | Only records of B or of no company; sender, logo and links of B | must | todo |
+| M04 | Marketer | Two companies, campaign of company B | Only records of B or of no company; sender, logo and links of B | must | unit, with the Website app by hand |
 | M05 | Marketer | Sets From and Reply-To, later leaves the company | On every mail as set, also when the job sends it: never OdooBot or the server's user | must | unit |
 | M06 | Recipient | Clicks a link | Right page, on the company's own address; click is on that activity and person | must | unit |
 | M07 | Recipient | Clicks the same link three times | The next activity runs once | | unit |
@@ -139,6 +142,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R05 | User of company A | Opens the list with campaigns of company B | Not there | | unit |
 | R07 | Email Marketing user | Changes a running campaign whose participants they cannot all read | Refused, with who can | | unit |
 | R08 | Email Marketing user | Uses a filter | Plain values only: user id, company ids, dates | must | unit |
+| R09 | Email Marketing user | Tries filters on somebody else's campaign, or names an administrator as responsible in the form | The number counts only what they may read themselves | must | unit |
+| R10 | Administrator | Makes somebody responsible who cannot read all participants | Refused, with how many |  | unit |
 | R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing and confirming are safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
@@ -151,7 +156,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J04 | Job | One record fails: broken field, no rights, deleted | That one is an error with the reason, the others go on | must | unit |
 | J05 | Job | Server action raises an error after it changed something | Nothing of it is kept, error on that participant, others go on | | unit |
 | J06 | Mail server | Is down | Mail failed with the reason, not counted as sent; Retry sends it once | must | unit |
-| J07 | Job | 10,000 participants due at once | Done in batches over several runs, other jobs get their turn | must | todo |
+| J07 | Job | 10,000 participants due at once | Done in batches over several runs, other jobs get their turn; two jobs at once and one of them killed: nobody twice | must | unit, by hand with a local mail server |
 | J08 | Job | One campaign has 10,000 due, another has 1 | The one does not wait until the 10,000 are done | | unit |
 | J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | browser E27 |
 | J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
