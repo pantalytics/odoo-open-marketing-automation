@@ -204,6 +204,37 @@ class TestSmsTransactions(SmsTools, TransactionCase):
         self.assertEqual(self.states(bounced), {"scheduled": 11, "done": 1})
         self.assertEqual(self.states(silent), {"done": 11, "rejected": 1})
 
+    def test_report_that_misses_the_end_of_the_batch(self):
+        """It saw the activity running, and would say nothing: it has to start again,
+        as Odoo does with a request that meets a conflict."""
+        step = self.add_sms(self.campaign, "First")
+        self.begin()
+        with self.other() as env:
+
+            def look():
+                trace = env["mailing.trace"].search(
+                    [
+                        ("mass_mailing_id", "=", step.pan_mailing_id.id),
+                        ("sms_number", "=", self.texts[0][0]),
+                    ]
+                )
+                self.assertEqual(trace.pan_record_step_id.state, "running")
+                self.tracker = trace.sms_tracker_ids
+
+            self.before[2] = look
+            self.job()
+            with (
+                mute_logger("odoo.sql_db"),
+                self.assertRaises(psycopg2.errors.SerializationFailure),
+            ):
+                self.tracker._action_update_from_provider_error("rejected")
+                env.flush_all()
+            env.cr.rollback()
+            env.invalidate_all()
+            self.tracker._action_update_from_provider_error("rejected")
+        self.assertEqual(self.states(step), {"done": 12})
+        self.assertEqual(step.pan_bounced_count, 1)
+
     def conflict(self, query, params):
         """The job, with a change in another transaction just before the second request."""
         Tracker = self.registry["sms.tracker"]
