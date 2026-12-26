@@ -590,8 +590,13 @@ class AutomationConfigurationStep(models.Model):
             "step_type": self.step_type,
             "trigger_interval": self.trigger_interval,
             "trigger_interval_type": self.trigger_interval_type,
+            "trigger_date_kind": self.trigger_date_kind,
+            "trigger_date_field_id": self.configuration_id._get_external_xmlid(
+                self.trigger_date_field_id
+            ),
             "expiry": self.expiry,
             "expiry_interval": self.expiry_interval,
+            "expiry_interval_type": self.expiry_interval_type,
             "trigger_type": self.trigger_type,
             "mail_author_id": self.configuration_id._get_external_xmlid(
                 self.mail_author_id
@@ -602,6 +607,10 @@ class AutomationConfigurationStep(models.Model):
             "activity_type_id": activity_type_id,
             "activity_summary": self.activity_summary,
             "activity_note": self.activity_note,
+            "activity_verification_domain": self.activity_verification_domain,
+            "activity_verification_domain_error": (
+                self.activity_verification_domain_error
+            ),
             "activity_date_deadline_range": self.activity_date_deadline_range,
             "activity_date_deadline_range_type": self.activity_date_deadline_range_type,
             "activity_user_type": self.activity_user_type,

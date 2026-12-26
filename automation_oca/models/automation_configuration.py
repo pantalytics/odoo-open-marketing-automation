@@ -582,9 +582,13 @@ class AutomationConfiguration(models.Model):
             "domain": step_data.get("domain", "[]"),
             "apply_parent_domain": step_data.get("apply_parent_domain", True),
             "trigger_interval": step_data.get("trigger_interval", 0),
-            "trigger_interval_type": step_data.get("trigger_interval_type", "seconds"),
+            "trigger_interval_type": step_data.get("trigger_interval_type", "hours"),
+            "trigger_date_kind": step_data.get("trigger_date_kind", "offset"),
+            "trigger_date_field_id": step_data.get("trigger_date_field_id")
+            and self.env.ref(step_data.get("trigger_date_field_id")).id,
             "expiry": step_data.get("expiry", False),
             "expiry_interval": step_data.get("expiry_interval", 0),
+            "expiry_interval_type": step_data.get("expiry_interval_type", "hours"),
             "trigger_type": step_data.get("trigger_type"),
             "mail_author_id": step_data.get("mail_author_id")
             and (
@@ -600,6 +604,12 @@ class AutomationConfiguration(models.Model):
             and self.env.ref(step_data.get("activity_type_id")).id,
             "activity_summary": step_data.get("activity_summary", ""),
             "activity_note": step_data.get("activity_note", ""),
+            "activity_verification_domain": step_data.get(
+                "activity_verification_domain", "[]"
+            ),
+            "activity_verification_domain_error": step_data.get(
+                "activity_verification_domain_error"
+            ),
             "activity_date_deadline_range": step_data.get(
                 "activity_date_deadline_range"
             ),
