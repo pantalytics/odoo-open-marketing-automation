@@ -113,7 +113,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | M07 | Recipient | Clicks the same link three times | The next activity runs once | | unit |
 | M08 | Recipient | Clicks with images blocked | Counts as opened too; no "not opened" reminder | | unit |
 | M09 | Recipient | Replies | Lands where Reply-To says, counts as replied; "not replied" does not run | must | unit |
-| M10 | Recipient | Replies with an out-of-office | Does not count as replied * | | todo |
+| M10 | Recipient | Replies with an out-of-office | Does not count as replied * | | ✗ an out-of-office counts as a reply, as in Odoo itself |
 | M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | unit |
 | M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | unit |
 | M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | unit |
@@ -129,7 +129,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R03 | Email Marketing user | Makes or picks a server action with code | Only with the rights Odoo asks for that | | unit |
 | R04 | Email Marketing user without CRM | Opens a campaign on leads | Sees no lead they may not see, also not by name of a participant | must | unit |
 | R05 | User of company A | Opens the list with campaigns of company B | Not there | | unit |
-| R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | todo |
+| R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing is safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
 
@@ -151,7 +151,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | unit |
-| Z02 | Marketer | Contact signs up at 3 at night | Mail does not go out at night * | | todo |
+| Z02 | Marketer | Contact signs up at 3 at night | Mail does not go out at night * | | ✗ not in the first version: choose a delay |
 
 ## Results
 
