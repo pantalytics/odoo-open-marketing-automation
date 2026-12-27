@@ -46,5 +46,26 @@ class AutomationConfigurationStep(models.Model):
         participants = waiting.record_id
         waiting.unlink()
         if participants:
-            campaign = self.sudo().configuration_id
-            campaign._pan_plan_added(self.sudo(), participants)._trigger_activities()
+            step = self.sudo()
+            added = step.configuration_id._pan_plan_added(step, participants)
+            step._pan_judge_when_due(added)
+            added._trigger_activities()
+
+    def _pan_judge_when_due(self, added):
+        """Whom the new trigger leaves out, as with "not opened" when it was, stays
+        planned until it is due: the trigger may be put back before that."""
+        _event, waits = self._pan_events().get(self.trigger_type, (None, True))
+        if waits:
+            return
+        rejected = added.filtered(lambda s: s.state == "rejected")
+        records = rejected.record_id._pan_records()
+        for step in rejected:
+            base = step.parent_id.processed_on or step.create_date
+            step.write(
+                {
+                    **self._pan_plan(records[step.record_id.res_id], base),
+                    "state": "scheduled",
+                    "pan_reason": False,
+                    "processed_on": False,
+                }
+            )

@@ -86,7 +86,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | C13 | Marketer | Writes a filter that does not work in a running campaign, or in the saved filter it uses | Refused with what is wrong; the planned mails go on | must | unit |
 | C14 | Marketer | Moves an activity to another campaign | Refused: its participants would go with it | must | unit |
 | C15 | Marketer | Makes a mail of an activity that people wait for | Who opted out does not get it | must | unit |
-| C16 | Marketer | Gives an activity that people wait for another trigger, or puts it after another one | They get the plan that belongs to that, once: who did not open gets nothing after Opened | must | unit |
+| C16 | Marketer | Gives an activity that people wait for another trigger, or puts it after another one | They get the plan that belongs to that, once: who did not open gets nothing after Opened. Put back before it is due, nobody is missing | must | unit |
 | C17 | Administrator | Deletes an email template, server action or date field that a running campaign needs | Refused with the name of the campaign, until it is stopped | must | unit |
 
 ## Who gets in
@@ -159,7 +159,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O17 | Recipient | Does not confirm; a mail filter opens the link | Gets what comes after Not confirmed | must | unit |
 | O18 | Recipient | Has two mails with the button, the reminder too, and confirms by the first, by the second or by both | One welcome, that of the mail the button was pressed in first; no other reminder, nothing for who did not confirm; also after Retry and Update Participants | must | unit |
 | O19 | Recipient | Presses the button in two mails at the same moment | One of them counts | must | unit |
-| O20 | Recipient | Confirms in the reminder, while only the first mail has a Confirmed activity | Gets what follows the first mail, once, also when more is added later | must | unit |
+| O20 | Recipient | Confirms in the reminder, while only the first mail has a Confirmed activity | Gets what follows the first mail, once, also when more is added later or that one was sent again | must | unit |
 
 ## Mails
 

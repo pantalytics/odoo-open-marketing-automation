@@ -23,7 +23,17 @@ class AutomationRecord(models.Model):
         waits = self.automation_step_ids.filtered(
             lambda s: s.parent_id and s._pan_waits_to_confirm()
         )
-        started = waits.filtered(lambda s: s.scheduled_date and not s.pan_by_hand)
+        # Run by hand before anybody confirmed: that was no answer to it.
+        started = waits.filtered(
+            lambda s: (
+                s.scheduled_date
+                and not (
+                    s.pan_by_hand
+                    and s.processed_on
+                    and s.processed_on < confirming.pan_confirmed_on
+                )
+            )
+        )
         waiting = waits.filtered(
             lambda s: s.state == "scheduled" and not s.scheduled_date
         )
@@ -64,6 +74,13 @@ class AutomationRecord(models.Model):
         had = others.automation_step_ids.filtered(
             lambda s: s._pan_waits_to_confirm() and s.state != "scheduled"
         ).configuration_step_id
+        planned_there = {
+            step.configuration_step_id: step.scheduled_date
+            for step in others.automation_step_ids
+            if step._pan_waits_to_confirm()
+            and step.state == "scheduled"
+            and step.scheduled_date
+        }
         others._pan_end("deleted")
         reason = self.env._("The address was confirmed")
         planned = mine.filtered(lambda s: s.configuration_step_id in had)
@@ -83,6 +100,31 @@ class AutomationRecord(models.Model):
                 }
             )
         self._pan_start_confirmed()
+        self._pan_take_planned(planned_there)
+
+    def _pan_take_planned(self, dates):
+        """What the confirmation had planned for the other one, when the mail before it
+        never went out to this one: then nothing here waits for a confirmation."""
+        known = self.automation_step_ids
+        for config_step, date in dates.items():
+            before = known.filtered(
+                lambda s, parent=config_step.parent_id: (
+                    s.configuration_step_id == parent
+                )
+            )
+            if (
+                before
+                and before.state not in ("scheduled", "done")
+                and config_step not in known.configuration_step_id
+            ):
+                self.env["automation.record.step"].create(
+                    {
+                        "record_id": self.id,
+                        "parent_id": before.id,
+                        "configuration_step_id": config_step.id,
+                        "scheduled_date": date,
+                    }
+                )._trigger_activities()
 
     def _pan_start_confirmed(self):
         """The participant confirmed: start what waits for it, end what does not."""

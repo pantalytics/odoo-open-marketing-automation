@@ -254,6 +254,30 @@ class TestRunning(CampaignCommon):
         self.work(hours=6)
         self.assertEqual(self.sent_to(), [later.email_formatted])
 
+    def test_a_trigger_that_is_put_back(self):
+        """Who opened is left out when it is due, not when somebody tries a trigger."""
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        step = self.add_mailing(campaign, "Second", first, trigger_interval=3)
+        self.go(campaign)
+        opened = self.contacts[0]
+        with self.after(hours=1):
+            self.trace(first, opened).set_opened()
+            step.trigger_type = "mail_not_open"
+            self.assertEqual(self.activities(step, opened).state, "scheduled")
+            step.trigger_type = "after_step"
+        self.work(hours=4)
+        self.assertEqual(len(self._mails), 3)
+        # Left as it is, it counts.
+        third = self.add_mailing(campaign, "Third", first, trigger_interval=8)
+        with self.after(hours=5):
+            campaign.update_participants()
+            third.trigger_type = "mail_not_open"
+        self.work(hours=9)
+        self.assertEqual(len(self._mails), 2)
+        self.assertNotIn(opened.email_formatted, self.sent_to())
+        self.assertEqual(self.activities(third, opened).state, "rejected")
+
     def test_another_activity_before_it(self):
         """Who is not there yet waits for that one. Nobody gets it twice."""
         campaign, first, second = self.two_mails()

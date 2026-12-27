@@ -309,6 +309,45 @@ class TestConfirmElsewhere(CampaignCommon):
             self.campaign.update_participants()
         self.assertEqual(self.got(4)[self.one], ["Welcome"])
 
+    def test_one_welcome_also_after_run_or_retry(self):
+        """Sent by hand or again, it is still what the confirmation started."""
+        self.tips.unlink()
+        self.welcome.trigger_interval = 1
+        self.go(self.campaign)
+        self.work(days=2, hours=1)
+        self.confirm(self.reminder, self.one, days=3)
+        self.confirm(self.reminder, self.two, days=3)
+        email, self.two.email = self.two.email, False
+        with self.after(days=3):
+            self.activities(self.welcome, self.one).run()
+        self.work(days=3, hours=2)
+        self.two.email = email
+        with self.after(days=3, hours=3):
+            self.activities(self.welcome, self.two).retry()
+        self.work(days=3, hours=4)
+        self.assertEqual(self.activities(self.welcome).mapped("state").count("done"), 2)
+        other = self.add_mailing(self.campaign, "Other", self.reminder, "mail_confirm")
+        with self.after(days=4):
+            self.campaign.update_participants()
+        self.work(days=5)
+        both = self.one | self.two
+        self.assertEqual(
+            set(self.activities(other, both).mapped("state")), {"rejected"}
+        )
+
+    def test_merged_into_who_never_got_the_first_mail(self):
+        """That one had no address. The merge gives it the one that confirmed."""
+        self.welcome.trigger_interval = 1
+        email, self.two.email = self.two.email, False
+        self.go(self.campaign)
+        self.assertEqual(self.activities(self.first, self.two).state, "cancel")
+        self.confirm(self.first, self.one, hours=1)
+        with self.after(hours=1):
+            self.merge(self.one, self.two)
+        self.assertNotEqual(self.two.email, email)
+        self.contacts -= self.one
+        self.assertEqual(self.got(1, 5, 30)[self.two], ["Welcome", "Tips"])
+
     def merge(self, *contacts):
         contacts = self.env["res.partner"].union(*contacts)
         self.env["base.partner.merge.automatic.wizard"].create({})._merge(

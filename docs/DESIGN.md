@@ -77,10 +77,12 @@ Enterprise.
     when the mail never went out.
 12. **An archived or deleted record** ends its participant, unless the campaign has Include Archived or its filter asks for archived ones. Of merged
     contacts the one that stays goes on where the other was; when both are in, its own participant goes on.
-    What the other one confirmed counts for it, without what the other had by that already.
+    What the other one confirmed counts for it, without what the other had by that already; what was planned for the other goes on, also when
+    the mail before it never went out to the one that stays.
 13. **New records get in within the hour.** Default once per record; no "again after a time": duplicate the campaign.
 14. **Before Start and Update Participants** the dialog says who gets in and how many get which activity at once,
     overdue ones after a stop included. A changed delay counts for who gets there after. Another trigger, or another activity before it, counts for who waits as well.
+    Whom that leaves out is left out when it is due, so a trigger can be put back.
 15. **A campaign that ran cannot be deleted**, only archived: its unsubscribe links go on working.
 16. **A test** goes activity by activity on one record; one that works on the record asks before it runs.
     Links in a campaign's mails and texts go to the website of its company, when that has one with a domain.
