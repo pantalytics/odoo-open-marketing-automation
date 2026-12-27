@@ -96,7 +96,9 @@ module.exports = async function campaign() {
         if (made.length !== 1 || made[0].state !== "draft" || made[0].record_count) {
             return JSON.stringify(made);
         }
-        return (await page.locator(".o_pan_flow_row").count()) === 2 && clean();
+        // The mail, the reminder, and what takes a bounced address off the list.
+        const rows = await page.locator(".o_pan_flow_row").count();
+        return rows === 3 ? clean() : `${rows} activities`;
     });
     const name = `Hand made ${RUN}`;
     await check("E11", "Add Activity on an empty form asks for what is missing", async () => {
