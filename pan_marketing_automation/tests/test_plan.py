@@ -3,6 +3,8 @@
 from datetime import date, datetime, timedelta
 from unittest.mock import patch
 
+import pytz
+
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
 
@@ -57,9 +59,14 @@ class TestPlan(CampaignCommon):
         }
         return campaign, self.add_mailing(campaign, "Birthday", **vals)
 
+    def today(self):
+        """The company's day: late in the evening it is a day ahead of UTC."""
+        zone = pytz.timezone(self.env.company.partner_id.tz)
+        return pytz.utc.localize(self.start_time).astimezone(zone).date()
+
     def test_date_on_the_record(self):
         campaign, step = self.dated(trigger_interval=-7)
-        today = self.start_time.date()
+        today = self.today()
         soon, empty, passed = self.contacts
         soon.x_birthday = today + timedelta(days=10)
         passed.x_birthday = today - timedelta(days=30)
@@ -80,7 +87,7 @@ class TestPlan(CampaignCommon):
 
     def test_date_moves(self):
         campaign, step = self.dated()
-        today = self.start_time.date()
+        today = self.today()
         self.contacts.x_birthday = today + timedelta(days=5)
         self.go(campaign)
         earlier, later, late = self.contacts
