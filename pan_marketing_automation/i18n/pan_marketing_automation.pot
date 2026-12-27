@@ -702,6 +702,12 @@ msgid "Confirmed Orders"
 msgstr ""
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "Confirmed in another mail"
+msgstr ""
+
+#. module: pan_marketing_automation
 #: model:ir.model,name:pan_marketing_automation.model_res_partner
 msgid "Contact"
 msgstr ""
@@ -2089,6 +2095,12 @@ msgstr ""
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_user_id
 msgid ""
 "The campaign runs with this user's language, time zone and access rights."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The campaign's responsible may not read the date"
 msgstr ""
 
 #. module: pan_marketing_automation
