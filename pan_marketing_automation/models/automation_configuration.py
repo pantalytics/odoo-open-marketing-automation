@@ -372,12 +372,21 @@ class AutomationConfiguration(models.Model):
     # ------------------------------------------------------------
 
     def _export_configuration(self):
-        return {**super()._export_configuration(), "pan_only_new": self.pan_only_new}
+        return {
+            **super()._export_configuration(),
+            "pan_only_new": self.pan_only_new,
+            "pan_include_archived": self.pan_include_archived,
+            **{name: self[name] for name in self._pan_hours_fields()},
+            "pan_known_contact": self.pan_known_contact,
+        }
 
     def _create_document_from_data_vals(self, data):
         return {
             **super()._create_document_from_data_vals(data),
             "pan_only_new": data.get("pan_only_new", False),
+            "pan_include_archived": data.get("pan_include_archived", False),
+            **{name: data[name] for name in self._pan_hours_fields() if name in data},
+            "pan_known_contact": data.get("pan_known_contact", False),
         }
 
     def _create_step_vals(self, step_data, parent=False):

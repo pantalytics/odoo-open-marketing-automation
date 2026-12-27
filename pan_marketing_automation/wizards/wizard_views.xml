@@ -14,6 +14,9 @@
                     <field name="update_participants" invisible="only_update or not outdated_count" />
                     <field name="now" string="At Once" invisible="outdated_count and update_participants" />
                     <field name="now_updated" string="At Once" invisible="not outdated_count or not update_participants" />
+                    <field name="later" invisible="not later or (outdated_count and update_participants)" />
+                    <field name="later_updated" string="Waiting for Sending Hours" invisible="not later_updated or not outdated_count or not update_participants" />
+                    <field name="sending_starts" invisible="not sending_starts or not (later_updated if outdated_count and update_participants else later)" />
                 </group>
                 <footer>
                     <button name="action_start" type="object" string="Start" class="btn-primary" invisible="only_update" data-hotkey="q" />
@@ -31,9 +34,13 @@
         <field name="arch" type="xml">
             <form string="Test">
                 <field name="configuration_id" invisible="1" />
+                <field name="pan_model_id" invisible="1" />
+                <field name="pan_include_archived" invisible="1" />
+                <field name="pan_can_create" invisible="1" />
                 <field name="model" invisible="1" />
                 <group>
-                    <field name="resource_ref" required="1" options="{'hide_model': True, 'no_create': True, 'no_open': True}" />
+                    <field name="resource_ref" required="1" invisible="not pan_can_create" context="{'active_test': not pan_include_archived}" options="{'model_field': 'pan_model_id', 'no_open': True}" />
+                    <field name="resource_ref" required="1" invisible="pan_can_create" context="{'active_test': not pan_include_archived}" options="{'model_field': 'pan_model_id', 'no_create': True, 'no_open': True}" />
                     <field name="pan_send_to" />
                 </group>
                 <footer>

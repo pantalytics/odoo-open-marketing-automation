@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.FavoriteFilter">
+        <div class="d-flex align-items-center gap-1">
+            <Many2One t-props="m2oProps" cssClass="'w-100'" />
+            <MailingFilterDropdown t-if="!props.readonly and canSave">
+                <button type="button" class="o_pan_save_favorite btn btn-link py-0 text-nowrap" title="Save as Favorite Filter" aria-label="Save as Favorite Filter"><i class="fa fa-floppy-o" aria-hidden="true" /></button>
+                <t t-set-slot="content">
+                    <div class="d-flex gap-2 px-2">
+                        <input type="text" class="o_mass_mailing_filter_name o_input" placeholder="e.g. VIP Customers" aria-label="Filter Name" t-on-keydown="onFilterNameInputKeydown" />
+                        <button type="button" class="btn btn-sm btn-primary o_mass_mailing_btn_save_filter" t-on-click="onSaveFilter">Save</button>
+                    </div>
+                </t>
+            </MailingFilterDropdown>
+        </div>
+    </t>
+</templates>

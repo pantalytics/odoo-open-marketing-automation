@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from datetime import date, datetime, timedelta
+from unittest.mock import patch
 
 from odoo.exceptions import ValidationError
 from odoo.tests import tagged
@@ -308,3 +309,29 @@ class TestPlan(CampaignCommon):
             activity.with_user(self.user_marketing).retry()
             self.job()
         self.assertEqual(activity.state, "done", "A person asked for it")
+
+    def test_wakes_the_job_once_a_minute(self):
+        campaign = self.make_campaign()
+        first = self.add_activity(campaign, "First")
+        self.add_activity(campaign, "Second", first, trigger_interval=2)
+        self.make_contacts(10, start=10)
+        cron = self.env.ref("automation_oca.cron_step_execute")
+        triggers = self.env["ir.cron.trigger"]
+        self.go(campaign)
+        later = triggers.search(
+            [("cron_id", "=", cron.id), ("call_at", ">", self.start_time.replace())]
+        ).filtered(lambda t: t.call_at.hour == (self.start_time.hour + 2) % 24)
+        self.assertEqual(len(later), 1)
+
+    def test_wakes_the_job_once_a_batch(self):
+        campaign = self.make_campaign()
+        first = self.add_action(campaign, "First", "pass")
+        self.add_activity(campaign, "Second", first, trigger_interval=2)
+        Step = self.registry["automation.record.step"]
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+            with patch.object(Step, "_pan_trigger_cron") as wake:
+                self.job()
+        self.assertEqual(set(self.activities(first).mapped("state")), {"done"})
+        self.assertEqual(wake.call_count, 1)

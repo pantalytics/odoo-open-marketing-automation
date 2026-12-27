@@ -6,6 +6,7 @@ from odoo import api, models
 from odoo.exceptions import UserError
 
 from .mail_render_mixin import CONFIRM
+from .mailing_mailing import CATALOG, CODE
 
 MODULE = "pan_marketing_automation"
 # In a mail's template: becomes the name of the recipient.
@@ -20,32 +21,44 @@ class AutomationConfiguration(models.Model):
 
     @api.model
     def _pan_starters(self):
-        """In the order of the screen. ``model`` decides whether it works here."""
+        """In the order of the screen. ``model`` decides whether it works here, and
+        ``right`` whether this user can run it."""
+        misc, marketing = self.env._("Misc"), self.env._("Marketing")
         return {
+            "tag": {
+                "group": misc,
+                "name": self.env._("Tag Who Clicks"),
+                "text": self.env._("Contacts who click get a tag"),
+                "icon": "fa-tag",
+                "model": "mailing.contact",
+                "only_new": False,
+            },
+            "prospect": {
+                "group": misc,
+                "name": self.env._("Commercial Prospection"),
+                "text": self.env._("A free catalog, and a call for who looks at it"),
+                "icon": "fa-book",
+                "model": "res.partner",
+                "only_new": False,
+                # Contacts are everybody: Start asks for the tag.
+                "domain": "[('category_id', 'in', [])]",
+            },
             "welcome": {
+                "group": marketing,
                 "name": self.env._("Welcome"),
-                "text": self.env._("A mail to new contacts, and a reminder"),
+                "text": self.env._("A mail and a reminder, bounced addresses leave"),
                 "icon": "fa-hand-peace-o",
                 "model": "mailing.contact",
             },
             "double_opt_in": {
+                "group": marketing,
                 "name": self.env._("Double Opt-in"),
                 "text": self.env._("New contacts confirm their address"),
                 "icon": "fa-check-square-o",
                 "model": "mailing.contact",
             },
-            "tag": {
-                "name": self.env._("Tag Who Clicks"),
-                "text": self.env._("Contacts who click get a tag"),
-                "icon": "fa-tag",
-                "model": "mailing.contact",
-            },
-            "lead": {
-                "name": self.env._("Follow Up a Lead"),
-                "text": self.env._("Two mails, and a call when clicked"),
-                "icon": "fa-star-o",
-                "model": "crm.lead",
-            },
+            **self._pan_starters_crm(),
+            **self._pan_starters_ecommerce(),
         }
 
     @api.model
@@ -58,6 +71,7 @@ class AutomationConfiguration(models.Model):
             for key, starter in self._pan_starters().items()
             if starter["model"] in self.env
             and self.env[starter["model"]].has_access("write")
+            and self.env.user.has_groups(starter.get("right", "base.group_user"))
         ]
 
     @api.model
@@ -71,7 +85,9 @@ class AutomationConfiguration(models.Model):
             {
                 "name": starter["name"],
                 "model_id": self.env["ir.model"]._get(starter["model"]).id,
-                "pan_only_new": key != "tag",
+                "pan_only_new": starter.get("only_new", True),
+                "pan_known_contact": starter.get("known_contact", False),
+                "editable_domain": starter.get("domain", "[]"),
             }
         )
         getattr(campaign, f"_pan_starter_{key}")()
@@ -89,6 +105,12 @@ class AutomationConfiguration(models.Model):
     def _pan_starter_welcome(self):
         _ = self.env._
         first = self._pan_starter_mail("welcome", _("Welcome"), _("Welcome!"))
+        self._pan_starter_step(
+            _("Remove Bounced Address"),
+            step_type="list_remove",
+            parent_id=first.id,
+            trigger_type="mail_bounce",
+        )
         self._pan_starter_mail(
             "reminder",
             _("Reminder"),
@@ -130,37 +152,34 @@ class AutomationConfiguration(models.Model):
             trigger_type="mail_click",
         )
 
-    def _pan_starter_lead(self):
+    def _pan_starter_prospect(self):
         _ = self.env._
-        # Checked at each activity: a lead that was won gets nothing more.
-        self.editable_domain = "[('won_status', '!=', 'won')]"
         first = self._pan_starter_mail(
-            "lead",
-            _("Thank You"),
-            _("Thank you for your interest"),
-            trigger_interval=1,
+            "catalog", _("Catalog"), _("Our catalog, for free")
         )
-        self._pan_starter_step(
-            _("Call"),
-            step_type="activity",
-            activity_type_id=self.env.ref("mail.mail_activity_data_call").id,
-            activity_summary=_("Clicked in our mail"),
-            activity_user_type="generic",
-            activity_user_field_id=self.env["ir.model.fields"]
-            ._get("crm.lead", "user_id")
-            .id,
-            parent_id=first.id,
-            trigger_type="mail_click",
-        )
-        self._pan_starter_mail(
-            "lead_reminder",
+        again = self._pan_starter_mail(
+            "catalog_reminder",
             _("Reminder"),
-            _("Can we help you?"),
+            _("Did you see our catalog?"),
             parent_id=first.id,
-            trigger_type="mail_not_reply",
+            trigger_type="mail_not_open",
             trigger_interval=5,
             trigger_interval_type="days",
         )
+        for mail in (first, again):
+            self._pan_starter_activity(
+                _("Call"),
+                _("Looked at our catalog"),
+                parent_id=mail.id,
+                trigger_type="mail_click",
+            )
+            self._pan_starter_activity(
+                _("Answer"),
+                _("Replied to our catalog"),
+                kind="todo",
+                parent_id=mail.id,
+                trigger_type="mail_reply",
+            )
 
     # ------------------------------------------------------------
     # Their parts
@@ -169,6 +188,21 @@ class AutomationConfiguration(models.Model):
     def _pan_starter_step(self, name, **vals):
         return self.env["automation.configuration.step"].create(
             {"name": name, "configuration_id": self.id, **vals}
+        )
+
+    def _pan_starter_activity(self, name, summary, kind="call", **vals):
+        """A call or to-do for the salesperson of the record. Without one Odoo gives it to
+        the campaign's responsible."""
+        return self._pan_starter_step(
+            name,
+            step_type="activity",
+            activity_type_id=self.env.ref(f"mail.mail_activity_data_{kind}").id,
+            activity_summary=summary,
+            activity_user_type="generic",
+            activity_user_field_id=self.env["ir.model.fields"]
+            ._get(self.model, "user_id")
+            .id,
+            **vals,
         )
 
     def _pan_starter_mail(self, template, name, subject, **vals):
@@ -183,10 +217,13 @@ class AutomationConfiguration(models.Model):
                 "site": company.website or base_url,
                 "confirm_url": f"{base_url}{CONFIRM}",
                 "name": NAME,
+                "code": CODE,
+                "catalog": CATALOG,
             },
         )
-        model = self.env[self.model]
-        field = "contact_name" if "contact_name" in model._fields else "name"
+        # An order's own name is its number.
+        names = {"crm.lead": "contact_name", "sale.order": "partner_id.name"}
+        field = names.get(self.model, "name")
         body = body.replace(NAME, NAME_FIELD % (field, self.env._("there")))
         self.env["mailing.mailing"].create(
             {
@@ -201,7 +238,7 @@ class AutomationConfiguration(models.Model):
 
     @api.model
     def _pan_starter_record(self, model, name, vals):
-        """A list or tag that a starter campaign fills, made when it is first needed.
+        """A list, tag or action that a starter campaign uses, made when it is first needed.
         Not under the name of this module: uninstalling it would delete them."""
         xmlid = f"__custom__.pan_marketing_{name}"
         record = self.env.ref(xmlid, raise_if_not_found=False)

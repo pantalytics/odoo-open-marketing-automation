@@ -21,15 +21,21 @@ proven, so do not count on it.
 
 ## What the app does
 
-- **Marketing Automation** is a menu of its own, for users of Email Marketing. Four
-  starter campaigns are there to begin with: Welcome, Double Opt-in, Tag Who Clicks
-  and, with CRM, Follow Up a Lead.
+- **Marketing Automation** is a menu of its own, for users of Email Marketing. Starter
+  campaigns are there to begin with: Tag Who Clicks, Commercial Prospection, Welcome,
+  Double Opt-in and Anniversary Discount; with CRM Scheduled Calls, Prioritize Hot Leads
+  and Follow Up a Lead; with Sales Purchase Follow-up and Create Repeat Customers. One
+  with something to fill in, such as a discount code or a product, does not start before
+  that is done.
 - A campaign has a target, such as contacts, mailing contacts or leads, a filter, and a
   unique field so that one address gets in once. For mailing contacts you choose the
   mailing lists. **Only New** takes who joined the list, or was created, after the first
-  start. The campaign shows how many records get in.
+  start. The campaign shows how many records get in, and which. A filter can be kept as
+  a favorite, shared with Email Marketing. Archived records get in when you say so.
+- **Sending Hours** hold mails and texts until the hours you set, on working days only if you want.
+  An out-of-office does not count as opened or replied.
 - The activities stand under each other: an email made in Odoo's own mail editor, an
-  email template, a tag, a mailing list, a server action, a to-do for a colleague, or a
+  email template, a tag, on or off a mailing list, a server action, a to-do for a colleague, or a
   text message with SMS Marketing. Under each you add what comes next: opened, not opened, clicked, not
   clicked, replied, not replied, bounced.
 - **Test** takes one record through it, activity by activity, without waiting; the mail

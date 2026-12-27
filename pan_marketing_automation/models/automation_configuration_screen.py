@@ -58,6 +58,7 @@ class AutomationConfiguration(models.Model):
 
     @api.depends(
         "model_id",
+        "pan_mailing_list_ids",
         "automation_step_ids.parent_id",
         "automation_step_ids.pan_mailing_id",
     )
@@ -146,9 +147,13 @@ class AutomationConfiguration(models.Model):
         values = {"configuration_id": self.id, "only_update": only_update}
         if not only_update:
             values["audience"] = self._pan_audience_text()
-            values["now"] = self._pan_now_text()
+            values["now"], values["later"] = self._pan_now_texts()
         if self.pan_outdated_count:
-            values["now_updated"] = self._pan_now_text(not only_update, update=True)
+            values["now_updated"], values["later_updated"] = self._pan_now_texts(
+                not only_update, update=True
+            )
+        if values.get("later") or values.get("later_updated"):
+            values["sending_starts"] = self._pan_send_moment(fields.Datetime.now())
         return {
             "type": "ir.actions.act_window",
             "name": name,

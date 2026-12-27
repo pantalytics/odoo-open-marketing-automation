@@ -181,6 +181,19 @@ class TestReports(CampaignCommon):
         Partner = self.env["res.partner"].with_user(self.user_marketing)
         self.assertEqual(Partner.search(domain), self.contacts[1:])
 
+    def test_filter_with_archived_records(self):
+        """The same people as Matching Records in the dialog of the activity."""
+        campaign = self.make_campaign(pan_include_archived=True)
+        step = self.add_tag(campaign, "First", domain="[('name', 'ilike', 'Contact')]")
+        self.contacts[0].active = False
+        self.env.flush_all()
+        self.assertEqual(step.pan_get_flow_filter()["count"], 3)
+        self.assertEqual(step.pan_matching_count, 3)
+        domain = step.action_pan_view_flow_matching()["domain"]
+        self.assertEqual(self.env["res.partner"].search_count(domain), 3)
+        campaign.pan_include_archived = False
+        self.assertEqual(step.pan_get_flow_filter()["count"], 2)
+
     def test_filter_is_checked_for_access(self):
         campaign = self.make_campaign()
         step = self.add_tag(campaign, "First", domain="[('name', 'ilike', 'Contact')]")

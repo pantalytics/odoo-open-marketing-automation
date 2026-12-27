@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.ActivityFormButtons" t-inherit="web.FormView.Buttons" t-inherit-mode="primary">
+        <xpath expr="//button[hasclass('o_form_button_save')]" position="after">
+            <button t-if="model.root.isInEdition and model.root.isNew" type="button" class="btn btn-secondary o_form_button_save_new" data-hotkey="n" t-on-click.stop="() => this.saveButtonClicked({ saveAndNew: true })">Save &amp; New</button>
+        </xpath>
+    </t>
+</templates>

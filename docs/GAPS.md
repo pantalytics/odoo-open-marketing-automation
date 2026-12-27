@@ -11,20 +11,20 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
 |---|---|---|
 | Delay in weeks and months | yes | Every unit in the documentation has to come over from Enterprise, and "after 1 month" is not 30 days; OCA has hours and days only. |
 | Expiry on every activity | yes | A campaign that stood still must not send old news; OCA has it on some triggers only, not on "after another activity" or "not opened". |
-| Favorite filters | no | A small company has few campaigns, and OCA has reusable filters already. |
-| Include archived records in the audience | no | Nobody mails contacts they archived; a campaign from Enterprise that has it should be named in the report. |
+| Favorite filters | yes, later | At first no: a small company has few campaigns. In since DESIGN.md decision 24. |
+| Include archived records in the audience | yes, later | At first no: nobody mails contacts they archived. In since DESIGN.md decision 25, off by default. |
 | Responsible person on the campaign | yes | It decides whose sender, language and time zone are used when the job sends. |
 | Warning with an Update button when a changed campaign starts again | yes | Without it the marketer does not know that who is past the change gets nothing; DESIGN.md has the button, not the warning. |
 | Who completed the campaign is taken in again after a change | yes | It is what Update participants is for, but only for the new activity, never for one they had. |
 | Run each activity of a test by hand, children shown after the parent | yes | Nobody waits three days to see whether the reminder works. |
 | Make a new contact from the test window | no | Picking an existing one is enough. |
 | Count of matching records at the audience and at each activity | yes | It is the last check before a mail goes to the wrong 5000 people. |
-| Graph per activity over time | yes, later | At first no: the figures answer the question. In since, see DESIGN.md 24. |
+| Graph per activity over time | yes, later | At first no: the figures answer the question. In since, see DESIGN.md 29. |
 | Report on activities over all campaigns, and one on participants | yes | "What did this customer get from us" goes over all campaigns; lists with filters first, since then with a chart as well. |
 | Link clicks per campaign | yes | It says what people want; Odoo's link tracker has it once the campaign is on the link. |
 | Double opt-in starter campaign | yes | Shows that somebody with access to that mailbox pressed the button, and when. Who signed up, and for what, it does not show. |
 | Starters: welcome, commercial prospection, tag who clicks, hot leads, calls | yes | An empty screen is where a first campaign ends; three or four good ones are enough. |
-| Starters for a webshop: anniversary, after a purchase, repeat customers | no | Needs Sales or eCommerce; later, as a small module of its own. |
+| Starters for a webshop: anniversary, after a purchase, repeat customers | yes | The last two are offered when Sales is there, as those for CRM; no module of its own. |
 | WhatsApp message as an activity | no | Community has no WhatsApp to send with; a migrated one is named in the report. |
 
 ## Not in that documentation, but expected from a mail flow
@@ -56,8 +56,8 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
    goes on. Proposal: stop, unless the filter asks for archived ones.
 6. **How often new records get in (A02).** OCA looks every 6 hours. Proposal: every hour or less.
 7. **A long stop (S06).** Proposal: show at Start how many are overdue; expiry does the rest.
-8. **An out-of-office as a reply (M10).** Odoo counts it as replied. Proposal: leave it, as Odoo; M10 then becomes a `✗` with that reason.
-9. **Sending at night (Z02).** Proposal: not in the first version; Z02 then becomes a `✗`.
+8. **An out-of-office as a reply (M10).** Odoo counts it as replied. Proposal was: leave it, as Odoo. Later decided otherwise: DESIGN.md 27.
+9. **Sending at night (Z02).** Proposal was: not in the first version. In since: DESIGN.md 26.
 10. **The same people in again.** Proposal: duplicate the campaign, no setting.
 11. **Changing a delay (C05).** Proposal: who is waiting keeps the date it had.
 12. **Deleting a campaign that ran (S08).** Proposal: refuse, archive instead; its unsubscribe links have to

@@ -29,8 +29,9 @@ class AutomationConfigurationStep(models.Model):
             ("activity", "Create Activity"),
             ("tag", "Add Tag"),
             ("list", "Add to Mailing List"),
+            ("list_remove", "Remove from Mailing List"),
         ],
-        ondelete={"tag": "cascade", "list": "cascade"},
+        ondelete={"tag": "cascade", "list": "cascade", "list_remove": "cascade"},
     )
     parent_id = fields.Many2one(string="Activity")
     trigger_type = fields.Selection(string="Trigger")
@@ -220,6 +221,8 @@ class AutomationConfigurationStep(models.Model):
             return (tag := step._pan_tag()) and tag.display_name
         if step.step_type == "list":
             return step.pan_list_id.name
+        if step.step_type == "list_remove":
+            return ", ".join(step._pan_leave_lists().mapped("name"))
         if step.step_type == "activity":
             return step.activity_summary or step.activity_type_id.name
         return step.pan_mailing_id.subject

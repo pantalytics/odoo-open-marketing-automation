@@ -31,6 +31,10 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | unit |
 | B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | browser E17 |
 | B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
+| B13 | Marketer | Adds activities in a row with Save & New | Each is saved, then an empty one at the same place | | browser E44 |
+| B14 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | unit, by hand at 1440 and 390 wide |
+| B15 | Marketer | Starts a starter campaign with the discount code, the catalog's link or the product not filled in | Refused, and says what is missing; put back while it runs, that mail does not go out | must | unit |
+| B16 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field; never everybody | must | unit |
 
 ## Testing
 
@@ -41,6 +45,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | unit |
 | T04 | Marketer | Tests a server action, activity, tag or list step | Told beforehand that it runs on the real record * | | browser E21 |
 | T05 | Marketer | Looks at the figures after a test | The test is in none of them | | unit |
+| T06 | Marketer | Has nobody to test on | Makes a new contact in the test dialog; not offered without the right to create one | | unit, browser E45 |
 
 ## Starting, stopping, restarting
 
@@ -96,6 +101,21 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
 | A20 | Marketer | Deletes a saved filter that a campaign uses | Refused; never everybody | must | unit |
 | A21 | Salesperson | Merges two contacts, one or both in the campaign | The one that stays goes on once, and does not get the first mail again |  | unit |
+| A22 | Marketer | Chooses a favorite filter, and somebody changes that favorite later | The filter is copied; the campaign mails who it mailed | must | unit, browser E40 |
+| A23 | Marketer | Chooses a wider favorite on a running campaign | Asked first, with how many more get in | must | unit, browser E41 |
+| A24 | Marketer | Ticks Include Archived | Archived records count, get in, stay in and get their mails and texts; on a running campaign asked first | must | unit, browser E42 |
+| A25 | Marketer | Takes Include Archived off again while it runs | Archived ones get no next activity | must | unit |
+| A26 | Marketer | Include Archived, unique by email, one of two is archived | The one that is not archived gets in, once | | unit |
+| A27 | Marketer | Clicks on Records to Add or Matching Records | The list of those records, without those this user may not read | | unit, browser E42, E43 |
+| A28 | Marketer | Looks at an activity's Applied Filter | Its own filter, those of the activities before it, the campaign's and its lists; not there when nothing comes on top | | unit, browser E43 |
+| A29 | Marketer | Welcome: the address bounces | It leaves the campaign's list and gets no reminder; its other lists stay | must | unit |
+| A30 | Marketer | Removes contacts from a list as an activity | By address; who opted out stays known as opted out; from the campaign's own list: they leave the campaign; without the right Start refuses | must | unit |
+| A31 | Marketer | Commercial Prospection | Only the chosen tags; who clicks or replies gets a call or to-do for their salesperson, who did not open a second mail | | unit |
+| A32 | Salesperson | A known contact has a new lead | A call for the lead's salesperson within the hour; none for a contact made in the hour before the lead or after it | | unit, with CRM |
+| A33 | Marketer | Prioritize Hot Leads | High priority when the mail is opened; a won lead and a higher priority stay as they are; only leads the responsible may change | must | unit, with CRM |
+| A34 | Marketer | Anniversary Discount | One mail a year after the contact was made, not each year, not to colleagues | | unit |
+| A35 | Marketer | Purchase Follow-up | A week after the order was confirmed, once for two orders; nobody for a quotation, another product or a cancelled order | must | unit, with Sales |
+| A36 | Marketer | Create Repeat Customers | Four weeks after a first and only order; nothing for who ordered again, also as a guest with the same address or by a colleague; refused for who may not see all orders | must | unit, with Sales |
 
 ## Opt-out and blacklist
 
@@ -130,7 +150,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | M07 | Recipient | Clicks the same link three times | The next activity runs once | | unit |
 | M08 | Recipient | Clicks with images blocked | Counts as opened too; no "not opened" reminder | | unit |
 | M09 | Recipient | Replies | Lands where Reply-To says, counts as replied; "not replied" does not run | must | unit |
-| M10 | Recipient | Replies with an out-of-office | Does not count as replied * | | ✗ an out-of-office counts as a reply, as in Odoo itself |
+| M10 | Recipient | Replies with an out-of-office | Does not count as opened or replied, "not replied" runs; it lands where Reply-To says. Email Marketing's own mailings count it, as Odoo does * | | unit |
 | M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | unit |
 | M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | unit |
 | M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | unit |
@@ -175,7 +195,12 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | unit |
-| Z02 | Marketer | Contact signs up at 3 at night | Mail does not go out at night * | | ✗ not in the first version: choose a delay |
+| Z02 | Marketer | Contact signs up at 3 at night | With Sending Hours on: the mail or text goes out when they begin, once; tags, activities and server actions run at once * | | unit, browser by hand |
+| Z03 | Marketer | Sending hours end while a large batch goes out | The batch that is going is finished, the rest goes at the next opening; other campaigns do not wait | | unit |
+| Z04 | Marketer | Mail due at 22:00 expires after 2 hours; sending starts at 8:00 | It goes at 8:00 and expires at 10:00 * | | unit |
+| Z05 | Marketer | Presses Start or Update Participants outside the sending hours | The dialog says what runs at once, what waits and when sending starts; the participant shows that time | | unit, browser by hand |
+| Z06 | Marketer | Tests or retries at night, or changes the hours of a running campaign | A test and a retry go at once; other hours count from the next run | | unit |
+| Z07 | Job | 10,000 mails wait for the sending hours | The job looks at them in well under a second, and is not called again before something is due | | hand: 38 ms for a whole run; unit |
 
 ## Results
 

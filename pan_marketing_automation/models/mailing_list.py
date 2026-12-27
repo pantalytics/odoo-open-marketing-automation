@@ -11,6 +11,25 @@ class MailingList(models.Model):
     _inherit = "mailing.list"
 
     @api.ondelete(at_uninstall=False)
+    def _unlink_except_removed_from(self):
+        """Without it that activity would be about the campaign's own lists."""
+        step = (
+            self.env["automation.configuration.step"]
+            .sudo()
+            .search(
+                [("step_type", "=", "list_remove"), ("pan_list_id", "in", self.ids)],
+                limit=1,
+            )
+        )
+        if step:
+            raise UserError(
+                self.env._(
+                    'Campaign "%s" removes contacts from this mailing list.',
+                    step.configuration_id.name,
+                )
+            )
+
+    @api.ondelete(at_uninstall=False)
     def _unlink_except_running(self):
         """Without its last list a running campaign rejects everybody who is in it."""
         campaigns = self.env["automation.configuration"].sudo()

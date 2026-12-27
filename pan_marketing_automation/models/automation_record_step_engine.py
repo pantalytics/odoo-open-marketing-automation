@@ -148,9 +148,13 @@ class AutomationRecordStep(models.Model):
         Step._pan_recover()
         Step._pan_expire()
         skipped = self.env["automation.configuration.step"].sudo()
+        woken = self.env["automation.configuration"].sudo()
         while True:
+            held = woken._pan_held_steps()
+            woken |= Step._pan_wake_at_opening(held, woken)
             groups = Step._read_group(
                 Step._pan_due_domain()
+                & Step._pan_not_held_domain(held)
                 & Domain("configuration_step_id", "not in", skipped.ids),
                 ["configuration_step_id"],
                 ["__count"],
@@ -216,7 +220,8 @@ class AutomationRecordStep(models.Model):
         size = BATCH_SLOW if config_step.step_type == "action" else BATCH
         due = self.search(
             self._pan_due_domain()
-            & Domain("configuration_step_id", "=", config_step.id),
+            & Domain("configuration_step_id", "=", config_step.id)
+            & self._pan_not_held_domain(config_step._pan_held()),
             order="scheduled_date, id",
             limit=size,
         ).try_lock_for_update(allow_referencing=True)
@@ -319,7 +324,7 @@ class AutomationRecordStep(models.Model):
         while steps := self.search(expired, limit=1000).try_lock_for_update(
             allow_referencing=True
         ):
-            steps._expiry()
+            (steps - steps._pan_count_from_opening())._expiry()
             if not self._pan_commit(len(steps)):
                 return
 
@@ -435,6 +440,8 @@ class AutomationRecordStep(models.Model):
                     self._pan_add_tag(config_step, record)
                 elif config_step.step_type == "list":
                     left_out = self._pan_add_to_list(config_step, record)
+                elif config_step.step_type == "list_remove":
+                    left_out = self._pan_remove_from_lists(config_step, record)
                 elif config_step.step_type == "action":
                     context = json.loads(config_step.server_context or "{}")
                     config_step.server_action_id.with_env(env).with_context(

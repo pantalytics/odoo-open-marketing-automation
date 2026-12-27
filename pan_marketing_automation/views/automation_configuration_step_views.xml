@@ -7,7 +7,7 @@
         <field name="mode">primary</field>
         <field name="priority">5</field>
         <field name="arch" type="xml">
-            <form string="Activity">
+            <form string="Activity" js_class="pan_activity_form">
                 <sheet>
                     <field name="configuration_id" invisible="1" />
                     <field name="model" invisible="1" />
@@ -32,6 +32,7 @@
                             <field name="server_action_id" invisible="step_type != 'action'" required="step_type == 'action'" context="{'default_model_id': model_id}" />
                             <field name="pan_tag_ref" invisible="step_type != 'tag'" required="step_type == 'tag'" options="{'model_field': 'pan_tag_model_id', 'no_open': True}" />
                             <field name="pan_list_id" invisible="step_type != 'list'" required="step_type == 'list'" options="{'no_open': True}" />
+                            <field name="pan_list_id" invisible="step_type != 'list_remove'" placeholder="Lists of the campaign" options="{'no_create': True, 'no_open': True}" />
                             <field name="activity_type_id" invisible="step_type != 'activity'" required="step_type == 'activity'" options="{'no_create': True, 'no_open': True}" />
                             <field name="activity_summary" invisible="step_type != 'activity'" />
                             <label for="activity_date_deadline_range" invisible="step_type != 'activity'" />
@@ -65,7 +66,9 @@
                     </group>
                     <group name="filter">
                         <field name="domain" string="Filter" widget="domain" class="o_pan_domain" invisible="pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
-                        <field name="pan_matching_count" />
+                        <field name="pan_applied_domain" widget="domain" class="o_pan_domain" readonly="1" invisible="not pan_applied_domain or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                        <label for="pan_matching_count" />
+                        <button name="action_pan_view_matching" type="object" class="o_pan_count btn btn-link p-0 text-start"><field name="pan_matching_count" /></button>
                     </group>
                 </sheet>
             </form>

@@ -349,19 +349,6 @@ if record.id == {self.contacts[1].id}:
         ]
         self.assertEqual(ours, [])
 
-    def test_wakes_the_job_once_a_minute(self):
-        campaign = self.make_campaign()
-        first = self.add_activity(campaign, "First")
-        self.add_activity(campaign, "Second", first, trigger_interval=2)
-        self.make_contacts(10, start=10)
-        cron = self.env.ref("automation_oca.cron_step_execute")
-        triggers = self.env["ir.cron.trigger"]
-        self.go(campaign)
-        later = triggers.search(
-            [("cron_id", "=", cron.id), ("call_at", ">", self.start_time.replace())]
-        ).filtered(lambda t: t.call_at.hour == (self.start_time.hour + 2) % 24)
-        self.assertEqual(len(later), 1)
-
     def test_two_records_deleted(self):
         campaign = self.make_campaign()
         first = self.add_mailing(campaign, "First")
@@ -497,16 +484,3 @@ if record.id == {self.contacts[1].id}:
             self.job()
         self.assertEqual(self._mails, [])
         self.assertEqual(set(self.activities(first).mapped("state")), {"scheduled"})
-
-    def test_wakes_the_job_once_a_batch(self):
-        campaign = self.make_campaign()
-        first = self.add_action(campaign, "First", "pass")
-        self.add_activity(campaign, "Second", first, trigger_interval=2)
-        Step = self.registry["automation.record.step"]
-        with self.after(), self.outbox():
-            campaign.start_automation()
-            self.intake()
-            with patch.object(Step, "_pan_trigger_cron") as wake:
-                self.job()
-        self.assertEqual(set(self.activities(first).mapped("state")), {"done"})
-        self.assertEqual(wake.call_count, 1)

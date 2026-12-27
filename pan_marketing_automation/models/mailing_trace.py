@@ -1,6 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import fields, models
+from odoo.fields import Domain
 
 
 class MailingTrace(models.Model):
@@ -16,7 +17,16 @@ class MailingTrace(models.Model):
         readonly=True,
     )
 
+    def _pan_by_a_person(self, domain):
+        """An automatic answer is nothing the recipient of a campaign's mail did. The
+        other mailings are Odoo's."""
+        if not self.env.context.get("pan_automatic_answer"):
+            return self, domain
+        others = Domain("pan_record_step_id", "=", False)
+        return self.filtered_domain(others), domain and Domain(domain) & others
+
     def set_opened(self, domain=None):
+        self, domain = self._pan_by_a_person(domain)
         traces = super().set_opened(domain=domain)
         traces.pan_record_step_id.sudo()._set_mail_open()
         return traces
@@ -27,6 +37,7 @@ class MailingTrace(models.Model):
         return traces
 
     def set_replied(self, domain=None):
+        self, domain = self._pan_by_a_person(domain)
         traces = super().set_replied(domain=domain)
         traces.pan_record_step_id.sudo()._set_mail_reply()
         return traces
