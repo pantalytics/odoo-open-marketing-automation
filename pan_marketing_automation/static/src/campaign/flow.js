@@ -9,6 +9,8 @@ import { _t } from "@web/core/l10n/translation";
 import { registry } from "@web/core/registry";
 import { useService } from "@web/core/utils/hooks";
 import { standardFieldProps } from "@web/views/fields/standard_field_props";
+import { FlowFilter } from "./flow_filter";
+import { FlowGraph, useFlowGraphs } from "./flow_graph";
 
 /** The activities of a campaign or a participant, each under the one it follows. */
 class Flow extends Component {
@@ -47,7 +49,16 @@ class Flow extends Component {
 
 export class CampaignFlow extends Flow {
     static template = "pan_marketing_automation.CampaignFlow";
-    static components = { Dropdown, DropdownItem };
+    static components = { Dropdown, DropdownItem, FlowFilter, FlowGraph };
+
+    setup() {
+        super.setup();
+        this.graphs = useFlowGraphs(() => this.props.record.resId, () => this.rows);
+    }
+
+    showsGraph(row) {
+        return this.graphs.shows(row);
+    }
 
     /** The dialog writes by itself, so what is on the screen goes first. */
     async saved() {

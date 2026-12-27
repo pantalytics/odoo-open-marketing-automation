@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.FlowFilter">
+        <button type="button" class="o_pan_flow_filter btn btn-link p-0" t-att-aria-expanded="state.shown" t-on-click="toggle"><i class="fa fa-filter me-1" aria-hidden="true" />Filter</button>
+        <div t-if="state.shown" class="o_pan_flow_conditions w-100 border rounded p-2 my-1" t-att-aria-busy="!state.ready">
+            <i t-if="!state.ready" class="fa fa-spinner fa-spin" role="img" aria-label="Loading" />
+            <t t-else="">
+                <div t-foreach="state.conditions" t-as="condition" t-key="condition_index" class="o_pan_flow_condition text-break" t-esc="condition" />
+                <button t-if="state.count !== false" type="button" class="o_pan_flow_matching btn btn-link p-0" t-on-click="props.open"><t t-esc="state.count" /> record(s)</button>
+            </t>
+        </div>
+    </t>
+</templates>

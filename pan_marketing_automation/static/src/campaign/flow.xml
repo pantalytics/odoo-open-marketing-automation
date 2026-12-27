@@ -7,7 +7,7 @@
                     <span t-if="row.event" class="fw-bold"><i t-if="row.event_icon" class="me-1" t-att-class="row.event_icon" aria-hidden="true" /><t t-esc="row.event" /></span>
                     <span><i class="fa fa-clock-o me-1" aria-hidden="true" /><t t-esc="row.when" /></span>
                     <span t-if="row.expiry"><i class="fa fa-hourglass-end me-1" aria-hidden="true" />Expires after <t t-esc="row.expiry" /></span>
-                    <span t-if="row.filtered"><i class="fa fa-filter me-1" aria-hidden="true" />Filter</span>
+                    <FlowFilter t-if="row.filtered" stepId="row.id" open="() => this.call(row, 'action_pan_view_flow_matching')" />
                 </div>
                 <div class="o_pan_flow_card">
                     <div class="d-flex align-items-center gap-2 p-2">
@@ -22,6 +22,7 @@
                         <button type="button" class="o_pan_flow_delete btn btn-link btn-sm text-muted px-2" title="Delete" aria-label="Delete" t-on-click="() => this.deleteActivity(row)"><i class="fa fa-trash-o" /></button>
                     </div>
                     <div t-if="row.problem" class="o_pan_flow_problem px-2 pb-2 text-warning-emphasis"><i class="fa fa-exclamation-triangle me-1" aria-hidden="true" /><t t-esc="row.problem" /></div>
+                    <FlowGraph t-if="showsGraph(row)" name="row.name" data="graphs.data" stepId="row.id" />
                     <div t-if="row.results.length" class="o_pan_flow_results">
                         <button t-foreach="row.results" t-as="figure" t-key="figure.result" type="button" class="o_pan_flow_result btn btn-link" t-att-data-result="figure.result" t-on-click="() => this.openResults(row, figure.result)">
                             <span class="fw-bold" t-esc="figure.count" />

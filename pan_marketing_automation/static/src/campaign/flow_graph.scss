@@ -1,0 +1,29 @@
+.o_pan_flow_graph {
+    min-height: 10rem; // its place, before the days are there
+
+    .o_pan_flow_legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 map-get($spacers, 3);
+        margin-bottom: map-get($spacers, 1);
+    }
+
+    .o_pan_flow_line {
+        display: inline-block;
+        width: 1.25rem;
+        margin-right: map-get($spacers, 1);
+        border-top: 2px solid;
+        vertical-align: middle;
+    }
+
+    .o_pan_flow_canvas {
+        position: relative;
+        height: 7.5rem;
+    }
+}
+
+.o_pan_flow_filter,
+.o_pan_flow_matching {
+    font-size: inherit !important; // as the line it is on
+    line-height: inherit;
+}

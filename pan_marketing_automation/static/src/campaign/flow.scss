@@ -95,3 +95,13 @@
     max-width: 62rem;
     width: 100%;
 }
+
+@include media-breakpoint-down(md) {
+    // Below the names of the columns, and all of it in reach on a low screen.
+    .o_pan_nocontent {
+        align-items: flex-start !important;
+        padding-top: 3rem;
+        overflow-y: auto;
+        pointer-events: auto !important;
+    }
+}
