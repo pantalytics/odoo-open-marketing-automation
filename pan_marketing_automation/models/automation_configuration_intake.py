@@ -37,6 +37,7 @@ class AutomationConfiguration(models.Model):
         self.check_access("write")
         if not self._pan_is_running():
             return self.env["automation.record"]
+        self.sudo()._pan_check_audience()  # a value can be gone since Start
         participants = self._pan_take_in(
             self._get_automation_records_to_create(limit=limit)
         )

@@ -5,10 +5,15 @@ from unittest.mock import patch
 import psycopg2
 
 from odoo import Command
+from odoo.exceptions import UserError
 from odoo.tests import tagged
 from odoo.tools import mute_logger
 
 from .common import CampaignCommon
+
+INTAKE_LOG = (
+    "odoo.addons.pan_marketing_automation.models.automation_configuration_intake"
+)
 
 
 @tagged("post_install", "-at_install", "pan_marketing_automation")
@@ -242,6 +247,62 @@ class TestAudience(CampaignCommon):
         self.assertEqual(campaign.filter_id, saved)
         self.work(hours=1)
         self.assertEqual(self._mails, [])
+
+    def test_saved_filter_of_a_running_campaign(self):
+        """Emptied it would be for everybody. Refused, and with SQL nobody gets in."""
+        saved = self.env["automation.filter"].create(
+            {
+                "name": "Newsletter",
+                "model_id": self.env["ir.model"]._get("res.partner").id,
+                "domain": f"[('category_id', 'in', [{self.tag.id}])]",
+            }
+        )
+        campaign = self.make_campaign(filter_id=saved.id, editable_domain="[]")
+        self.add_mailing(campaign, "First")
+        self.go(campaign)
+        self.assertEqual(len(self._mails), 3)
+        everybody = "[('name', 'ilike', '')]"
+        with (
+            self.assertRaisesRegex(UserError, 'Fill in "Name" in the filter'),
+            self.env.cr.savepoint(),
+        ):
+            saved.domain = everybody
+        self.env.invalidate_all()
+        self.env.cr.execute(
+            "UPDATE automation_filter SET domain = %s WHERE id = %s",
+            [everybody, saved.id],
+        )
+        self.env.invalidate_all()
+        with mute_logger(INTAKE_LOG):
+            self.work(hours=1)
+        self.assertEqual(self._mails, [])
+        self.assertEqual(campaign.record_count, 3)
+        self.assertIn('Fill in "Name"', campaign.pan_error)
+        campaign.done_automation()
+        saved.domain = everybody
+        with self.assertRaisesRegex(UserError, "Fill in"):
+            campaign.start_automation()
+        saved.domain = f"[('category_id', 'in', [{self.tag.id}])]"
+        self.go(campaign, hours=2)
+        self.assertFalse(campaign.pan_error)
+
+    def test_filter_of_an_activity_without_a_value(self):
+        """It waits and the campaign says so: nobody loses the activity."""
+        campaign = self.make_campaign()
+        step = self.add_mailing(campaign, "Broken")
+        with self.after(), self.outbox(), mute_logger(INTAKE_LOG):
+            campaign.start_automation()
+            self.intake()
+            step.domain = "[('category_id', 'in', [])]"
+            self.job()
+        self.assertEqual(self._mails, [])
+        self.assertEqual(set(self.activities(step).mapped("state")), {"scheduled"})
+        self.assertEqual(campaign.pan_error, 'Broken: Fill in "Tags" in the filter.')
+        self.contacts[0].phone = "+31 20 555 0100"
+        step.domain = "[('phone', '!=', '')]"
+        self.work(hours=1)
+        self.assertEqual(self.sent_to(), [self.contacts[0].email_formatted])
+        self.assertFalse(campaign.pan_error)
 
     def merge(self, *contacts):
         """Contacts > Merge. The last one stays."""
