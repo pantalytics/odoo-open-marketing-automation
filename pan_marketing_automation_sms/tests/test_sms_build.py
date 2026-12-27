@@ -22,6 +22,11 @@ class TestSmsBuild(SmsCommon):
         self.assertFalse({"sms_click", "sms_bounce"} & set(mail.trigger_child_types))
         with self.assertRaises(ValidationError):
             self.add_activity(campaign, "Opened", text, "mail_open")
+        for trigger in text.trigger_child_types:
+            child = self.add_tag(campaign, trigger, text, trigger)
+            self.assertEqual(
+                set(child.pan_trigger_choices), {"start", *text.trigger_child_types}
+            )
 
     def test_the_text_belongs_to_the_campaign(self):
         campaign = self.make_campaign()

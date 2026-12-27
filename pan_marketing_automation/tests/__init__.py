@@ -13,4 +13,5 @@ from . import test_rights
 from . import test_screens
 from . import test_starters
 from . import test_transactions
+from . import test_triggers
 from . import test_uninstall
