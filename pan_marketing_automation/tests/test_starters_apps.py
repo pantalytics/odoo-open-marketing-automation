@@ -250,6 +250,7 @@ class TestStartersApps(CampaignCommon):
         self.set_date(leads, days=1)
         self.set_date(later, days=1, minutes=1)
         won.action_set_won()
+        self.assertEqual((campaign.pan_audience_count, call.pan_matching_count), (2, 2))
         self.work(days=1, hours=1)
         self.assertEqual(lead.activity_ids.user_id, seller)
         self.assertEqual(
