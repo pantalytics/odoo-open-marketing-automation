@@ -250,12 +250,9 @@ class AutomationRecordStep(models.Model):
             left.record_id._pan_end("archived")
             steps -= left
 
-        opted_out = steps.filtered(
-            lambda s: (
-                s.record_id.pan_unsubscribed
-                and s.step_type in self._pan_opt_out_types()
-            )
-        )
+        opted_out = steps.filtered("record_id.pan_unsubscribed")
+        if config_step.step_type not in self._pan_opt_out_types():
+            opted_out = self.browse()
         opted_out._pan_not_sent(_("Opted Out"))
         steps -= opted_out
 

@@ -11,6 +11,11 @@ TAGS = {
     "crm.lead": "tag_ids",
 }
 TAG_MODELS = ("res.partner.category", "crm.tag")
+NEEDED = {
+    "mail.template": ("mail_template_id", ("step_type", "=", "mail")),
+    "ir.actions.server": ("server_action_id", ("step_type", "=", "action")),
+    "ir.model.fields": ("trigger_date_field_id", ("trigger_date_kind", "=", "date")),
+}
 
 
 class AutomationConfigurationStep(models.Model):
@@ -75,6 +80,20 @@ class AutomationConfigurationStep(models.Model):
             raise UserError(
                 self.env._(
                     'The running campaign "%s" adds this tag. Stop it first.',
+                    step.configuration_id.name,
+                )
+            )
+
+    @api.model
+    def _pan_check_unused(self, records):
+        """Without what it does, or the date it counts from, an activity leaves everybody
+        out too."""
+        field, kind = NEEDED[records._name]
+        step = self._pan_used_by_running([kind, (field, "in", records.ids)])
+        if step:
+            raise UserError(
+                self.env._(
+                    'The running campaign "%s" uses this. Stop it first.',
                     step.configuration_id.name,
                 )
             )

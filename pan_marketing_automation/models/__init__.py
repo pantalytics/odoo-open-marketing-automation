@@ -4,6 +4,7 @@ from . import automation_configuration_check
 from . import automation_configuration_filter
 from . import automation_configuration_intake
 from . import automation_configuration_step
+from . import automation_configuration_step_change
 from . import automation_configuration_step_do
 from . import automation_configuration_step_flow
 from . import automation_configuration_step_plan

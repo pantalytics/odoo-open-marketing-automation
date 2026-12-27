@@ -28,7 +28,7 @@ def uninstall_hook(env):
         {"step_type": "mailing", "pan_missing_app": "SMS"}
     )
     for step in Step.search([("trigger_type", "in", list(TRIGGERS))]):
-        step.trigger_type = TRIGGERS[step.trigger_type]
+        step.with_context(pan_type_goes=True).trigger_type = TRIGGERS[step.trigger_type]
 
     env.flush_all()
     env.cr.execute(

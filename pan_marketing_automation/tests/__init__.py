@@ -15,6 +15,7 @@ from . import test_replies
 from . import test_reports
 from . import test_results
 from . import test_rights
+from . import test_running
 from . import test_screens
 from . import test_starters
 from . import test_starters_apps
