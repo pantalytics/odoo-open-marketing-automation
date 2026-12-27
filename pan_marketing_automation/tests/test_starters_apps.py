@@ -212,20 +212,17 @@ class TestStartersApps(CampaignCommon):
         )
         self.assertEqual(nobodys.activity_ids.user_id, self.user_marketing)
         self.assertEqual(self.ours(), [], "Nothing to the customer")
-        # Whose contact was made with the lead, now or when the day is over.
-        for hours in range(2, 60, 6):
+        for hours in (2, 23, 25, 50):  # nor when the contact is there for a day
             self.work(days=1, hours=hours)
         self.assertFalse((stranger | made | won).activity_ids)
         self.assertEqual(len((lead | nobodys).activity_ids), 2, "Once")
 
-        # A contact of an hour before its lead: a day later at most.
-        fresh = self.make_lead("Fresh", partner_id=later.id)
-        self.set_date(later, days=5)
-        self.set_date(fresh, days=5, hours=1)
-        self.work(days=5, hours=2)
-        self.assertFalse(fresh.activity_ids)
-        self.work(days=6, minutes=30)
-        self.assertEqual(len(fresh.activity_ids), 1)
+        # The new customer comes back.
+        returns = self.make_lead("Returns", partner_id=later.id)
+        self.set_date(returns, days=5)
+        self.work(days=5, hours=1)
+        self.assertEqual(len(returns.activity_ids), 1)
+        self.assertFalse(made.activity_ids)
 
         # With a delay of a week it still comes, unless the lead was won.
         call.write({"trigger_interval": 7, "trigger_interval_type": "days"})
@@ -238,6 +235,9 @@ class TestStartersApps(CampaignCommon):
         self.work(days=16)
         self.assertEqual(len(slow.activity_ids), 1)
         self.assertFalse(soon_won.activity_ids)
+        data = campaign.with_env(self.env)._export_configuration()
+        values = campaign._create_document_from_data_vals(data)
+        self.assertTrue(values["pan_known_contact"])
 
     def test_hot_lead(self):
         if not self.with_app("crm.lead", "hot_lead"):

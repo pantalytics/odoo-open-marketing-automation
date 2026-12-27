@@ -86,6 +86,7 @@ class AutomationConfiguration(models.Model):
                 "name": starter["name"],
                 "model_id": self.env["ir.model"]._get(starter["model"]).id,
                 "pan_only_new": starter.get("only_new", True),
+                "pan_known_contact": starter.get("known_contact", False),
                 "editable_domain": starter.get("domain", "[]"),
             }
         )

@@ -50,6 +50,7 @@
                             <field name="pan_mailing_list_ids" widget="many2many_tags" options="{'no_create_edit': True}" invisible="model and model != 'mailing.contact'" />
                             <field name="pan_all_contacts" invisible="model != 'mailing.contact' or pan_mailing_list_ids" />
                             <field name="pan_only_new" invisible="not model" />
+                            <field name="pan_known_contact" invisible="model != 'crm.lead'" />
                             <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
                             <field name="domain" string="Filter" widget="domain" class="o_pan_domain" readonly="1" invisible="not filter_id or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
                             <field name="editable_domain" widget="domain" class="o_pan_domain" invisible="filter_id or not model or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />

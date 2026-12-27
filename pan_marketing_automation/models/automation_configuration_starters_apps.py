@@ -4,12 +4,6 @@ from odoo import api, models
 
 # Checked at each activity: a lead that was won gets nothing more.
 NOT_WON = "[('won_status', '!=', 'won')]"
-# The contact was there before the lead. Between the two there is a moment that is a day
-# ago once: until then the lead waits, and a contact made with or after its lead never fits.
-KNOWN_CONTACT = (
-    "[('partner_id', '!=', False), ('create_date', '>=', '-1d'),"
-    " ('partner_id.create_date', '<', '-1d')]"
-)
 CONFIRMED = "('state', '=', 'sale')"
 
 
@@ -29,7 +23,8 @@ class AutomationConfiguration(models.Model):
                 "text": self.env._("A call when a known contact has a new lead"),
                 "icon": "fa-phone",
                 "model": "crm.lead",
-                "domain": KNOWN_CONTACT,
+                "domain": NOT_WON,
+                "known_contact": True,
             },
             "hot_lead": {
                 "group": group,
@@ -113,15 +108,7 @@ class AutomationConfiguration(models.Model):
 
     def _pan_starter_calls(self):
         _ = self.env._
-        # The campaign's filter is about today. With a filter of its own the call is still
-        # planned when somebody gives it a delay of a week.
-        self._pan_starter_activity(
-            _("Call"),
-            _("New lead of a known contact"),
-            trigger_interval=0,
-            domain=NOT_WON,
-            apply_parent_domain=False,
-        )
+        self._pan_starter_activity(_("Call"), _("New lead of a known contact"))
 
     def _pan_starter_hot_lead(self):
         _ = self.env._

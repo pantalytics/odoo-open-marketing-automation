@@ -95,6 +95,7 @@
     .o_pan_starter {
         display: flex;
         flex-direction: column;
+        align-items: center;
         gap: map-get($spacers, 1);
         white-space: normal;
 
@@ -102,6 +103,7 @@
         @include media-breakpoint-down(md) {
             display: grid;
             grid-template-columns: auto 1fr;
+            justify-items: start;
             gap: 0 map-get($spacers, 3);
             padding: map-get($spacers, 2) map-get($spacers, 3) !important;
             text-align: start;

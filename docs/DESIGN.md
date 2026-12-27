@@ -104,7 +104,8 @@ Enterprise.
     effect and runs with the rights of the campaign's responsible.
     **Remove from Mailing List** deletes the subscription of the address, never one that says opted out. Without a
     list chosen it is about the campaign's own. An order counts for its contact, the contact's company and the same
-    email address; counting takes the right to see all orders.
+    email address; counting takes the right to see all orders. **Known Contacts**, for leads: a contact made for
+    its lead or at converting it is not a known one, and a filter cannot compare two fields.
 
 ## Rules
 

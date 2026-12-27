@@ -31,7 +31,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | unit |
 | B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | browser E17 |
 | B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
-| B13 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | todo |
+| B13 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | unit, by hand at 1440 and 390 wide |
 | B14 | Marketer | Starts a starter campaign with the discount code, the catalog's link or the product not filled in | Refused, and says what is missing; put back while it runs, that mail does not go out | must | unit |
 | B15 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field; never everybody | must | unit |
 
@@ -102,7 +102,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A22 | Marketer | Welcome: the address bounces | It leaves the campaign's list and gets no reminder; its other lists stay | must | unit |
 | A23 | Marketer | Removes contacts from a list as an activity | By address; who opted out stays known as opted out; from the campaign's own list: they leave the campaign; without the right Start refuses | must | unit |
 | A24 | Marketer | Commercial Prospection | Only the chosen tags; who clicks or replies gets a call or to-do for their salesperson, who did not open a second mail | | unit |
-| A25 | Salesperson | A known contact has a new lead | A call for the lead's salesperson within the hour, a day at most for a contact made just before; none for a contact made with or after the lead | | unit, with CRM |
+| A25 | Salesperson | A known contact has a new lead | A call for the lead's salesperson within the hour; none for a contact made in the hour before the lead or after it | | unit, with CRM |
 | A26 | Marketer | Prioritize Hot Leads | High priority when the mail is opened; a won lead and a higher priority stay as they are; only leads the responsible may change | must | unit, with CRM |
 | A27 | Marketer | Anniversary Discount | One mail a year after the contact was made, not each year, not to colleagues | | unit |
 | A28 | Marketer | Purchase Follow-up | A week after the order was confirmed, once for two orders; nobody for a quotation, another product or a cancelled order | must | unit, with Sales |

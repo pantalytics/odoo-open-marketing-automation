@@ -12,6 +12,7 @@ from odoo.tools.safe_eval import safe_eval
 _logger = logging.getLogger(__name__)
 
 CONTACT = "mailing.contact"
+LEAD = "crm.lead"
 LISTS = ("list_ids", "subscription_ids.list_id")  # how a filter names a list
 MEMBER = ("in", "=", "any", "ilike", "like", "=ilike")
 
@@ -29,6 +30,10 @@ class AutomationConfiguration(models.Model):
     pan_only_new = fields.Boolean(
         "Only New",
         help="Who joined a list, or was created, after the first Start.",
+    )
+    pan_known_contact = fields.Boolean(
+        "Known Contacts",
+        help="Whose contact was there an hour or more before the lead.",
     )
     pan_started_on = fields.Datetime("First Start", copy=False, readonly=True)
     pan_audience_count = fields.Integer(
@@ -118,6 +123,7 @@ class AutomationConfiguration(models.Model):
             "pan_mailing_list_ids",
             "pan_all_contacts",
             "pan_only_new",
+            "pan_known_contact",
             "editable_domain",
             "filter_id",
             "field_id",
@@ -135,6 +141,8 @@ class AutomationConfiguration(models.Model):
         campaign = self.with_env(env).sudo()
         domain = campaign._pan_company_domain(env[campaign.model])
         domain &= campaign._pan_filter()
+        if joining and campaign.pan_known_contact and campaign.model == LEAD:
+            domain &= Domain.custom(to_sql=self._pan_known_contact_sql)
         start = campaign.pan_started_on or fields.Datetime.now()
         if campaign.pan_mailing_list_ids:
             member = Domain("list_id", "in", campaign.pan_mailing_list_ids.ids)
@@ -148,6 +156,17 @@ class AutomationConfiguration(models.Model):
         if joining and campaign.pan_only_new:
             domain &= Domain("create_date", ">=", start)
         return domain
+
+    @staticmethod
+    def _pan_known_contact_sql(model, alias, query):
+        """A contact made for the lead, or later when it was converted, is a new one. A
+        filter cannot say this: it compares a field with a value, not with another field."""
+        return SQL(
+            "EXISTS (SELECT 1 FROM res_partner known WHERE known.id = %s"
+            " AND known.create_date <= %s - INTERVAL '1 hour')",
+            SQL.identifier(alias, "partner_id"),
+            SQL.identifier(alias, "create_date"),
+        )
 
     def _pan_filter(self):
         return Domain(safe_eval(self.domain or "[]", self._get_eval_context()))
