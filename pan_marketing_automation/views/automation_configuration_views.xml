@@ -31,6 +31,9 @@
                         <button name="action_pan_view_participants" type="object" class="oe_stat_button" icon="fa-users" invisible="not record_count">
                             <field name="record_count" widget="statinfo" string="Participants" />
                         </button>
+                        <button name="action_pan_view_templates" type="object" class="oe_stat_button" icon="fa-envelope-o" invisible="not pan_template_count">
+                            <field name="pan_template_count" widget="statinfo" string="Templates" />
+                        </button>
                         <button name="action_pan_view_clicks" type="object" class="oe_stat_button" icon="fa-hand-pointer-o" invisible="not click_count">
                             <field name="click_count" widget="statinfo" string="Clicks" />
                         </button>
@@ -74,7 +77,7 @@
         <field name="model">automation.configuration</field>
         <field name="priority">5</field>
         <field name="arch" type="xml">
-            <kanban js_class="pan_campaign_kanban" group_create="false" group_edit="false" group_delete="false" records_draggable="false" quick_create="false">
+            <kanban js_class="pan_campaign_kanban" default_group_by="pan_stage" group_create="false" group_edit="false" group_delete="false" records_draggable="false" quick_create="false">
                 <templates>
                     <t t-name="card">
                         <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
@@ -134,7 +137,7 @@
                 <separator />
                 <filter name="archived" string="Archived" domain="[('active', '=', False)]" />
                 <group>
-                    <filter name="group_state" string="Status" context="{'group_by': 'state'}" />
+                    <filter name="group_state" string="Status" context="{'group_by': 'pan_stage'}" />
                     <filter name="group_model" string="Target" context="{'group_by': 'model_id'}" />
                     <filter name="group_user" string="Responsible" context="{'group_by': 'pan_user_id'}" />
                 </group>

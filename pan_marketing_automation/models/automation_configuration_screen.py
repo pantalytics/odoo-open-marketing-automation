@@ -2,8 +2,15 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
 from odoo.exceptions import UserError
+from odoo.fields import Domain
+from odoo.tools import SQL
 
 STATES = [("draft", "New"), ("periodic", "Running"), ("done", "Stopped")]
+STAGES = {
+    "new": ("draft",),
+    "running": ("periodic", "ondemand"),
+    "stopped": ("done",),
+}
 
 
 class AutomationConfiguration(models.Model):
@@ -37,6 +44,17 @@ class AutomationConfiguration(models.Model):
     activity_mail_count = fields.Integer("Emails Sent")
     click_count = fields.Integer("Clicks")
     pan_flow = fields.Json(compute="_compute_pan_flow")
+    # The columns of the campaigns: the state, with both ways of running as one.
+    pan_stage = fields.Selection(
+        [("new", "New"), ("running", "Running"), ("stopped", "Stopped")],
+        string="Status",
+        compute="_compute_pan_stage",
+        search="_search_pan_stage",
+        group_expand="_group_expand_pan_stages",
+    )
+    pan_template_count = fields.Integer(
+        "Templates", compute="_compute_pan_template_count"
+    )
 
     @api.depends(
         "model_id",
@@ -50,6 +68,41 @@ class AutomationConfiguration(models.Model):
             campaign.pan_flow = [
                 step._pan_flow_row(depth) for step, depth in steps._pan_in_order()
             ]
+
+    @api.depends("state")
+    def _compute_pan_stage(self):
+        stages = {state: stage for stage, states in STAGES.items() for state in states}
+        for campaign in self:
+            campaign.pan_stage = stages.get(campaign.state, "new")
+
+    def _search_pan_stage(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        states = [state for stage in value for state in STAGES.get(stage, ())]
+        return Domain("state", "in", states)
+
+    def _field_to_sql(self, alias, field_expr, query=None):
+        """Not stored, but it can be grouped by."""
+        if field_expr != "pan_stage":
+            return super()._field_to_sql(alias, field_expr, query)
+        return SQL(
+            "CASE %s WHEN 'draft' THEN 'new' WHEN 'done' THEN 'stopped'"
+            " ELSE 'running' END",
+            self._field_to_sql(alias, "state", query),
+        )
+
+    def _group_expand_pan_stages(self, stages, domain):
+        return list(STAGES)
+
+    def _pan_template_domain(self):
+        return Domain("pan_configuration_id", "in", self.ids)
+
+    @api.depends("automation_step_ids.pan_mailing_id")
+    def _compute_pan_template_count(self):
+        for campaign in self:
+            campaign.pan_template_count = self.env["mailing.mailing"].search_count(
+                campaign._origin._pan_template_domain()
+            )
 
     def _group_expand_states(self, states, domain):
         return [key for key, _name in STATES] + [
@@ -130,4 +183,17 @@ class AutomationConfiguration(models.Model):
             "view_mode": "list,form",
             "domain": [("configuration_id", "=", self.id), ("is_test", "=", tests)],
             "context": {"create": False, "pan_one_campaign": True},
+        }
+
+    def action_pan_view_templates(self):
+        """The mails and texts of this campaign's activities."""
+        self.ensure_one()
+        view = self.env.ref("pan_marketing_automation.mailing_mailing_view_list")
+        return {
+            "type": "ir.actions.act_window",
+            "name": self.env._("Templates"),
+            "res_model": "mailing.mailing",
+            "views": [(view.id, "list")],
+            "domain": list(self._pan_template_domain()),
+            "context": {"create": False},
         }

@@ -143,3 +143,30 @@ class TestSmsBuild(SmsCommon):
             self.assertTrue(nodes, path)
             for node in nodes:
                 self.assertIn("pan_automation_step_id", node.get("invisible"), path)
+
+    def test_text_between_the_templates(self):
+        """Of its campaign: with the editor for texts, and sent by the campaign only."""
+        campaign = self.make_campaign()
+        self.add_mailing(campaign, "Mail")
+        text = self.add_sms(campaign, "Text").pan_mailing_id
+        self.assertEqual(campaign.pan_template_count, 2)
+        action = campaign.action_pan_view_templates()
+        self.assertIn(text, text.search(action["domain"]))
+        view = self.env["mailing.mailing"].get_view(action["views"][0][0], "list")
+        self.assertIn("mailing_type", view["arch"])
+        editor = text.action_pan_edit_template()
+        self.assertEqual(editor["res_id"], text.id)
+        self.assertTrue(editor["context"]["mailing_sms"])
+        for method in ("action_put_in_queue", "action_send_mail"):
+            with self.subTest(method), self.assertRaises(UserError):
+                getattr(text, method)()
+
+    def test_graph_of_a_text(self):
+        campaign = self.make_campaign()
+        step = self.add_sms(campaign, "Text")
+        self.contacts[0].phone = False
+        self.go(campaign)
+        self.env.flush_all()
+        lines = campaign.pan_get_flow_graph()["steps"][str(step.id)]
+        self.assertEqual((sum(lines["success"]), sum(lines["rejected"])), (2, 1))
+        self.assertEqual(step.pan_sent_count, 2)

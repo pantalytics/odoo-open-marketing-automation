@@ -14,4 +14,14 @@
             </button>
         </field>
     </record>
+    <record id="mailing_mailing_view_list" model="ir.ui.view">
+        <field name="name">mailing.mailing.list.pan.sms</field>
+        <field name="model">mailing.mailing</field>
+        <field name="inherit_id" ref="pan_marketing_automation.mailing_mailing_view_list" />
+        <field name="arch" type="xml">
+            <field name="pan_automation_step_id" position="before">
+                <field name="mailing_type" string="Type" />
+            </field>
+        </field>
+    </record>
 </odoo>

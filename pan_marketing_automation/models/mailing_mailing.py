@@ -97,6 +97,13 @@ class MailingMailing(models.Model):
             "views": [(False, "form")],
         }
 
+    def action_pan_edit_template(self):
+        """The editor, as from the flow, but without a way to make another one."""
+        self.ensure_one()
+        action = self.pan_automation_step_id.action_pan_edit_mailing()
+        action["context"] = {**action["context"], "create": False, "delete": False}
+        return action
+
     def _pan_follow_campaign(self):
         for mailing in self:
             campaign = mailing.pan_configuration_id

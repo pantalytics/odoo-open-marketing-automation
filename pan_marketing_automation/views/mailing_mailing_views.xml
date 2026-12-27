@@ -37,4 +37,18 @@
             </xpath>
         </field>
     </record>
+
+    <!-- The mails of one campaign. Made and removed with their activity only. -->
+    <record id="mailing_mailing_view_list" model="ir.ui.view">
+        <field name="name">mailing.mailing.list.pan</field>
+        <field name="model">mailing.mailing</field>
+        <field name="priority">99</field>
+        <field name="arch" type="xml">
+            <list string="Templates" js_class="pan_template_list" create="0" edit="0" delete="0" duplicate="0" action="action_pan_edit_template" type="object" default_order="id">
+                <field name="subject" />
+                <field name="pan_automation_step_id" string="Activity" />
+                <field name="write_date" string="Last Updated on" optional="show" />
+            </list>
+        </field>
+    </record>
 </odoo>

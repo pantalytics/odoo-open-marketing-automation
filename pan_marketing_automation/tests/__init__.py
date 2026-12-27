@@ -7,6 +7,7 @@ from . import test_lists
 from . import test_mail
 from . import test_opt_out
 from . import test_plan
+from . import test_reports
 from . import test_results
 from . import test_rights
 from . import test_screens
