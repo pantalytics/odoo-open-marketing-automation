@@ -99,7 +99,8 @@ class AutomationConfigurationStep(models.Model):
                 reason = self.env._("The date has passed")
             if reason:
                 return {**vals, **self._pan_rejection(reason), "scheduled_date": date}
-        expiry = step.expiry and step._pan_expiry(step._pan_first_moment(date))
+        start = step._pan_first_moment(date)
+        expiry = step._pan_open_expiry(start, step._pan_expiry(start))
         return {**vals, "scheduled_date": date, "expiry_date": expiry}
 
     @api.model

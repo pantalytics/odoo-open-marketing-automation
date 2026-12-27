@@ -22,6 +22,12 @@ class AutomationConfigurationStep(models.Model):
     pan_list_id = fields.Many2one(
         "mailing.list", string="Mailing List", index="btree_not_null"
     )
+    pan_missing_list = fields.Char(
+        "Missing Mailing List",
+        readonly=True,
+        help="The mailing list of an imported activity that is not here. Without this "
+        "Remove from Mailing List would be about the campaign's own lists.",
+    )
 
     @api.model
     def _selection_pan_tag(self):
@@ -48,12 +54,19 @@ class AutomationConfigurationStep(models.Model):
         """The lists that Remove from Mailing List is about: the one chosen, or else the
         campaign's own."""
         step = self.sudo().with_context(active_test=False)
-        if step.pan_list_id:
+        if step.pan_list_id or step.pan_missing_list:
             return step.pan_list_id
         try:
             return step.configuration_id._pan_lists()
         except Exception:  # its filter does not work, which Start says
             return step.configuration_id.pan_mailing_list_ids
+
+    def _pan_list_vals(self, name):
+        """The mailing list of this name, for an imported activity."""
+        found = self.env["mailing.list"].search([("name", "=", name)], limit=2)
+        if len(found) == 1:
+            return {"pan_list_id": found.id}
+        return {"pan_missing_list": name}
 
     @api.depends("configuration_id.model_id")
     def _compute_pan_choices(self):

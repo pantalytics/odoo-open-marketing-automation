@@ -5,7 +5,7 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
-from odoo.orm.domains import DomainAnd, DomainCondition, DomainOr
+from odoo.orm.domains import DomainAnd, DomainCondition, DomainNot, DomainOr
 from odoo.tools import SQL
 from odoo.tools.safe_eval import safe_eval
 
@@ -231,23 +231,32 @@ class AutomationConfiguration(models.Model):
                 )
             )
 
-    def _pan_empty_condition(self, domain):
-        """The condition nobody can meet: one of these values, and there is none yet."""
-        if isinstance(domain, DomainAnd):
-            return next(
-                filter(None, map(self._pan_empty_condition, domain.children)), None
-            )
-        if isinstance(domain, DomainOr):
-            empty = [self._pan_empty_condition(child) for child in domain.children]
-            return empty[0] if all(empty) else None
-        if (
-            isinstance(domain, DomainCondition)
-            and domain.operator == "in"
-            and isinstance(domain.value, (list, tuple, set))
-            and not domain.value
-        ):
-            return domain
-        return None
+    def _pan_empty_condition(self, domain, negated=False):
+        """The condition whose value is not filled in. It leaves nobody or everybody. Next
+        to an OR one that leaves nobody does no harm."""
+        if isinstance(domain, DomainNot):
+            return self._pan_empty_condition(domain.child, not negated)
+        if isinstance(domain, (DomainAnd, DomainOr)):
+            empty = [
+                self._pan_empty_condition(child, negated) for child in domain.children
+            ]
+            if isinstance(domain, DomainOr) == negated or all(empty):
+                return next(filter(None, empty), None)
+            nobody = "not in" if negated else "in"
+            return next((x for x in empty if x and x.operator != nobody), None)
+        if not isinstance(domain, DomainCondition):
+            return None
+        operator, value = domain.operator, domain.value
+        if operator in ("in", "not in"):
+            unfilled = isinstance(value, (list, tuple, set)) and not value
+        elif operator.endswith("like"):
+            unfilled = not value or not str(value).strip()
+        elif operator in ("any", "not any") and isinstance(value, (list, Domain)):
+            inner = Domain(value)
+            unfilled = inner.is_true() or self._pan_empty_condition(inner)
+        else:
+            unfilled = False
+        return domain if unfilled else None
 
     def _pan_path_label(self, path):
         """The name on the screen of the last field of a path."""

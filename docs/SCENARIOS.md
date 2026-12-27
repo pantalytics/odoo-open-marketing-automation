@@ -114,8 +114,10 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A32 | Salesperson | A known contact has a new lead | A call for the lead's salesperson within the hour; none for a contact made in the hour before the lead or after it | | unit, with CRM |
 | A33 | Marketer | Prioritize Hot Leads | High priority when the mail is opened; a won lead and a higher priority stay as they are; only leads the responsible may change | must | unit, with CRM |
 | A34 | Marketer | Anniversary Discount | One mail a year after the contact was made, not each year, not to colleagues | | unit |
-| A35 | Marketer | Purchase Follow-up | A week after the order was confirmed, once for two orders; nobody for a quotation, another product or a cancelled order | must | unit, with Sales |
+| A35 | Marketer | Purchase Follow-up | A week after the order was confirmed, once for two orders; nobody for a quotation, another product, a cancelled order or an archived customer | must | unit, with Sales |
 | A36 | Marketer | Create Repeat Customers | Four weeks after a first and only order; nothing for who ordered again, also as a guest with the same address or by a colleague; refused for who may not see all orders | must | unit, with Sales |
+| A37 | Marketer | Exports a campaign that removes contacts from a list, imports it where that list is not | Start is refused and names the list; never the campaign's own list instead | must | unit |
+| A38 | Administrator | Uninstalls Sales while a campaign filters on Confirmed Orders | The campaign shows an error and sends nothing | must | unit for the filter |
 
 ## Opt-out and blacklist
 
@@ -197,7 +199,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | unit |
 | Z02 | Marketer | Contact signs up at 3 at night | With Sending Hours on: the mail or text goes out when they begin, once; tags, activities and server actions run at once * | | unit, browser by hand |
 | Z03 | Marketer | Sending hours end while a large batch goes out | The batch that is going is finished, the rest goes at the next opening; other campaigns do not wait | | unit |
-| Z04 | Marketer | Mail due at 22:00 expires after 2 hours; sending starts at 8:00 | It goes at 8:00 and expires at 10:00 * | | unit |
+| Z04 | Marketer | Mail due at 22:00 expires after 2 hours; sending starts at 8:00 | It goes at 8:00 and expires at 10:00; due at 17:58 with hours until 18:00 it expires at 9:58 the next day * | | unit |
 | Z05 | Marketer | Presses Start or Update Participants outside the sending hours | The dialog says what runs at once, what waits and when sending starts; the participant shows that time | | unit, browser by hand |
 | Z06 | Marketer | Tests or retries at night, or changes the hours of a running campaign | A test and a retry go at once; other hours count from the next run | | unit |
 | Z07 | Job | 10,000 mails wait for the sending hours | The job looks at them in well under a second, and is not called again before something is due | | hand: 38 ms for a whole run; unit |

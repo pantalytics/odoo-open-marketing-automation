@@ -83,19 +83,43 @@ class AutomationConfiguration(models.Model):
         local = pytz.utc.localize(date).astimezone(zone).replace(tzinfo=None)
         today = local.replace(hour=0, minute=0, second=0, microsecond=0)
         for days in range(8):  # a weekend, and a day whose hours the clock skips
-            day = today + timedelta(days=days)
-            if campaign.pan_send_working_days and day.weekday() >= 5:
-                continue
-            start, end = (
-                zone.localize(day + timedelta(minutes=minutes))
-                .astimezone(pytz.utc)
-                .replace(tzinfo=None)
-                for minutes in campaign._pan_send_minutes()
-            )
-            moment = max(start, date)
-            if moment < end:
-                return moment
+            start, end = campaign._pan_send_day(zone, today + timedelta(days=days))
+            if start and max(start, date) < end:
+                return max(start, date)
         return date
+
+    def _pan_send_day(self, zone, day):
+        """When the hours of a day on the clock of ``zone`` begin and end, in UTC."""
+        if self.pan_send_working_days and day.weekday() >= 5:
+            return None, None
+        return [
+            zone.localize(day + timedelta(minutes=minutes))
+            .astimezone(pytz.utc)
+            .replace(tzinfo=None)
+            for minutes in self._pan_send_minutes()
+        ]
+
+    def _pan_send_carry(self, start, expiry):
+        """The expiry of what may go out from ``start`` on. When that is outside the hours,
+        what was left at closing time goes on when they begin again, for one day at most."""
+        opening = self._pan_send_moment(expiry)
+        if opening <= expiry:
+            return expiry
+        campaign = self.sudo()
+        zone = campaign._pan_timezone()
+
+        def midnight(date):
+            local = pytz.utc.localize(date).astimezone(zone).replace(tzinfo=None)
+            return local.replace(hour=0, minute=0, second=0, microsecond=0)
+
+        days = (midnight(expiry) - timedelta(days=days) for days in range(8))
+        ends = (campaign._pan_send_day(zone, day)[1] for day in days)
+        closed = next((end for end in ends if end and end <= expiry), start)
+        left = expiry - max(closed, start)
+        if not left:
+            return expiry
+        _start, end = campaign._pan_send_day(zone, midnight(opening))
+        return min(opening + left, end)
 
     @api.model
     def _pan_held_steps(self):
@@ -124,6 +148,17 @@ class AutomationConfigurationStep(models.Model):
         ):
             return date
         return self.configuration_id._pan_send_moment(date)
+
+    def _pan_open_expiry(self, start, expiry):
+        """When this activity expires that can run from ``start`` on."""
+        self.ensure_one()
+        if (
+            not expiry
+            or self.step_type
+            not in self.env["automation.record.step"]._pan_opt_out_types()
+        ):
+            return expiry
+        return self.configuration_id._pan_send_carry(start, expiry)
 
 
 class AutomationRecordStep(models.Model):
@@ -163,18 +198,22 @@ class AutomationRecordStep(models.Model):
         return campaigns
 
     def _pan_count_from_opening(self):
-        """Of these activities whose time is up, those that never had a chance: they
-        would have expired before the hours began. Their time counts from then.
-        Returns those that have time left."""
+        """Of these activities whose time is up, those that have time left by the hours of
+        now: other hours came after they were planned. What would have expired before
+        the hours began counts from then."""
         now = fields.Datetime.now()
         left = self.browse()
         for step in self:
             due, expiry = step.scheduled_date, step.expiry_date
             if not due or step.pan_by_hand or not step.configuration_step_id:
                 continue
-            start = step.configuration_step_id._pan_first_moment(due)
-            if due < expiry <= start and start + (expiry - due) > now:
-                step.expiry_date = start + (expiry - due)
+            config = step.configuration_step_id
+            start = config._pan_first_moment(due)
+            if due < expiry <= start:
+                expiry = start + (expiry - due)
+            expiry = config._pan_open_expiry(start, expiry)
+            if expiry > now:
+                step.expiry_date = expiry
                 left |= step
         return left
 

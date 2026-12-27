@@ -165,6 +165,30 @@ class TestStartersApps(CampaignCommon):
         self.go(campaign)
         self.assertEqual(len(self._mails), 3)
 
+    def test_an_empty_value_is_never_everybody(self):
+        campaign = self.make_campaign()
+        self.add_mailing(campaign, "First")
+        tag = self.tag.id
+        for domain in (
+            "[('name', 'ilike', '')]",
+            "[('name', 'ilike', ' ')]",
+            "[('name', '=ilike', False)]",
+            "[('country_id', 'ilike', '')]",
+            "[('category_id', 'not in', [])]",
+            "['!', ('category_id', 'in', [])]",
+            "[('category_id', 'any', [])]",
+            "[('category_id', 'any', [('name', 'ilike', '')])]",
+            f"['|', ('category_id', 'in', [{tag}]), ('name', 'ilike', '')]",
+            f"['!', '&', ('category_id', 'in', [{tag}]), ('id', 'in', [])]",
+        ):
+            with self.subTest(domain=domain):
+                campaign.editable_domain = domain
+                self.assert_refused(campaign, "Fill in")
+        campaign.editable_domain = (
+            f"['!', '|', ('category_id', 'not in', [{tag}]), ('email', '=', False)]"
+        )
+        self.assertIsNone(campaign._pan_empty_condition(campaign._pan_filter()))
+
     # ------------------------------------------------------------
     # CRM
     # ------------------------------------------------------------
@@ -324,13 +348,14 @@ class TestStartersApps(CampaignCommon):
         if not self.with_app("sale.order", "purchase"):
             return
         lamp, chair = self.make_products()
-        anna, other, slow, cancels, blocked, past = self.make_contacts(6, 30)
+        anna, other, slow, cancels, blocked, past, left = self.make_contacts(7, 30)
         self.env["mail.blacklist"]._add(blocked.email)
         self.make_order(past, lamp, days=-30)
         self.make_order(anna, lamp)
         self.make_order(anna, lamp, hours=2)
         self.make_order(other, chair)
         self.make_order(blocked, lamp)
+        self.make_order(left, lamp)
         quotation = self.make_order(slow, lamp, confirm=False)
         cancelled = self.make_order(cancels, lamp)
         campaign = self.starter("purchase")
@@ -344,6 +369,7 @@ class TestStartersApps(CampaignCommon):
         with self.after(days=3):
             quotation.action_confirm()
             cancelled._action_cancel()
+            left.active = False
         self.work(days=3, hours=1)
         self.work(days=6)
         self.assertEqual(self._mails, [])
@@ -360,8 +386,8 @@ class TestStartersApps(CampaignCommon):
         if not self.with_app("sale.order", "repeat"):
             return
         lamp, chair = self.make_products()
-        once, again, guest, regular, blocked, boss, clerk = people = self.make_contacts(
-            7, 40
+        once, again, guest, regular, blocked, left, boss, clerk = people = (
+            self.make_contacts(8, 40)
         )
         clerk.parent_id = boss
         boss.is_company = True
@@ -374,6 +400,7 @@ class TestStartersApps(CampaignCommon):
         self.go(campaign)
         self.assertEqual(self._mails, [])
         self.make_order(again, chair, days=14)
+        left.active = False
         # A guest of the webshop is a new contact each time; a colleague orders too.
         twin = self.make_contacts(1, 50, email=guest.email.upper())
         self.make_order(twin, chair, days=14)
@@ -392,9 +419,12 @@ class TestStartersApps(CampaignCommon):
         known = "pan_order_count" in Partner.fields_get()
         self.assertEqual(known, "sale.order" in self.env)
         zero = [("id", "in", self.contacts.ids), ("pan_order_count", "=", 0)]
-        self.assertEqual(Partner.search(zero), self.contacts)
         if not self.with_app("sale.order", "repeat"):
+            # Sales was uninstalled: an error on the campaign, never everybody.
+            with self.assertRaisesRegex(UserError, "Sales"):
+                Partner.search(zero)
             return
+        self.assertEqual(Partner.search(zero), self.contacts)
         lamp, _chair = self.make_products()
         none, one, two = self.contacts
         self.make_order(one, lamp)

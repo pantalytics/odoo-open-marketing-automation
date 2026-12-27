@@ -5,6 +5,7 @@ from odoo import api, models
 # Checked at each activity: a lead that was won gets nothing more.
 NOT_WON = "[('won_status', '!=', 'won')]"
 CONFIRMED = "('state', '=', 'sale')"
+CUSTOMER = "('partner_id.active', '=', True)"
 
 
 class AutomationConfiguration(models.Model):
@@ -64,7 +65,7 @@ class AutomationConfiguration(models.Model):
                 "icon": "fa-shopping-bag",
                 "model": "sale.order",
                 "only_new": False,
-                "domain": f"[{CONFIRMED}, ('order_line.product_id', 'in', [])]",
+                "domain": f"[{CONFIRMED}, {CUSTOMER}, ('order_line.product_id', 'in', [])]",
             },
             "repeat": {
                 "group": group,
@@ -73,7 +74,7 @@ class AutomationConfiguration(models.Model):
                 "icon": "fa-refresh",
                 "model": "sale.order",
                 "only_new": False,
-                "domain": f"[{CONFIRMED}, ('partner_id.pan_order_count', '=', 1)]",
+                "domain": f"[{CONFIRMED}, {CUSTOMER}, ('partner_id.pan_order_count', '=', 1)]",
                 "right": "sales_team.group_sale_salesman_all_leads",
             },
         }
