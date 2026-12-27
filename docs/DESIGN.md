@@ -128,6 +128,23 @@ Enterprise.
     are Running, and what writes the state in SQL (a copy for testing) cannot leave them behind.
 31. **The number at a filter in the flow** is of who clicks, not of the campaign's responsible: it opens a list.
 
+## Coming from Enterprise
+
+What Migrate finds here since 19.0.1.6.0. The columns of Enterprise's own tables are not in this table yet: this
+repository does not have them. Nothing of it was tried with a backup.
+
+| Field | Since 1.6.0, when nothing is loaded |
+|---|---|
+| `automation_configuration.pan_include_archived` | Empty: archived records stay out |
+| `automation_configuration.pan_send_hours`, `pan_send_from`, `pan_send_to`, `pan_send_working_days` | Off, 8.0, 18.0, off |
+| `automation_configuration.pan_known_contact` | Empty. For leads only |
+| `automation_configuration_step.step_type` | Has `list_remove` as well: Remove from Mailing List |
+| `automation_configuration_step.pan_missing_list` | Empty. The name of a list that could not be found; Start then asks for one |
+| `automation_record_step.pan_by_hand` | Empty |
+| `mailing_filter` | Community's own table: a favorite filter is loaded as it is. The campaign keeps a copy in `editable_domain`, no link |
+
+A campaign with a value in a filter that is not filled in, its own or that of an activity, does not start.
+
 ## Rules
 
 Our fields on others' models carry `pan_`. Odoo Enterprise's code is never opened, copied or quoted:
