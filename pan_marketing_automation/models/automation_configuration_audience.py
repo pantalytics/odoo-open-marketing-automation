@@ -198,6 +198,46 @@ class AutomationConfiguration(models.Model):
     def _pan_check_audience(self):
         if not self._pan_has_audience():
             raise UserError(self.env._("Choose a mailing list, or All Contacts."))
+        try:
+            empty = self._pan_empty_condition(self._pan_filter())
+        except Exception:  # what is wrong with it is said when it is tried
+            return
+        if empty:
+            raise UserError(
+                self.env._(
+                    'Fill in "%s" in the filter.',
+                    self._pan_path_label(empty.field_expr),
+                )
+            )
+
+    def _pan_empty_condition(self, domain):
+        """The condition nobody can meet: one of these values, and there is none yet."""
+        if isinstance(domain, DomainAnd):
+            return next(
+                filter(None, map(self._pan_empty_condition, domain.children)), None
+            )
+        if isinstance(domain, DomainOr):
+            empty = [self._pan_empty_condition(child) for child in domain.children]
+            return empty[0] if all(empty) else None
+        if (
+            isinstance(domain, DomainCondition)
+            and domain.operator == "in"
+            and isinstance(domain.value, (list, tuple, set))
+            and not domain.value
+        ):
+            return domain
+        return None
+
+    def _pan_path_label(self, path):
+        """The name on the screen of the last field of a path."""
+        Model, label = self.env[self.model], path
+        for name in path.split("."):
+            field = Model._fields.get(name) if Model is not None else None
+            if field is None:
+                break
+            label = field._description_string(self.env)
+            Model = self.env[field.comodel_name] if field.relational else None
+        return label
 
     def _pan_check_keeps_list(self):
         for campaign in self:

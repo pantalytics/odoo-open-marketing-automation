@@ -9,6 +9,7 @@ from . import automation_configuration_step_screen
 from . import automation_configuration_now
 from . import automation_configuration_screen
 from . import automation_configuration_starters
+from . import automation_configuration_starters_apps
 from . import automation_filter
 from . import automation_record
 from . import automation_record_step
@@ -26,3 +27,4 @@ from . import mailing_list
 from . import mailing_mailing
 from . import mailing_subscription
 from . import mailing_trace
+from . import res_partner

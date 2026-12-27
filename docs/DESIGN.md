@@ -97,6 +97,14 @@ Enterprise.
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
     Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
 23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
+24. **Starter campaigns** are offered by the app of their target and the user's rights; Sales and CRM are no
+    dependency. What only the marketer knows is a placeholder: a mail that has one (`[DISCOUNT CODE]`, the link to the
+    catalog) does not start and does not go out, nor does a campaign start with an empty value in its filter
+    that leaves nobody. An action a starter needs is made once, for everybody (`pan_in_campaigns`): it has a fixed
+    effect and runs with the rights of the campaign's responsible.
+    **Remove from Mailing List** deletes the subscription of the address, never one that says opted out. Without a
+    list chosen it is about the campaign's own. An order counts for its contact, the contact's company and the same
+    email address; counting takes the right to see all orders.
 
 ## Rules
 

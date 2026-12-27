@@ -82,6 +82,51 @@
         </t>
     </template>
 
+    <template id="starter_mail_catalog">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Our catalog, for free</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>Everything we have is in our catalog. Have a look, and tell us what you think: just reply to this mail.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="catalog" />See the catalog</t>
+        </t>
+    </template>
+    <template id="starter_mail_catalog_reminder">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Did you see our catalog?</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>We sent you our catalog a few days ago. Here it is once more. Do you have a question? Reply to this mail, we are glad to help.</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="catalog" />See the catalog</t>
+        </t>
+    </template>
+    <template id="starter_mail_anniversary">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Our first year together</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>We have known each other for a year now. Thank you for that! With this code you get a discount on your next order:</p>
+            <p style="margin: 24px 0; font-size: 20px; text-align: center;"><strong t-out="code" /></p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Have a look around</t>
+        </t>
+    </template>
+    <template id="starter_mail_purchase">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>How do you like it?</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>Thank you again for your order. We hope you are happy with it. Is something not right, or do you have a question? Reply to this mail, we are glad to help.</p>
+        </t>
+    </template>
+    <template id="starter_mail_repeat">
+        <t t-call="pan_marketing_automation.starter_mail">
+            <h2>Time for something new?</h2>
+            <p>Hello <t t-out="name" />,</p>
+            <p>A few weeks ago you ordered from us. Thank you! Is there anything else we can do for you?</p>
+            <t t-call="pan_marketing_automation.starter_mail_button">
+                <t t-set="href" t-value="site" />Have a look around</t>
+        </t>
+    </template>
+
     <template id="confirm_page" name="Confirm Address">
         <t t-call="mass_mailing.layout">
             <div class="container text-center py-5">

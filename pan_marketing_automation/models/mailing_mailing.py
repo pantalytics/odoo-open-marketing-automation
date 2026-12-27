@@ -1,9 +1,15 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
+import re
+from html import unescape
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 NOBODY = "[(0, '=', 1)]"
+# What a starter campaign cannot know. A mail that still has it does not go out.
+CODE = "[DISCOUNT CODE]"
+CATALOG = "https://www.example.com/your-catalog"
 
 
 class MailingMailing(models.Model):
@@ -28,6 +34,15 @@ class MailingMailing(models.Model):
         index="btree_not_null",
         readonly=True,
     )
+
+    def _pan_placeholder(self):
+        """What the marketer still has to fill in, if anything. Also when it is partly in
+        bold, or only a link."""
+        self.ensure_one()
+        source = f"{self.subject or ''} {self.preview or ''} {self.body_html or ''}"
+        shown = unescape(re.sub(r"<[^>]*>", "", source))
+        both = re.sub(r"\s+", " ", f"{unescape(source)} {shown}").lower()
+        return next((text for text in (CODE, CATALOG) if text.lower() in both), False)
 
     @api.depends("pan_configuration_id")
     def _compute_mailing_domain(self):

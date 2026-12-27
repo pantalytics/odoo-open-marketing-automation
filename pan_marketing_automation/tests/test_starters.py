@@ -2,7 +2,7 @@
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import re
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import HttpCase, tagged
 
 from .common import CampaignCommon
@@ -24,8 +24,18 @@ class TestStarters(CampaignCommon):
         """Only what works with the installed apps and the rights of who looks."""
         campaigns = self.env["automation.configuration"]
         marketing = campaigns.with_user(self.user_marketing).pan_get_starters()
-        keys = [starter["key"] for starter in marketing]
-        self.assertEqual(keys, ["welcome", "double_opt_in", "tag"])
+        # Marketing has no rights to leads and orders, so also with those apps:
+        offered = [(starter["group"], starter["key"]) for starter in marketing]
+        self.assertEqual(
+            offered,
+            [
+                ("Misc", "tag"),
+                ("Misc", "prospect"),
+                ("Marketing", "welcome"),
+                ("Marketing", "double_opt_in"),
+                ("eCommerce", "anniversary"),
+            ],
+        )
         employee = campaigns.with_user(self.user_employee)
         self.assertEqual(employee.pan_get_starters(), [])
         with self.assertRaises(UserError):
@@ -40,9 +50,16 @@ class TestStarters(CampaignCommon):
             self.assertEqual(campaign.state, "draft")
             with self.assertRaisesRegex(UserError, "Choose a mailing list"):
                 campaign._pan_check_startable()
-            campaign.pan_all_contacts = True
+            if key == "welcome":  # bounced addresses leave a list, so it needs one
+                campaign.pan_all_contacts = True
+                with self.assertRaisesRegex(ValidationError, "Remove Bounced"):
+                    campaign._pan_check_startable()
+                news = self.env["mailing.list"].create({"name": "News"})
+                campaign.pan_mailing_list_ids = news
+            else:
+                campaign.pan_all_contacts = True
             campaign._pan_check_startable()
-            self.assertEqual([row["problem"] for row in campaign.pan_flow], ["", ""])
+            self.assertEqual({row["problem"] for row in campaign.pan_flow}, {""})
 
     def test_welcome(self):
         campaign = self.on_news("welcome")
@@ -62,6 +79,30 @@ class TestStarters(CampaignCommon):
         self.assertEqual(self._mails, [])
         self.work(days=4)
         self.assertEqual(self._mails[0]["subject"], "Did you see our welcome?")
+
+    def test_welcome_bounced(self):
+        """The address that bounced leaves the campaign's list, and gets no reminder."""
+        campaign = self.on_news("welcome")
+        campaign.pan_only_new = False
+        offers = self.env["mailing.list"].create({"name": "Offers"})
+        gone, fine = self.make_members(self.news | offers, 2)
+        self.go(campaign)
+        first = campaign.automation_step_ids.filtered(lambda s: not s.parent_id)
+        with self.after(hours=1):
+            self.trace(first, gone).set_bounced()
+        self.work(hours=2)
+        self.env.invalidate_all()
+        self.assertEqual(gone.list_ids, offers, "Only the campaign's list")
+        self.assertEqual(fine.list_ids, self.news | offers)
+        remove = campaign.automation_step_ids.filtered(
+            lambda s: s.step_type == "list_remove"
+        )
+        self.assertEqual(remove._pan_detail_text(), "News")
+        self.assertEqual(self.activities(remove, gone).state, "done")
+        self.assertFalse(self.activities(remove, fine).filtered("processed_on"))
+        self.work(days=4)
+        self.assertEqual(self.sent_to(), fine.mapped("email"))
+        self.assertEqual(self.activities(first, gone).record_id.state, "done")
 
     def test_double_opt_in(self):
         campaign = self.on_news("double_opt_in")
