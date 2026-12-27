@@ -3,6 +3,7 @@ from . import test_build
 from . import test_change
 from . import test_do
 from . import test_engine
+from . import test_filter
 from . import test_lists
 from . import test_mail
 from . import test_opt_out

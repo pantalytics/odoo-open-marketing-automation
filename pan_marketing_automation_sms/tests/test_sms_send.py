@@ -42,6 +42,13 @@ class TestSmsSend(SmsCommon, HttpCase):
             late.message_ids.filtered(lambda m: m.message_type == "sms").body,
         )
 
+    def test_to_an_archived_record(self):
+        self.contacts[0].active = False
+        campaign = self.make_campaign(pan_include_archived=True)
+        self.add_sms(campaign, "Text")
+        self.go(campaign)
+        self.assertEqual(self.numbers(), [self.number(i) for i in range(3)])
+
     def test_links_of_the_company(self):
         site = "https://www.other.example.com"
         with self.other_company(site) as company:
