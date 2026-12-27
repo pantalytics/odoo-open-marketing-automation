@@ -101,7 +101,7 @@ class TestReports(CampaignCommon):
         self.assertEqual(graph["since"], graph["days"][0])
         self.assertEqual(list(graph["steps"]), [str(tag.id)])
 
-    def test_graph_without_tests_or_hidden_records(self):
+    def test_graph_without_tests_with_hidden_records(self):
         campaign = self.make_campaign(user=self.env.ref("base.user_admin"))
         tag = self.add_tag(campaign, "Tagged")
         test = self.env["automation.record"].create(
@@ -124,8 +124,10 @@ class TestReports(CampaignCommon):
         self.go(campaign)
         self.hide(self.contacts[0])
         graph = self.graph(campaign)
-        self.assertEqual(sum(graph["steps"][str(tag.id)]["success"]), 2)
-        self.assertEqual(tag.with_user(self.user_marketing).pan_sent_count, 2)
+        # The figures and the graph are of the campaign, whoever looks.
+        self.assertEqual(sum(graph["steps"][str(tag.id)]["success"]), 3)
+        self.assertEqual(tag.with_user(self.user_marketing).pan_sent_count, 3)
+        self.assertNotIn(self.contacts[0].name, str(graph))
         with self.assertRaises(AccessError):
             self.graph(campaign, user=self.user_employee)
 

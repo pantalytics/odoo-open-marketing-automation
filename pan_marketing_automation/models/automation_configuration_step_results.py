@@ -33,7 +33,8 @@ RESULTS = (
 
 
 class AutomationConfigurationStep(models.Model):
-    """The figures of an activity. Each figure and the list behind it have one domain."""
+    """The figures of an activity. Each figure and the list behind it have one domain; the
+    figure is of all participants, the list has those the user may read."""
 
     _inherit = "automation.configuration.step"
 
@@ -45,14 +46,30 @@ class AutomationConfigurationStep(models.Model):
         compute="_compute_pan_applied_domain",
         help="This filter, those of the activities before it and the campaign's.",
     )
-    pan_scheduled_count = fields.Integer("Scheduled", compute="_compute_pan_results")
-    pan_sent_count = fields.Integer("Sent", compute="_compute_pan_results")
-    pan_opened_count = fields.Integer("Opened", compute="_compute_pan_results")
-    pan_clicked_count = fields.Integer("Clicked", compute="_compute_pan_results")
-    pan_replied_count = fields.Integer("Replied", compute="_compute_pan_results")
-    pan_bounced_count = fields.Integer("Bounced", compute="_compute_pan_results")
-    pan_failed_count = fields.Integer("Failed", compute="_compute_pan_results")
-    pan_left_out_count = fields.Integer("Left Out", compute="_compute_pan_results")
+    pan_scheduled_count = fields.Integer(
+        "Scheduled", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_sent_count = fields.Integer(
+        "Sent", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_opened_count = fields.Integer(
+        "Opened", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_clicked_count = fields.Integer(
+        "Clicked", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_replied_count = fields.Integer(
+        "Replied", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_bounced_count = fields.Integer(
+        "Bounced", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_failed_count = fields.Integer(
+        "Failed", compute="_compute_pan_results", compute_sudo=True
+    )
+    pan_left_out_count = fields.Integer(
+        "Left Out", compute="_compute_pan_results", compute_sudo=True
+    )
 
     @api.depends(
         "domain",
@@ -74,9 +91,23 @@ class AutomationConfigurationStep(models.Model):
                     env = step.configuration_id._pan_env(editing=not step.id)
                     step.pan_matching_count = env[
                         step.configuration_id.model
-                    ].search_count(step._pan_domain(env))
+                    ].search_count(step._pan_matching_domain(env))
             except Exception as error:  # a filter somebody is still writing
                 _logger.info("No count for activity %s: %s", step.id, error)
+
+    def _pan_matching_domain(self, env):
+        """Whom this activity is for, without who opted out of the campaign's lists: they
+        do not get in."""
+        self.ensure_one()
+        first = self
+        while first.apply_parent_domain and first.parent_id:
+            first = first.parent_id
+        domain = self._pan_domain(env)
+        lists = self.configuration_id.sudo().pan_mailing_list_ids
+        if not lists or not first.apply_parent_domain:
+            return domain
+        member = Domain("list_id", "in", lists.ids) & Domain("opt_out", "=", False)
+        return domain & Domain("subscription_ids", "any", member)
 
     def action_pan_view_matching(self):
         """The records that Matching Records counts."""
@@ -85,7 +116,7 @@ class AutomationConfigurationStep(models.Model):
         env = campaign._pan_env()
         return campaign._pan_view_records(
             self._fields["pan_matching_count"]._description_string(self.env),
-            lambda: env[campaign.model].search(self._pan_domain(env)).ids,
+            lambda: env[campaign.model].search(self._pan_matching_domain(env)).ids,
         )
 
     @api.depends(

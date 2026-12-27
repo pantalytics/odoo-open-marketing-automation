@@ -61,7 +61,7 @@ class AutomationConfigurationStep(models.Model):
         """{(activity id, day): count}, from the domains of the figures."""
         if not self:
             return {}
-        Step = self.env["automation.record.step"]
+        Step = self.env["automation.record.step"].sudo()
         query = Step._search(
             Domain.OR(
                 steps._pan_result_domain(result, step_type)
@@ -106,7 +106,7 @@ class AutomationConfigurationStep(models.Model):
         Model = self.env.get(campaign.model)
         if Model is None or not Model.has_access("read"):
             return None, None
-        return Model, self._pan_domain(campaign._pan_env())
+        return Model, self._pan_matching_domain(campaign._pan_env())
 
     def pan_get_flow_filter(self):
         """The filter of an activity in the flow: ``count`` is False when it does not
