@@ -99,13 +99,17 @@ class AutomationConfigurationStep(models.Model):
                 step.pan_trigger_choices = ["start", "after_step"]
 
     def _pan_next_types(self):
-        """What can be waited for after this activity. Confirmed: when its mail has the
-        link for it."""
+        """What can be waited for after this activity. Confirmed or not: when its mail has
+        the link for it."""
         self.ensure_one()
         types = dict(self.trigger_child_types or {})
-        if CONFIRM not in (self.sudo().pan_mailing_id.body_html or ""):
+        if not self._pan_asks_to_confirm():
             types.pop("mail_confirm", None)
+            types.pop("mail_not_confirm", None)
         return types
+
+    def _pan_asks_to_confirm(self):
+        return CONFIRM in (self.sudo().pan_mailing_id.body_html or "")
 
     @api.onchange("parent_id")
     def _onchange_pan_parent(self):
@@ -168,6 +172,13 @@ class AutomationConfigurationStep(models.Model):
             "icon": "fa fa-check-square-o",
             "message_configuration": self.env._("Confirmed"),
             "message": self.env._("Not confirmed yet"),
+        }
+        types["mail_not_confirm"] = {
+            **types["mail_not_clicked"],
+            "name": self.env._("Not confirmed"),
+            "step_type": ["mailing"],
+            "icon": "fa fa-square-o",
+            "message_configuration": self.env._("Not confirmed"),
         }
         return types
 

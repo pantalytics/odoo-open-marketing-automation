@@ -3,6 +3,7 @@
 from odoo import Command, fields
 
 INTAKE = "automation_oca.cron_configuration_run"
+TRIGGERS = {"mail_confirm": "mail_click", "mail_not_confirm": "mail_not_clicked"}
 
 
 def post_init_hook(env):
@@ -20,15 +21,16 @@ def uninstall_hook(env):
     env["automation.record.step"].search(
         [("state", "in", ("scheduled", "running"))]
     )._pan_cancel(False)
-    # The OCA's module does not know this trigger.
-    env["automation.configuration.step"].with_context(active_test=False).search(
-        [("trigger_type", "=", "mail_confirm")]
-    ).trigger_type = "mail_click"
-    env.flush_all()
-    env.cr.execute(
-        "UPDATE automation_record_step SET trigger_type = 'mail_click'"
-        " WHERE trigger_type = 'mail_confirm'"
-    )
+    # The OCA's module does not know these triggers.
+    for ours, theirs in TRIGGERS.items():
+        env["automation.configuration.step"].with_context(active_test=False).search(
+            [("trigger_type", "=", ours)]
+        ).trigger_type = theirs
+        env.flush_all()
+        env.cr.execute(
+            "UPDATE automation_record_step SET trigger_type = %s WHERE trigger_type = %s",
+            (theirs, ours),
+        )
     env["mail.mail"].search(
         [("pan_record_step_id", "!=", False), ("state", "=", "outgoing")]
     ).write({"state": "cancel"})

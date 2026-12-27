@@ -25,6 +25,7 @@ class TestUninstall(CampaignCommon):
         stopped.configuration_id.done_automation()
         first, second = campaign.automation_step_ids
         confirmed = self.add_activity(campaign, "Confirmed", first, "mail_confirm")
+        silent = self.add_activity(campaign, "Silent", first, "mail_not_confirm")
         campaign.update_participants()
         mailings = first.pan_mailing_id | second.pan_mailing_id
         group = self.env.ref("mass_mailing.group_mass_mailing_user")
@@ -40,6 +41,10 @@ class TestUninstall(CampaignCommon):
         self.assertEqual(confirmed.sudo().trigger_type, "mail_click")
         self.assertEqual(
             self.activities(confirmed).mapped("trigger_type"), ["mail_click"] * 3
+        )
+        self.assertEqual(silent.sudo().trigger_type, "mail_not_clicked")
+        self.assertEqual(
+            set(self.activities(silent).mapped("trigger_type")), {"mail_not_clicked"}
         )
         self.assertEqual(mailings.mapped("state"), ["done", "done"])
         self.assertEqual(mailings.mapped("kpi_mail_required"), [False, False])

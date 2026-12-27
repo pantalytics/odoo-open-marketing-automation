@@ -198,6 +198,13 @@ class AutomationConfigurationStep(models.Model):
         self.ensure_one()
         if self.trigger_date_kind == "date" and not self.trigger_date_field_id:
             return self.env._("Choose the date it counts from.")
+        if (
+            self.trigger_type == "mail_not_confirm"
+            and not self.parent_id._pan_asks_to_confirm()
+        ):  # nobody could confirm, so everybody would get it
+            return self.env._(
+                'The mail of "%s" has no confirm button.', self.parent_id.name
+            )
         if self.step_type == "mailing":
             mailing = self.pan_mailing_id
             if self.configuration_id.model == "mailing.list":

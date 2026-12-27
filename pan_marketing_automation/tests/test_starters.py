@@ -224,6 +224,45 @@ class TestConfirm(CampaignCommon, HttpCase):
         self.assertIn("Thank you", page.text, "Opened once more")
         self.assertNotIn("Confirm your email address", page.text)
 
+    def test_confirming_is_opening_and_clicking(self):
+        """No reminder to who confirmed, also with pictures off. Reading the page, as a
+        mail filter does, is not confirming."""
+        waits = {
+            trigger: self.add_tag(
+                self.campaign, trigger, self.first, trigger, trigger_interval=48
+            )
+            for trigger in ("mail_not_open", "mail_not_clicked", "mail_not_confirm")
+        }
+        self.go(self.campaign)
+        self.url_open(self.link(self.silent))
+        self.confirm(self.link(self.member))
+        self.env.invalidate_all()
+        trace = self.trace(self.first, self.member)
+        self.assertEqual(trace.trace_status, "open")
+        self.assertTrue(trace.links_click_datetime)
+        self.assertEqual(self.trace(self.first, self.silent).trace_status, "sent")
+        self.assertEqual(
+            (self.first.pan_opened_count, self.first.pan_clicked_count), (1, 1)
+        )
+        self.work(days=3)
+        self.env.invalidate_all()
+        for trigger, step in waits.items():
+            with self.subTest(trigger):
+                self.assertNotIn(self.activities(step, self.member).state, ["done"])
+                self.assertEqual(self.activities(step, self.silent).state, "done")
+        self.assertEqual(
+            self.activities(waits["mail_not_confirm"], self.member).pan_reason,
+            "The address was confirmed",
+        )
+
+    def test_not_confirmed_needs_the_button(self):
+        """Without it nobody can confirm, and everybody would get what follows."""
+        self.add_tag(self.campaign, "Remind", self.first, "mail_not_confirm")
+        self.campaign._pan_check_startable()
+        self.first.pan_mailing_id.body_html = "<p>Hello</p>"
+        with self.assertRaisesRegex(ValidationError, "no confirm button"):
+            self.campaign.start_automation()
+
     def test_after_a_stop(self):
         """Pressed when the campaign is stopped: what follows waits for Start."""
         self.go(self.campaign)
@@ -289,6 +328,7 @@ class TestConfirm(CampaignCommon, HttpCase):
         self.assertTrue(step.child_ids.scheduled_date)
 
     def test_offered_where_the_mail_has_the_link(self):
-        self.assertIn("mail_confirm", self.first._pan_next_types())
+        triggers = {"mail_confirm", "mail_not_confirm"}
+        self.assertLessEqual(triggers, set(self.first._pan_next_types()))
         self.first.pan_mailing_id.body_html = "<p>Hello</p>"
-        self.assertNotIn("mail_confirm", self.first._pan_next_types())
+        self.assertFalse(triggers & set(self.first._pan_next_types()))

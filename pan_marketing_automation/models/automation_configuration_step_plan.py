@@ -20,6 +20,7 @@ EVENTS = {
     "mail_not_clicked": ("click", False),
     "mail_bounce": ("bounce", True),
     "mail_confirm": ("confirm", True),
+    "mail_not_confirm": ("confirm", False),
     "activity_done": ("done", True),
     "activity_cancel": ("cancel", True),
     "activity_not_done": ("done", False),
@@ -173,6 +174,7 @@ class AutomationConfigurationStep(models.Model):
             "click": self.env._("The mail was clicked"),
             "reply": self.env._("The mail was replied to"),
             "bounce": self.env._("The mail bounced"),
+            "confirm": self.env._("The address was confirmed"),
             "done": self.env._("The activity was done"),
             "cancel": self.env._("The activity was cancelled"),
         }.get(event, event)
