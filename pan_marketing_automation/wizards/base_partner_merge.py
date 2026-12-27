@@ -13,14 +13,12 @@ class BasePartnerMergeAutomaticWizard(models.TransientModel):
         Participant = self.env["automation.record"].sudo()
         real = [("model", "=", "res.partner"), ("is_test", "=", False)]
         known = Participant.search([*real, ("res_id", "=", dst_partner.id)])
-        merged = Participant.search(
-            [
-                *real,
-                ("res_id", "in", src_partners.ids),
-                ("configuration_id", "not in", known.configuration_id.ids),
-            ],
-        )
-        for participants in merged.grouped("configuration_id").values():
-            going_on = participants.filtered(lambda p: p.state == "run")
-            (going_on or participants)[0].res_id = dst_partner
+        merged = Participant.search([*real, ("res_id", "in", src_partners.ids)])
+        for campaign, participants in merged.grouped("configuration_id").items():
+            stays = known.filtered(lambda p, c=campaign: p.configuration_id == c)
+            if not stays:
+                going_on = participants.filtered(lambda p: p.state == "run")
+                stays = (going_on or participants)[0]
+                stays.res_id = dst_partner
+            stays._pan_take_confirmation(participants - stays)
         return super()._update_reference_fields(src_partners, dst_partner)

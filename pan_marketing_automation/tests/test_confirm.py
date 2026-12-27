@@ -211,3 +211,163 @@ class TestConfirmOnce(CampaignCommon, HttpCase):
         self.assertEqual(ends[self.bye], "rejected")
         self.assertEqual(ends[self.welcome], "rejected")
         self.assertEqual(ends[self.welcome_2], "scheduled")
+
+
+@tagged("post_install", "-at_install", "pan_marketing_automation")
+class TestConfirmElsewhere(CampaignCommon):
+    """The button in two mails, with Confirmed after the first one only."""
+
+    def setUp(self):
+        super().setUp()
+        self.campaign = self.make_campaign()
+        self.button = {"body_html": BUTTON, "body_arch": BUTTON}
+        days = {"trigger_interval_type": "days"}
+        self.first = self.add_mailing(self.campaign, "First", mailing=self.button)
+        self.welcome = self.add_mailing(
+            self.campaign, "Welcome", self.first, "mail_confirm"
+        )
+        self.tips = self.add_mailing(
+            self.campaign,
+            "Tips",
+            self.first,
+            "mail_confirm",
+            trigger_interval=3,
+            **days,
+        )
+        self.reminder = self.add_mailing(
+            self.campaign,
+            "Reminder",
+            self.first,
+            "mail_not_confirm",
+            mailing=self.button,
+            trigger_interval=2,
+            **days,
+        )
+        self.bye = self.add_mailing(
+            self.campaign,
+            "Bye",
+            self.first,
+            "mail_not_confirm",
+            trigger_interval=9,
+            **days,
+        )
+        self.one, self.two, self.silent = self.contacts
+
+    def confirm(self, step, contact, **delta):
+        with self.after(**delta):
+            self.activities(step, contact)._pan_confirm()
+
+    def got(self, *days):
+        """{contact: what went out to them}"""
+        got = {contact: [] for contact in self.contacts}
+        for day in days:
+            self.work(days=day)
+            for mail in self._mails:
+                for contact, subjects in got.items():
+                    if contact.email in mail["email_to"][0]:
+                        subjects.append(mail["subject"].split(" for ")[0])
+        return got
+
+    def test_by_the_reminder(self):
+        """What follows the first mail starts: nothing follows the reminder."""
+        self.go(self.campaign)
+        self.work(days=2, hours=1)
+        self.confirm(self.reminder, self.one, days=3)
+        self.confirm(self.first, self.two, days=3)
+        got = self.got(3, 4, 7, 10, 30)
+        self.assertEqual(got[self.one], ["Welcome", "Tips"])
+        self.assertEqual(got[self.two], ["Welcome", "Tips"])
+        self.assertEqual(got[self.silent], ["Bye"])
+
+    def test_added_later(self):
+        """One welcome, whichever mail gets another one, and one for who had none."""
+        self.go(self.campaign)
+        self.work(days=2, hours=1)
+        self.confirm(self.reminder, self.one, days=3)
+        self.work(days=3)
+        other = self.add_mailing(self.campaign, "Other", self.reminder, "mail_confirm")
+        more = self.add_mailing(self.campaign, "More", self.first, "mail_confirm")
+        with self.after(days=3, hours=1):
+            self.campaign.update_participants()
+        self.assertEqual(self.got(4)[self.one], ["More"])
+        self.assertEqual(self.activities(other, self.one).state, "rejected")
+        self.assertEqual(self.activities(more, self.one).state, "done")
+        self.confirm(self.reminder, self.two, days=5)
+        got = self.got(5, 9, 30)
+        self.assertEqual(
+            got[self.two], ["Other"], "What follows the button comes first"
+        )
+        self.assertEqual(got[self.one], ["Tips"])
+
+    def test_first_follower_added_after_confirming(self):
+        (self.welcome | self.tips).unlink()
+        self.go(self.campaign)
+        self.work(days=2, hours=1)
+        self.confirm(self.reminder, self.one, days=3)
+        self.add_mailing(self.campaign, "Welcome", self.first, "mail_confirm")
+        with self.after(days=4):
+            self.campaign.update_participants()
+        self.assertEqual(self.got(4)[self.one], ["Welcome"])
+
+    def merge(self, *contacts):
+        contacts = self.env["res.partner"].union(*contacts)
+        self.env["base.partner.merge.automatic.wizard"].create({})._merge(
+            contacts.ids, contacts[-1]
+        )
+
+    def test_merged_after_the_welcome(self):
+        """Who stays did not press the button, the other one did and had the welcome."""
+        self.go(self.campaign)
+        self.confirm(self.first, self.one, hours=1)
+        self.assertEqual(self.got(1)[self.one], ["Welcome"])
+        with self.after(days=1, hours=1):
+            self.merge(self.one, self.two)
+        kept = self.activities(self.first, self.two)
+        self.assertTrue(kept.pan_confirmed_on)
+        self.contacts -= self.one
+        got = self.got(3, 5, 10, 30)
+        self.assertEqual(got[self.two], ["Tips"], "Only what the other did not have")
+        self.assertEqual(
+            self.activities(self.welcome, self.two).pan_reason,
+            "The address was confirmed",
+        )
+        self.assertEqual(self.activities(self.bye, self.two).state, "rejected")
+        self.assertEqual(got[self.silent], ["Reminder", "Bye"])
+
+    def test_merged_before_the_welcome(self):
+        """It was still planned for the one who goes: the one who stays gets it."""
+        self.go(self.campaign)
+        self.confirm(self.first, self.one, hours=1)
+        with self.after(hours=1):
+            self.merge(self.one, self.two)
+        self.contacts -= self.one
+        self.assertEqual(self.got(1, 5, 30)[self.two], ["Welcome", "Tips"])
+
+    def test_merged_into_who_had_no_mail_yet(self):
+        """The first mail still goes out. Its welcome was there already."""
+        self.go(self.campaign)
+        self.confirm(self.first, self.one, hours=1)
+        self.work(hours=1)
+        new = self.make_contacts(1, start=40)
+        with self.after(hours=2):
+            self.intake()
+            self.merge(self.one, new)
+        self.contacts = new
+        self.assertEqual(self.got(1, 5, 30)[new], ["First", "Tips"])
+
+    def test_merged_both_into_another(self):
+        """Neither is the one that stays. One goes on, with what the other confirmed."""
+        self.go(self.campaign)
+        both = self.one | self.two
+        participants = self.activities(self.first, both).record_id
+        goes_on = self.env["automation.record"].search(
+            [("id", "in", participants.ids)], limit=1
+        )
+        confirms = both.filtered(lambda c: c.id != goes_on.res_id)
+        self.confirm(self.first, confirms, hours=1)
+        self.work(hours=1)
+        new = self.make_contacts(1, start=40, category_id=False)
+        with self.after(hours=2):
+            self.merge(self.one, self.two, new)
+        self.contacts = new
+        self.assertEqual(self.got(1, 5, 30)[new], ["Tips"])
