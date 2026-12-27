@@ -41,6 +41,14 @@ msgid "%(interval)s before %(date)s"
 msgstr "%(interval)s voor %(date)s"
 
 #. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid ""
+"%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s rejected"
+msgstr ""
+"%(name)s, %(from)s tot %(to)s: %(success)s gelukt, %(rejected)s afgewezen"
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid "%(user)s cannot read %(count)s participants of %(campaign)s."
@@ -155,6 +163,33 @@ msgstr "1 week"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A call when a known contact has a new lead"
+msgstr "Een belafspraak als een bekend contact een nieuwe lead heeft"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A discount code for contacts of one year"
+msgstr "Een kortingscode voor contacten van een jaar"
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+msgid ""
+"A few weeks ago you ordered from us. Thank you! Is there anything else we "
+"can do for you?"
+msgstr ""
+"Een paar weken geleden heb je bij ons besteld. Bedankt! Kunnen we nog iets "
+"voor je doen?"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "A free catalog, and a call for who looks at it"
+msgstr "Een gratis catalogus, en een belafspraak voor wie hem bekijkt"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
 msgid ""
 "A list has no email address. Use Mailing Contact and filter on the list."
@@ -164,9 +199,21 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A mail a week after a product was bought"
+msgstr "Een mail een week nadat een product is gekocht"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
-msgid "A mail to new contacts, and a reminder"
-msgstr "Een e-mail aan nieuwe contacten, en een herinnering"
+msgid "A mail and a reminder, bounced addresses leave"
+msgstr "Een mail en een herinnering, onbestelbare adressen gaan eruit"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A mail four weeks after a first and only order"
+msgstr "Een mail vier weken na een eerste en enige bestelling"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -204,6 +251,7 @@ msgstr "Activiteiten"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
 msgid "Activity"
 msgstr "Activiteit"
 
@@ -330,15 +378,38 @@ msgstr "Een activiteit volgt op een activiteit van dezelfde campagne."
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Anniversary Discount"
+msgstr "Jubileumkorting"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
 msgid "Another activity"
 msgstr "Andere activiteit"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Answer"
+msgstr "Antwoorden"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_applied_domain
+msgid "Applied Filter"
+msgstr "Toegepast filter"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 msgid "Archived"
 msgstr "Gearchiveerd"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_include_archived
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_test__pan_include_archived
+msgid "Archived records get in too, and stay in."
+msgstr "Gearchiveerde records doen ook mee, en blijven meedoen."
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__activity_user_type
@@ -383,6 +454,11 @@ msgid "Before or After"
 msgstr "Voor of na"
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Between"
+msgstr "Tussen"
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
 #: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
@@ -392,8 +468,20 @@ msgid "Bounced"
 msgstr "Bounced"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_by_hand
+msgid "By Hand"
+msgstr "Handmatig"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "CRM"
+msgstr "CRM"
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Call"
 msgstr "Bellen"
 
@@ -419,6 +507,12 @@ msgid ""
 msgstr ""
 "Campagne \"%s\" heeft deelnemers gehad. Archiveer de campagne: de "
 "afmeldlinks moeten blijven werken."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid "Campaign \"%s\" removes contacts from this mailing list."
+msgstr "Campagne \"%s\" haalt contacten van deze mailinglijst."
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__configuration_step_id
@@ -453,7 +547,7 @@ msgstr "Campagnes"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead_reminder
 msgid "Can we help you?"
 msgstr "Kunnen we je helpen?"
@@ -478,6 +572,12 @@ msgstr "Handmatig geannuleerd"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Catalog"
+msgstr "Catalogus"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
 msgid "Choose a mailing list, or All Contacts."
 msgstr "Kies een mailinglijst, of Alle contacten."
@@ -487,6 +587,12 @@ msgstr "Kies een mailinglijst, of Alle contacten."
 #: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
 msgid "Choose a mailing list."
 msgstr "Kies een mailinglijst."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose a mailing list: \"%s\" is not here."
+msgstr "Kies een mailinglijst: \"%s\" bestaat hier niet."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -531,7 +637,7 @@ msgstr "Geklikt"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Clicked in our mail"
 msgstr "Klikte in onze e-mail"
 
@@ -543,6 +649,18 @@ msgstr "Klikte in onze e-mail"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_kanban
 msgid "Clicks"
 msgstr "Klikken"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Come Back"
+msgstr "Kom terug"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Commercial Prospection"
+msgstr "Nieuwe klanten werven"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__company_id
@@ -588,6 +706,17 @@ msgid "Confirmed On"
 msgstr "Bevestigd op"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__pan_order_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_users__pan_order_count
+msgid "Confirmed Orders"
+msgstr "Bevestigde orders"
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_res_partner
+msgid "Contact"
+msgstr "Contact"
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
 msgid "Contacts who click get a tag"
@@ -604,6 +733,18 @@ msgid "Count From"
 msgstr "Tellen vanaf"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/res_partner.py:0
+msgid "Counting orders needs the Sales app."
+msgstr "Orders tellen kan alleen met de app Verkoop."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/res_partner.py:0
+msgid "Counting orders needs the right to see all orders."
+msgstr "Orders tellen kan alleen met het recht om alle orders te zien."
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
 msgid "Create"
 msgstr "Aanmaken"
@@ -618,6 +759,12 @@ msgstr "Activiteit maken"
 #: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
 msgid "Create Content"
 msgstr "Inhoud maken"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Create Repeat Customers"
+msgstr "Klanten laten terugkomen"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.actions.act_window,help:pan_marketing_automation.automation_configuration_action
@@ -684,6 +831,13 @@ msgstr "Verwijderd record"
 #. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid "Did you see our catalog?"
+msgstr "Heb je onze catalogus gezien?"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
 msgid "Did you see our welcome?"
 msgstr "Heb je onze welkomstmail gezien?"
@@ -708,11 +862,13 @@ msgstr "Negeren"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_thread__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__display_name
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__display_name
 msgid "Display Name"
 msgstr "Schermnaam"
 
@@ -773,6 +929,11 @@ msgid "Emails Sent"
 msgstr "Verzonden e-mails"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_send_hours
+msgid "Emails and text messages go out within these hours only."
+msgstr "E-mails en sms'en gaan alleen binnen deze tijden uit."
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__pan_ended_because
 msgid "Ended Because"
 msgstr "Beëindigd omdat"
@@ -782,6 +943,15 @@ msgstr "Beëindigd omdat"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
 msgid "Error"
 msgstr "Fout"
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+msgid ""
+"Everything we have is in our catalog. Have a look, and tell us what you "
+"think: just reply to this mail."
+msgstr ""
+"Alles wat we hebben staat in onze catalogus. Kijk eens, en laat weten wat je"
+" ervan vindt: beantwoord gewoon deze mail."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -806,6 +976,22 @@ msgid "Failed"
 msgstr "Mislukt"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_favorite_id
+msgid "Favorite Filter"
+msgstr "Favoriet filter"
+
+#. module: pan_marketing_automation
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_favorite_filters
+msgid "Favorite Filters"
+msgstr "Favoriete filters"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+msgid "Fill in \"%s\" in the filter."
+msgstr "Vul \"%s\" in het filter in."
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_record_step_mail.py:0
 msgid "Fill in your own email address first."
@@ -813,12 +999,18 @@ msgstr "Vul eerst je eigen e-mailadres in."
 
 #. module: pan_marketing_automation
 #. odoo-javascript
-#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__editable_domain
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 msgid "Filter"
 msgstr "Filter"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "Filter Name"
+msgstr "Filternaam"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_started_on
@@ -827,9 +1019,15 @@ msgstr "Eerste start"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Follow Up a Lead"
 msgstr "Lead opvolgen"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Follow-up"
+msgstr "Opvolging"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__mail_author_id
@@ -842,26 +1040,52 @@ msgid "Good to have you with us. From now on you hear our news first."
 msgstr "Fijn dat je er bent. Vanaf nu hoor jij ons nieuws als eerste."
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
 msgid "Have a look around"
 msgstr "Kijk rond"
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead_reminder
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
 msgid "Hello"
 msgstr "Hallo"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "High Priority"
+msgstr "Hoge prioriteit"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "High priority for new leads who open the mail"
+msgstr "Hoge prioriteit voor nieuwe leads die de mail openen"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__hours
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__hours
 msgid "Hours"
 msgstr "Uren"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
+msgid "How do you like it?"
+msgstr "Hoe bevalt het?"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__id
@@ -877,11 +1101,13 @@ msgstr "Uren"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_thread__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__id
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__id
 msgid "ID"
 msgstr "ID"
 
@@ -897,6 +1123,12 @@ msgstr "Direct"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
 msgid "In Progress"
 msgstr "Bezig"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_include_archived
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_include_archived
+msgid "Include Archived"
+msgstr "Inclusief gearchiveerd"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -923,12 +1155,18 @@ msgid "It may have gone out: a person decides about each."
 msgstr "Mogelijk is het verzonden: iemand beslist per stuk."
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_known_contact
+msgid "Known Contacts"
+msgstr "Bekende contacten"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__write_uid
 msgid "Last Updated by"
 msgstr "Laatst bijgewerkt door"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__write_date
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
 msgid "Last Updated on"
 msgstr "Laatst bijgewerkt op"
 
@@ -952,7 +1190,9 @@ msgstr "Link"
 #. module: pan_marketing_automation
 #: model:ir.actions.act_window,name:pan_marketing_automation.link_tracker_click_action
 #: model:ir.ui.menu,name:pan_marketing_automation.menu_clicks
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_graph
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_pivot
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
 msgid "Link Clicks"
 msgstr "Klikken op links"
@@ -961,6 +1201,23 @@ msgstr "Klikken op links"
 #: model:ir.model,name:pan_marketing_automation.model_link_tracker_click
 msgid "Link Tracker Click"
 msgstr "Klik op gevolgde link"
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Lists of the campaign"
+msgstr "Lijsten van de campagne"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
+msgid "Loading"
+msgstr "Laden"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Looked at our catalog"
+msgstr "Heeft onze catalogus bekeken"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_mailing_id
@@ -1007,12 +1264,19 @@ msgid "Mark it if you want to make the execution periodic"
 msgstr "Aanvinken om periodiek uit te voeren"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Marketing"
+msgstr "Marketing"
+
+#. module: pan_marketing_automation
 #: model:ir.ui.menu,name:pan_marketing_automation.menu_root
 msgid "Marketing Automation"
 msgstr "Marketingautomatisering"
 
 #. module: pan_marketing_automation
 #: model:ir.model,name:pan_marketing_automation.model_automation_configuration
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__pan_configuration_id
 msgid "Marketing Campaign"
 msgstr "Marketingcampagne"
 
@@ -1022,6 +1286,8 @@ msgid "Mass Mailing"
 msgstr "Bulkmailing"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_flow.py:0
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_matching_count
 msgid "Matching Records"
 msgstr "Passende records"
@@ -1044,6 +1310,17 @@ msgstr "Bericht"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Misc"
+msgstr "Overig"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_missing_list
+msgid "Missing Mailing List"
+msgstr "Ontbrekende mailinglijst"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_record_step_do.py:0
 msgid "Missing email address"
 msgstr "E-mailadres ontbreekt"
@@ -1054,12 +1331,18 @@ msgid "Models"
 msgstr "Modellen"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_send_working_days
+msgid "Monday to Friday. Holidays are not looked at."
+msgstr "Maandag tot en met vrijdag. Feestdagen tellen niet mee."
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__months
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__months
 msgid "Months"
 msgstr "Maanden"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__new
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__draft
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 msgid "New"
@@ -1075,6 +1358,12 @@ msgstr "Nieuwe deelnemers"
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
 msgid "New contacts confirm their address"
 msgstr "Nieuwe contacten bevestigen hun adres"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "New lead of a known contact"
+msgstr "Nieuwe lead van een bekend contact"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -1145,6 +1434,12 @@ msgid "On %s"
 msgstr "Op %s"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "One Year"
+msgstr "Eén jaar"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_only_new
 msgid "Only New"
 msgstr "Alleen nieuwe"
@@ -1188,6 +1483,20 @@ msgstr "Geopend"
 #: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
 msgid "Opted Out"
 msgstr "Afgemeld"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+msgid "Our catalog, for free"
+msgstr "Onze catalogus, gratis"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+msgid "Our first year together"
+msgstr "Ons eerste jaar samen"
 
 #. module: pan_marketing_automation
 #: model:ir.model,name:pan_marketing_automation.model_mail_mail
@@ -1274,6 +1583,7 @@ msgstr "Deelnemer %s"
 #: model:ir.ui.menu,name:pan_marketing_automation.menu_participants
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_kanban
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_graph
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_list
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_pivot
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
@@ -1305,6 +1615,12 @@ msgid "Please confirm your email address"
 msgstr "Bevestig je e-mailadres"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Prioritize Hot Leads"
+msgstr "Warme leads voorrang geven"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__processed_on
 msgid "Processed"
 msgstr "Verwerkt"
@@ -1313,6 +1629,12 @@ msgstr "Verwerkt"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
 msgid "Processed Date"
 msgstr "Verwerkt op"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Purchase Follow-up"
+msgstr "Opvolging na aankoop"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
@@ -1352,10 +1674,34 @@ msgid "Records with the same value get in once."
 msgstr "Records met dezelfde waarde komen er één keer in."
 
 #. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Rejected"
+msgstr "Afgewezen"
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Reminder"
 msgstr "Herinnering"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Remove Bounced Address"
+msgstr "Onbestelbaar adres verwijderen"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__list_remove
+msgid "Remove from Mailing List"
+msgstr "Van mailinglijst halen"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Replace \"%s\" in the mail."
+msgstr "Vervang \"%s\" in de mail."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -1365,6 +1711,12 @@ msgstr "Herinnering"
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_replied_count
 msgid "Replied"
 msgstr "Beantwoord"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Replied to our catalog"
+msgstr "Heeft op onze catalogus gereageerd"
 
 #. module: pan_marketing_automation
 #: model:ir.ui.menu,name:pan_marketing_automation.menu_reporting
@@ -1393,6 +1745,7 @@ msgid "Run"
 msgstr "Uitvoeren"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__running
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__periodic
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record_step__state__running
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
@@ -1400,10 +1753,32 @@ msgid "Running"
 msgstr "Actief"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_res_partner__pan_order_count
+#: model:ir.model.fields,help:pan_marketing_automation.field_res_users__pan_order_count
+msgid ""
+"Sales orders of this contact, of its company and of the same email address."
+msgstr ""
+"Verkooporders van dit contact, van het bedrijf erachter en van hetzelfde "
+"e-mailadres."
+
+#. module: pan_marketing_automation
 #. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
 #: code:addons/pan_marketing_automation/static/src/campaign/form.js:0
 msgid "Save"
 msgstr "Opslaan"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/activity_form.xml:0
+msgid "Save & New"
+msgstr "Opslaan & nieuw"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "Save as Favorite Filter"
+msgstr "Opslaan als favoriet filter"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__filter_id
@@ -1418,6 +1793,12 @@ msgid "Scheduled"
 msgstr "Gepland"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Scheduled Calls"
+msgstr "Ingeplande telefoontjes"
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
 msgid "Scheduled Date"
 msgstr "Geplande datum"
@@ -1429,9 +1810,37 @@ msgid "Scheduled, will be cancelled: %s"
 msgstr "Gepland, wordt geannuleerd: %s"
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid "See the catalog"
+msgstr "Bekijk de catalogus"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_from
+msgid "Send From"
+msgstr "Versturen vanaf"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_to
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_send_to
 msgid "Send To"
 msgstr "Verzenden naar"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_hours
+msgid "Sending Hours"
+msgstr "Verzendtijden"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__sending_starts
+msgid "Sending Starts"
+msgstr "Verzenden begint"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_hours.py:0
+msgid "Sending hours begin before they end, between 00:00 and 24:00."
+msgstr "Verzendtijden beginnen voordat ze eindigen, tussen 00:00 en 24:00."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -1452,6 +1861,17 @@ msgstr "Verzonden naar %s"
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__action
 msgid "Server Action"
 msgstr "Serveractie"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Since %s"
+msgstr "Sinds %s"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_by_hand
+msgid "Somebody asked for it now: it does not wait for the sending hours."
+msgstr "Iemand heeft hier nu om gevraagd: dit wacht niet op de verzendtijden."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -1494,6 +1914,7 @@ msgid "State"
 msgstr "Status"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_stage
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
@@ -1506,10 +1927,17 @@ msgid "Stop"
 msgstr "Stoppen"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__stopped
 #: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__done
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 msgid "Stopped"
 msgstr "Gestopt"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Success"
+msgstr "Gelukt"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -1544,13 +1972,19 @@ msgstr "Handmatig eruit gehaald"
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__model_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_model_id
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 msgid "Target"
 msgstr "Doel"
 
 #. module: pan_marketing_automation
 #. odoo-javascript
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
 #: code:addons/pan_marketing_automation/static/src/campaign/starters.xml:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_template_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
 msgid "Templates"
 msgstr "Sjablonen"
 
@@ -1559,6 +1993,7 @@ msgstr "Sjablonen"
 #: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__is_test
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__is_test
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__pan_is_test
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_test_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
@@ -1580,13 +2015,24 @@ msgstr "Testen"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Thank You"
 msgstr "Bedankt"
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
+msgid ""
+"Thank you again for your order. We hope you are happy with it. Is something "
+"not right, or do you have a question? Reply to this mail, we are glad to "
+"help."
+msgstr ""
+"Nogmaals bedankt voor je bestelling. We hopen dat je er blij mee bent. Klopt"
+" er iets niet, of heb je een vraag? Beantwoord deze mail, we helpen je "
+"graag."
+
+#. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
 msgid "Thank you for your interest"
 msgstr "Bedankt voor je interesse"
@@ -1629,6 +2075,7 @@ msgstr "De activiteit is voltooid"
 #. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
 msgid "The audience does not work: %s"
 msgstr "De doelgroep werkt niet: %s"
 
@@ -1675,6 +2122,7 @@ msgstr "De fout per taak en activiteit."
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__model_id
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_test__pan_model_id
 msgid "The kind of records that get in."
 msgstr "Het soort records dat erin komt."
 
@@ -1720,6 +2168,16 @@ msgid "The mail was replied to"
 msgstr "De e-mail is beantwoord"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_missing_list
+msgid ""
+"The mailing list of an imported activity that is not here. Without this "
+"Remove from Mailing List would be about the campaign's own lists."
+msgstr ""
+"De mailinglijst van een geïmporteerde activiteit die hier niet bestaat. "
+"Zonder dit zou Van mailinglijst halen over de eigen lijsten van de campagne "
+"gaan."
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_record_step.py:0
 msgid "The record does not fit the filter"
@@ -1751,6 +2209,12 @@ msgid "The tags of the target."
 msgstr "De labels van het doel."
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_applied_domain
+msgid "This filter, those of the activities before it and the campaign's."
+msgstr ""
+"Dit filter, de filters van de activiteiten ervoor en dat van de campagne."
+
+#. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/mailing_mailing.py:0
 msgid "This mail belongs to the campaign \"%s\", which sends it."
@@ -1779,6 +2243,18 @@ msgid "This starter campaign does not work here."
 msgstr "Deze startcampagne werkt hier niet."
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_timezone
+msgid "Time Zone"
+msgstr "Tijdzone"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+msgid "Time for something new?"
+msgstr "Tijd voor iets nieuws?"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_trace_status
 msgid "Trace Status"
 msgstr "Status van de e-mail"
@@ -1801,7 +2277,7 @@ msgstr "Eenheid wachttijd"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Two mails, and a call when clicked"
 msgstr "Twee e-mails, en een telefoontje na een klik"
 
@@ -1894,9 +2370,29 @@ msgid "Waiting"
 msgstr "Wacht"
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__later
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "Waiting for Sending Hours"
+msgstr "Wacht op verzendtijden"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__later_updated
+msgid "Waiting for Sending Hours with Update"
+msgstr "Wacht op verzendtijden na bijwerken"
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
 msgid "Was it not you? Then there is nothing to do."
 msgstr "Was jij dit niet? Dan hoef je niets te doen."
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+msgid ""
+"We have known each other for a year now. Thank you for that! With this code "
+"you get a discount on your next order:"
+msgstr ""
+"We kennen elkaar nu een jaar. Bedankt daarvoor! Met deze code krijg je "
+"korting op je volgende bestelling:"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
@@ -1911,6 +2407,15 @@ msgid ""
 msgstr ""
 "We hebben je aanvraag ontvangen en nemen snel contact op. Dit doen we voor "
 "anderen."
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid ""
+"We sent you our catalog a few days ago. Here it is once more. Do you have a "
+"question? Reply to this mail, we are glad to help."
+msgstr ""
+"Een paar dagen geleden stuurden we je onze catalogus. Hier is hij nog een "
+"keer. Heb je een vraag? Beantwoord deze mail, we helpen je graag."
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
@@ -1947,9 +2452,19 @@ msgid "Who joined a list, or was created, after the first Start."
 msgstr "Wie na de eerste start op een lijst kwam of werd aangemaakt."
 
 #. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_known_contact
+msgid "Whose contact was there an hour or more before the lead."
+msgstr "Van wie het contact er een uur of langer voor de lead al was."
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
 msgid "With an Error"
 msgstr "Met een fout"
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_working_days
+msgid "Working Days Only"
+msgstr "Alleen werkdagen"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
@@ -1974,10 +2489,9 @@ msgid "a date"
 msgstr "een datum"
 
 #. module: pan_marketing_automation
-#. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
-msgid "configuration_id"
-msgstr ""
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "and"
+msgstr "en"
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
@@ -1990,14 +2504,32 @@ msgid "e.g. Reminder"
 msgstr "bijv. Herinnering"
 
 #. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "e.g. VIP Customers"
+msgstr "bijv. VIP-klanten"
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 msgid "e.g. Welcome"
 msgstr "bijv. Welkom"
 
 #. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "eCommerce"
+msgstr "E-commerce"
+
+#. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
 msgid "participants are past a new activity"
 msgstr "deelnemers zijn voorbij een nieuwe activiteit"
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
+msgid "record(s)"
+msgstr "record(s)"
 
 #. module: pan_marketing_automation
 #. odoo-python

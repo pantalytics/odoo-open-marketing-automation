@@ -196,3 +196,8 @@ msgstr "Deze records hebben geen telefoonnummer."
 #: code:addons/pan_marketing_automation_sms/models/automation_record_step.py:0
 msgid "This is a copy for testing: it sends no text messages."
 msgstr "Dit is een testkopie: ze verzendt geen sms'en."
+
+#. module: pan_marketing_automation_sms
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation_sms.mailing_mailing_view_list
+msgid "Type"
+msgstr "Type"

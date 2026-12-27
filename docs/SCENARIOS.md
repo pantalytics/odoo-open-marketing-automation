@@ -61,7 +61,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | S08 | Marketer | Deletes a campaign that ran | Refused in words; it can be archived * | | unit |
 | S09 | Marketer | Presses Update Participants | Sees how many get what at once, then confirms |  | unit, browser E25 |
 | S10 | Marketer | Stops a running campaign on a phone | Stop is on the screen, not behind a menu | | unit, browser E26 |
-| S10 | Marketer | Archives a running campaign and gets it back later | It is stopped; what is overdue waits for Start |  | unit |
+| S11 | Marketer | Archives a running campaign and gets it back later | It is stopped; what is overdue waits for Start |  | unit |
 
 ## Changing a running campaign
 

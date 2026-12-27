@@ -7,7 +7,7 @@ this app. Source: the pages under
 [Marketing Automation](https://www.odoo.com/documentation/19.0/applications/marketing/marketing_automation.html),
 read on 2026-12-27. Not from Enterprise's code.
 
-`there`: it does it. `partly`: what lacks is named. `missing`: being built. `not doing`: with the reason.
+`there`: it does it. `partly`: what lacks is named. `not doing`: with the reason.
 
 ## Audience
 
@@ -48,19 +48,19 @@ read on 2026-12-27. Not from Enterprise's code.
 | Create a new contact from the test window | there | With the right to create one |
 | Stop a test half way | there | Cancel on an activity; a test runs nothing by itself |
 | Start, Stop, start again with an Update | there | It says beforehand how many get what at once |
-| Buttons: Templates, Clicks, Tests, Participants | partly | Templates is on the list of campaigns |
+| Buttons: Templates, Clicks, Tests, Participants | there | |
 
 ## Results
 
 | Feature | State | Here |
 |---|---|---|
-| Campaigns staged by New, Running, Stopped | partly | The state is on the card, the cards are not in columns |
+| Campaigns staged by New, Running, Stopped | there | Cards are not dragged: Start and Stop do that |
 | Sent, opened, clicked, replied per activity, each opens its list | there | Also bounced, failed and left out |
-| Line graph per activity: success and rejected | missing | |
-| Filter tab on an activity, with its records | partly | It says that there is a filter, not which |
-| Link Tracker: a bar chart of clicks per link | partly | A list, the chart is one click further |
-| Traces: a bar chart per activity, by state | partly | A list, the chart is one click further |
-| Participants: a pie chart by state | partly | A list and a pivot |
+| Line graph per activity: success and rejected | there | The last 90 days something happened in |
+| Filter tab on an activity, with its records | there | |
+| Link Tracker: a bar chart of clicks per link | there | |
+| Traces: a bar chart per activity, by state | there | |
+| Participants: a pie chart by state | there | |
 
 ## Campaign templates
 
