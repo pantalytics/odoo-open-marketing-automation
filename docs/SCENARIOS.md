@@ -139,7 +139,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | M07 | Recipient | Clicks the same link three times | The next activity runs once | | unit |
 | M08 | Recipient | Clicks with images blocked | Counts as opened too; no "not opened" reminder | | unit |
 | M09 | Recipient | Replies | Lands where Reply-To says, counts as replied; "not replied" does not run | must | unit |
-| M10 | Recipient | Replies with an out-of-office | Does not count as replied * | | ✗ an out-of-office counts as a reply, as in Odoo itself |
+| M10 | Recipient | Replies with an out-of-office | Does not count as opened or replied, "not replied" runs; it lands where Reply-To says. Email Marketing's own mailings count it, as Odoo does * | | unit |
 | M11 | Mail server | Mail bounces | Bounced; "bounced" runs, "not opened", "not clicked" and "not replied" do not | must | unit |
 | M12 | Recipient | Never opens; next is "not clicked after 3 days" or "not replied after 3 days" | It runs: not opened is not clicked * | | unit |
 | M13 | Marketer | Opens Email Marketing | The campaign's mails are not between the mailings, and cannot be sent to everybody from there | must | unit |
@@ -184,7 +184,12 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
 | Z01 | Marketer in Amsterdam | "On the birthday", a date without a time | That day in the company's time zone, not the evening before | | unit |
-| Z02 | Marketer | Contact signs up at 3 at night | Mail does not go out at night * | | ✗ not in the first version: choose a delay |
+| Z02 | Marketer | Contact signs up at 3 at night | With Sending Hours on: the mail or text goes out when they begin, once; tags, activities and server actions run at once * | | unit, browser by hand |
+| Z03 | Marketer | Sending hours end while a large batch goes out | The batch that is going is finished, the rest goes at the next opening; other campaigns do not wait | | unit |
+| Z04 | Marketer | Mail due at 22:00 expires after 2 hours; sending starts at 8:00 | It goes at 8:00 and expires at 10:00 * | | unit |
+| Z05 | Marketer | Presses Start or Update Participants outside the sending hours | The dialog says what runs at once, what waits and when sending starts; the participant shows that time | | unit, browser by hand |
+| Z06 | Marketer | Tests or retries at night, or changes the hours of a running campaign | A test and a retry go at once; other hours count from the next run | | unit |
+| Z07 | Job | 10,000 mails wait for the sending hours | The job looks at them in well under a second, and is not called again before something is due | | hand: 38 ms for a whole run; unit |
 
 ## Results
 

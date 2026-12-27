@@ -4,13 +4,16 @@ from . import test_change
 from . import test_do
 from . import test_engine
 from . import test_filter
+from . import test_hours
 from . import test_lists
 from . import test_mail
 from . import test_opt_out
 from . import test_plan
+from . import test_replies
 from . import test_results
 from . import test_rights
 from . import test_screens
 from . import test_starters
 from . import test_transactions
+from . import test_triggers
 from . import test_uninstall

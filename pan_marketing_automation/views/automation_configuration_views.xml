@@ -64,6 +64,13 @@
                             <field name="pan_user_id" widget="many2one_avatar_user" />
                             <field name="company_id" groups="base.group_multi_company" options="{'no_create': True}" />
                             <field name="tag_ids" widget="many2many_tags" options="{'color_field': 'color', 'no_create_edit': True}" />
+                            <field name="pan_send_hours" />
+                            <label for="pan_send_from" string="Between" invisible="not pan_send_hours" />
+                            <div class="o_row" invisible="not pan_send_hours">
+                                <field name="pan_send_from" widget="float_time" class="oe_inline" /> and <field name="pan_send_to" widget="float_time" class="oe_inline" />
+                            </div>
+                            <field name="pan_send_working_days" invisible="not pan_send_hours" />
+                            <field name="pan_send_timezone" invisible="not pan_send_hours" />
                         </group>
                     </group>
                     <field name="pan_flow" widget="pan_campaign_flow" nolabel="1" />

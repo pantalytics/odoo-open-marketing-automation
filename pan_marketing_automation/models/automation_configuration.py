@@ -376,6 +376,7 @@ class AutomationConfiguration(models.Model):
             **super()._export_configuration(),
             "pan_only_new": self.pan_only_new,
             "pan_include_archived": self.pan_include_archived,
+            **{name: self[name] for name in self._pan_hours_fields()},
         }
 
     def _create_document_from_data_vals(self, data):
@@ -383,6 +384,7 @@ class AutomationConfiguration(models.Model):
             **super()._create_document_from_data_vals(data),
             "pan_only_new": data.get("pan_only_new", False),
             "pan_include_archived": data.get("pan_include_archived", False),
+            **{name: data[name] for name in self._pan_hours_fields() if name in data},
         }
 
     def _create_step_vals(self, step_data, parent=False):

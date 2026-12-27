@@ -96,7 +96,8 @@ Enterprise.
 22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
     Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
-23. From docs/GAPS.md every "yes" is in, every "no" is out, except favorite filters and archived records (24, 25). Proposals 1 to 13 there are decided as proposed.
+23. From docs/GAPS.md every "yes" is in, every "no" is out, but for favorite filters, archived records and sending hours
+    (24 to 26). Proposals 1 to 13 there are decided as proposed, but for 8 and 9 (27 and 26).
 24. **A favorite filter is copied** into the Filter, never linked: a favorite that changes later changes no campaign.
     The campaign shows the favorite that says the same as its filter, if there is one. Favorites are Odoo's own
     (`mailing.filter`), shared with Email Marketing. Of the OCA's saved filters, which are linked, campaigns keep what they have.
@@ -104,6 +105,12 @@ Enterprise.
     decides who is in follows. Of two records with the same unique value the one that is not archived gets in.
     Matching Records is one number: who fits the Applied Filter now, by the rules of the engine. The list behind a
     number has what the one who clicks may read, so it can be shorter.
+26. **Sending hours** hold what goes to the recipient, by the clock of decision 10. An activity keeps the date it is due
+    on and the job leaves it alone until the hours begin, so other hours count from the next run. An expiry counts from
+    the first moment it could go out: due at 22:00 with 2 hours, sent from 8:00, is lost at 10:00. When the hours were
+    put on after it was planned, that is only for what would have expired before they began. What a person asks for, a test, Run or Retry, does not wait.
+27. **An automatic answer** (RFC 3834 `Auto-Submitted`, `X-Autoreply`, `X-Autorespond`, `Precedence: auto_reply`) to a
+    campaign's mail is neither opened nor replied. `X-Auto-Response-Suppress` alone is no proof: Outlook puts it on people's mails.
 
 ## Rules
 

@@ -49,12 +49,7 @@ class AutomationConfigurationStep(models.Model):
         return relativedelta(**{self.trigger_interval_type: self.trigger_interval})
 
     def _pan_timezone(self):
-        campaign = self.sudo().configuration_id
-        company = (
-            campaign.company_id or campaign.pan_user_id.company_id or self.env.company
-        )
-        name = company.partner_id.tz or campaign.pan_user_id.tz
-        return pytz.timezone(name if name in pytz.all_timezones_set else "UTC")
+        return self.sudo().configuration_id._pan_timezone()
 
     def _pan_record_date(self, record):
         """The record's date in UTC. A date without a time is that day in the company's
@@ -104,7 +99,8 @@ class AutomationConfigurationStep(models.Model):
                 reason = self.env._("The date has passed")
             if reason:
                 return {**vals, **self._pan_rejection(reason), "scheduled_date": date}
-        return {**vals, "scheduled_date": date, "expiry_date": step._pan_expiry(date)}
+        expiry = step.expiry and step._pan_expiry(step._pan_first_moment(date))
+        return {**vals, "scheduled_date": date, "expiry_date": expiry}
 
     @api.model
     def _pan_rejection(self, reason):

@@ -124,7 +124,7 @@ class AutomationRecordStep(models.Model):
         types = self.env["automation.configuration.step"]._trigger_types()
         trigger = types.get(self.trigger_type) or {}
         waits = self.state == "scheduled" and not self.scheduled_date
-        date = self.scheduled_date if self.state == "scheduled" else self.processed_on
+        date = self._pan_expected() if self.state == "scheduled" else self.processed_on
         states = dict(self._fields["state"]._description_selection(self.env))
         open_step = self.state == "scheduled" and bool(self.configuration_step_id)
         # Not for who was left out on purpose: a reminder to who opened the mail.

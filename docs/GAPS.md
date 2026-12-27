@@ -56,8 +56,8 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
    goes on. Proposal: stop, unless the filter asks for archived ones.
 6. **How often new records get in (A02).** OCA looks every 6 hours. Proposal: every hour or less.
 7. **A long stop (S06).** Proposal: show at Start how many are overdue; expiry does the rest.
-8. **An out-of-office as a reply (M10).** Odoo counts it as replied. Proposal: leave it, as Odoo; M10 then becomes a `✗` with that reason.
-9. **Sending at night (Z02).** Proposal: not in the first version; Z02 then becomes a `✗`.
+8. **An out-of-office as a reply (M10).** Odoo counts it as replied. Proposal was: leave it, as Odoo. Later decided otherwise: DESIGN.md 27.
+9. **Sending at night (Z02).** Proposal was: not in the first version. In since: DESIGN.md 26.
 10. **The same people in again.** Proposal: duplicate the campaign, no setting.
 11. **Changing a delay (C05).** Proposal: who is waiting keeps the date it had.
 12. **Deleting a campaign that ran (S08).** Proposal: refuse, archive instead; its unsubscribe links have to

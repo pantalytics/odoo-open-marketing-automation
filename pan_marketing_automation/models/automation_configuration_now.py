@@ -30,17 +30,26 @@ class AutomationConfiguration(models.Model):
             source = f"{source}, {archived}" if source else archived
         return f"{count} ({source})" if source else str(count)
 
-    def _pan_now_text(self, joining=True, update=False):
-        """The activities that run at once, each with for how many."""
+    def _pan_now_texts(self, joining=True, update=False):
+        """The activities that run at once, and those that wait for the sending hours,
+        each with for how many."""
         self.ensure_one()
         counts = self._pan_count_now(joining, update)
         steps = [step for step, _depth in self.automation_step_ids._pan_in_order()]
-        lines = [f"{step.name}: {counts[step]}" for step in steps if counts[step]]
-        return "\n".join(lines) or self.env._("Nothing")
+        now, later = (
+            "\n".join(
+                f"{step.name}: {counts[step, held]}"
+                for step in steps
+                if counts[step, held]
+            )
+            for held in (False, True)
+        )
+        return now or self.env._("Nothing"), later
 
     def _pan_count_now(self, joining, update):
-        """{activity: for how many it runs at once}: of who gets in with ``joining``, who
-        is overdue after a stop, and who gets an added activity with ``update``."""
+        """{(activity, waits for the sending hours): for how many it is due}: of who gets
+        in with ``joining``, who is overdue after a stop, and who gets an added activity
+        with ``update``."""
         campaign = self.sudo()
         env = campaign._pan_env()
         counts = Counter()
@@ -62,9 +71,12 @@ class AutomationConfiguration(models.Model):
             planned = Step.search(due & Domain("id", "in", planned.ids))
             if joining:
                 planned |= Step.search(due)
-            for step, activities in planned.grouped("configuration_step_id").items():
+            for (step, by_hand), activities in planned.grouped(
+                lambda s: (s.configuration_step_id, s.pan_by_hand)
+            ).items():
                 fitting = activities._pan_fitting(step).record_id.mapped("res_id")
-                step._pan_count_from(env, Domain("id", "in", fitting), counts)
+                held = bool(step._pan_held()) and not by_hand
+                step._pan_count_from(env, Domain("id", "in", fitting), counts, held)
         return counts
 
 
@@ -93,13 +105,15 @@ class AutomationConfigurationStep(models.Model):
         ]
         return Domain("id", "in", due)
 
-    def _pan_count_from(self, env, domain, counts):
-        """Count this activity for these records, and what follows it at once."""
-        counts[self] += self._pan_count_reached(env, domain)
+    def _pan_count_from(self, env, domain, counts, held=None):
+        """Count this activity for these records, and what follows it at once. What
+        follows a mail that waits for the sending hours waits with it."""
+        held = bool(self._pan_held()) if held is None else held
+        counts[self, held] += self._pan_count_reached(env, domain)
         for child in self.child_ids.filtered(lambda s: s.trigger_type == "after_step"):
             due = child._pan_due_at_start(env, domain)
             if not due.is_false():
-                child._pan_count_from(env, due, counts)
+                child._pan_count_from(env, due, counts, held or bool(child._pan_held()))
 
     def _pan_count_reached(self, env, domain):
         """For how many of these records it does something: a mail goes to an address, once,

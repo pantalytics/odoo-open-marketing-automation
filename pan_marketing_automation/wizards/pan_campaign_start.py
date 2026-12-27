@@ -24,6 +24,9 @@ class PanCampaignStart(models.TransientModel):
     audience = fields.Char("New Participants", readonly=True)
     now = fields.Text("At Once", readonly=True)
     now_updated = fields.Text("At Once with Update", readonly=True)
+    later = fields.Text("Waiting for Sending Hours", readonly=True)
+    later_updated = fields.Text("Waiting for Sending Hours with Update", readonly=True)
+    sending_starts = fields.Datetime(readonly=True)
 
     def action_start(self):
         self.ensure_one()
