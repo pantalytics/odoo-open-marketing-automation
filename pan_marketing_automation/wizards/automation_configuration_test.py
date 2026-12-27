@@ -7,6 +7,11 @@ class AutomationConfigurationTest(models.TransientModel):
     _inherit = "automation.configuration.test"
 
     resource_ref = fields.Reference(string="Record")
+    pan_model_id = fields.Many2one(related="configuration_id.model_id")
+    pan_include_archived = fields.Boolean(
+        related="configuration_id.pan_include_archived"
+    )
+    pan_can_create = fields.Boolean(compute="_compute_pan_can_create")
     pan_send_to = fields.Char("Send To", compute="_compute_pan_send_to")
 
     @api.depends("configuration_id")
@@ -20,6 +25,13 @@ class AutomationConfigurationTest(models.TransientModel):
                 ),
             )
             test.pan_send_to = ", ".join(filter(None, addresses))
+
+    @api.depends("model")
+    @api.depends_context("uid")
+    def _compute_pan_can_create(self):
+        for test in self:
+            Model = self.env.get(test.model)
+            test.pan_can_create = Model is not None and Model.has_access("create")
 
     @api.depends("model")
     def _compute_resource_ref(self):

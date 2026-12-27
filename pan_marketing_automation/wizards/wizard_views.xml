@@ -31,9 +31,13 @@
         <field name="arch" type="xml">
             <form string="Test">
                 <field name="configuration_id" invisible="1" />
+                <field name="pan_model_id" invisible="1" />
+                <field name="pan_include_archived" invisible="1" />
+                <field name="pan_can_create" invisible="1" />
                 <field name="model" invisible="1" />
                 <group>
-                    <field name="resource_ref" required="1" options="{'hide_model': True, 'no_create': True, 'no_open': True}" />
+                    <field name="resource_ref" required="1" invisible="not pan_can_create" context="{'active_test': not pan_include_archived}" options="{'model_field': 'pan_model_id', 'no_open': True}" />
+                    <field name="resource_ref" required="1" invisible="pan_can_create" context="{'active_test': not pan_include_archived}" options="{'model_field': 'pan_model_id', 'no_create': True, 'no_open': True}" />
                     <field name="pan_send_to" />
                 </group>
                 <footer>

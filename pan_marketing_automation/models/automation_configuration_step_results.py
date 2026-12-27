@@ -1,11 +1,24 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 import logging
+from datetime import date, datetime
 
 from odoo import api, fields, models
 from odoo.fields import Domain
 
 _logger = logging.getLogger(__name__)
+
+
+def _plain(value):
+    """A filter with its dates as text, as the browser reads them."""
+    if isinstance(value, datetime):
+        return fields.Datetime.to_string(value)
+    if isinstance(value, date):
+        return fields.Date.to_string(value)
+    if isinstance(value, (list, tuple)):
+        return type(value)(map(_plain, value))
+    return value
+
 
 RESULTS = (
     "scheduled",
@@ -27,6 +40,11 @@ class AutomationConfigurationStep(models.Model):
     pan_matching_count = fields.Integer(
         "Matching Records", compute="_compute_pan_matching_count"
     )
+    pan_applied_domain = fields.Char(
+        "Applied Filter",
+        compute="_compute_pan_applied_domain",
+        help="This filter, those of the activities before it and the campaign's.",
+    )
     pan_scheduled_count = fields.Integer("Scheduled", compute="_compute_pan_results")
     pan_sent_count = fields.Integer("Sent", compute="_compute_pan_results")
     pan_opened_count = fields.Integer("Opened", compute="_compute_pan_results")
@@ -42,6 +60,8 @@ class AutomationConfigurationStep(models.Model):
         "parent_id",
         "configuration_id.editable_domain",
         "configuration_id.filter_id",
+        "configuration_id.pan_include_archived",
+        "configuration_id.pan_mailing_list_ids",
     )
     @api.depends_context("uid")
     def _compute_pan_matching_count(self):
@@ -57,6 +77,52 @@ class AutomationConfigurationStep(models.Model):
                     ].search_count(step._pan_domain(env))
             except Exception as error:  # a filter somebody is still writing
                 _logger.info("No count for activity %s: %s", step.id, error)
+
+    def action_pan_view_matching(self):
+        """The records that Matching Records counts."""
+        self.ensure_one()
+        campaign = self.configuration_id
+        env = campaign._pan_env()
+        return campaign._pan_view_records(
+            self._fields["pan_matching_count"]._description_string(self.env),
+            lambda: env[campaign.model].search(self._pan_domain(env)).ids,
+        )
+
+    @api.depends(
+        "domain",
+        "apply_parent_domain",
+        "parent_id",
+        "configuration_id.editable_domain",
+        "configuration_id.filter_id",
+        "configuration_id.pan_mailing_list_ids",
+    )
+    @api.depends_context("uid")
+    def _compute_pan_applied_domain(self):
+        """Empty when nothing comes on top of the activity's own filter."""
+        for step in self:
+            step.pan_applied_domain = False
+            if not step.configuration_id.model:
+                continue
+            try:
+                env = step.configuration_id._pan_env(editing=not step.id)
+                added = step.with_env(env).sudo()._pan_added_filter()
+                if not added.is_true():
+                    own = step.with_env(env).sudo()._pan_own_filter()
+                    step.pan_applied_domain = repr(_plain(list(own & added)))
+            except Exception as error:  # a filter somebody is still writing
+                _logger.info("No applied filter for %s: %s", step.id, error)
+
+    def _pan_added_filter(self):
+        """The filters that count with this activity's own, as the engine applies them:
+        of the activities before it, the campaign's, and its mailing lists."""
+        if not self.apply_parent_domain:
+            return Domain.TRUE
+        if self.parent_id:
+            return self.parent_id._pan_own_filter() & self.parent_id._pan_added_filter()
+        campaign = self.configuration_id
+        lists = campaign.pan_mailing_list_ids.ids
+        members = Domain("list_ids", "in", lists) if lists else Domain.TRUE
+        return members & campaign._pan_filter()
 
     @api.model
     def _pan_result_domains(self):
