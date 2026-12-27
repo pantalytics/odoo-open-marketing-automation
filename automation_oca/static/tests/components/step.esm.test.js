@@ -155,4 +155,8 @@ test("Check Activity Click Button", async () => {
     await animationFrame();
     expect(".o_step_form").toHaveCount(1);
     expect(".o_step_form [name='name'] input").toHaveValue("");
+    // Only the new activity opens, not the card the button is on.
+    await animationFrame();
+    await animationFrame();
+    expect(".modal").toHaveCount(1);
 });
