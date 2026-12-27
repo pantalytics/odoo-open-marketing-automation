@@ -95,3 +95,13 @@
     max-width: 62rem;
     width: 100%;
 }
+
+// A number that opens its records: no wider than a number.
+.o_form_view .o_pan_count {
+    width: fit-content;
+
+    .o_field_widget {
+        margin: 0;
+        cursor: pointer;
+    }
+}

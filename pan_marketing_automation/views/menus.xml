@@ -14,4 +14,5 @@
     <menuitem id="menu_clicks" name="Link Clicks" parent="menu_reporting" sequence="30" action="link_tracker_click_action" />
     <menuitem id="menu_configuration" name="Configuration" parent="menu_root" sequence="90" />
     <menuitem id="menu_tags" name="Tags" parent="menu_configuration" sequence="10" action="automation_tag_action" />
+    <menuitem id="menu_favorite_filters" name="Favorite Filters" parent="menu_configuration" sequence="20" action="mass_mailing.mailing_filter_action" />
 </odoo>

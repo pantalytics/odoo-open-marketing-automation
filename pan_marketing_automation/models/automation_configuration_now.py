@@ -24,6 +24,10 @@ class AutomationConfiguration(models.Model):
         if self.pan_only_new:
             only_new = self._fields["pan_only_new"]._description_string(self.env)
             source = f"{source}, {only_new}" if source else only_new
+        if self.pan_include_archived and self.pan_can_include_archived:
+            archived = self._fields["pan_include_archived"]
+            archived = archived._description_string(self.env)
+            source = f"{source}, {archived}" if source else archived
         return f"{count} ({source})" if source else str(count)
 
     def _pan_now_text(self, joining=True, update=False):

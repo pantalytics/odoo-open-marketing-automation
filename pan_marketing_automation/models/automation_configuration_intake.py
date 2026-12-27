@@ -182,10 +182,9 @@ class AutomationConfiguration(models.Model):
         self.env.invalidate_all()
 
     def _pan_leaves_archived(self, env, domain=None):
-        """An archived record leaves, unless the filter asks for archived ones."""
-        Model = env[self.sudo().model]
-        active = Model._fields.get(Model._active_name) if Model._active_name else None
-        if active is None or not active.store or active.name != "active":
+        """An archived record leaves, unless the campaign includes archived ones or its
+        filter asks for them: both are a condition on Active."""
+        if not self._pan_archives(env[self.sudo().model]):
             return False
         domain = self._pan_domain(env) if domain is None else domain
         return all(c.field_expr != "active" for c in domain.iter_conditions())

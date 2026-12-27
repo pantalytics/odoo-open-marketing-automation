@@ -53,8 +53,12 @@
                             <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
                             <field name="domain" string="Filter" widget="domain" class="o_pan_domain" readonly="1" invisible="not filter_id or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
                             <field name="editable_domain" widget="domain" class="o_pan_domain" invisible="filter_id or not model or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="pan_favorite_id" widget="pan_favorite_filter" invisible="filter_id or not model or pan_target_problem" options="{'no_create': True, 'no_open': True, 'domain_field': 'editable_domain', 'model_field': 'model_id'}" />
+                            <field name="pan_can_include_archived" invisible="1" />
+                            <field name="pan_include_archived" invisible="not pan_can_include_archived" />
                             <field name="field_id" invisible="not model or pan_target_problem" options="{'no_create': True, 'no_open': True}" />
-                            <field name="pan_audience_count" invisible="not model or pan_target_problem" />
+                            <label for="pan_audience_count" invisible="not model or pan_target_problem" />
+                            <button name="action_pan_view_audience" type="object" class="o_pan_count btn btn-link p-0 text-start" invisible="not model or pan_target_problem"><field name="pan_audience_count" /></button>
                         </group>
                         <group name="settings">
                             <field name="pan_user_id" widget="many2one_avatar_user" />

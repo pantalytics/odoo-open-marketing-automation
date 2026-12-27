@@ -120,6 +120,7 @@ class AutomationConfiguration(models.Model):
             "pan_only_new",
             "editable_domain",
             "filter_id",
+            "pan_include_archived",
             "field_id",
             "company_id",
         ]
@@ -134,6 +135,7 @@ class AutomationConfiguration(models.Model):
         self.ensure_one()
         campaign = self.with_env(env).sudo()
         domain = campaign._pan_company_domain(env[campaign.model])
+        domain &= campaign._pan_archived_domain(env[campaign.model])
         domain &= campaign._pan_filter()
         start = campaign.pan_started_on or fields.Datetime.now()
         if campaign.pan_mailing_list_ids:
@@ -293,6 +295,9 @@ class AutomationConfiguration(models.Model):
         )
         one_of = SQL("COALESCE(%s, '/' || %s)", value, record)
         query.order = SQL("%s, %s", one_of, record)
+        if self._pan_archives(Model):  # not the archived one of two
+            active = SQL.identifier(alias, "active")
+            query.order = SQL("%s, %s IS NOT TRUE, %s", one_of, active, record)
         return query.select(SQL("DISTINCT ON (%s) %s", one_of, record))
 
     def _get_automation_records_to_create(self, limit=None):

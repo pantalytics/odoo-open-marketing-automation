@@ -184,14 +184,20 @@ class AutomationConfigurationStep(models.Model):
     # The filter
     # ------------------------------------------------------------
 
+    def _pan_own_filter(self):
+        context = self.configuration_id._get_eval_context()
+        return Domain(safe_eval(self.domain or "[]", context))
+
     def _pan_domain(self, env):
         """Whom this activity is for, for the campaign's responsible (``env``)."""
         self.ensure_one()
         step = self.with_env(env).sudo()
         campaign = step.configuration_id
-        domain = Domain(safe_eval(step.domain or "[]", campaign._get_eval_context()))
+        domain = step._pan_own_filter()
         if not step.apply_parent_domain:
-            return domain & campaign._pan_company_domain(env[campaign.model])
+            Model = env[campaign.model]
+            domain &= campaign._pan_archived_domain(Model)
+            return domain & campaign._pan_company_domain(Model)
         if step.parent_id:
             return domain & step.parent_id._pan_domain(env)
         return domain & campaign._pan_domain(env)
