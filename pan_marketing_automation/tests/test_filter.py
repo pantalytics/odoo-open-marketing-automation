@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.tests import Form, new_test_user, tagged
 from odoo.tools.safe_eval import safe_eval
@@ -61,6 +61,27 @@ class TestFilter(CampaignCommon):
         self.assertEqual(self._mails, [])
         favorite.unlink()
         self.assertEqual(campaign.editable_domain, two)
+
+    def test_save_a_favorite(self):
+        """One of a name for a user and a target, and nothing that is half filled in."""
+        campaign = self.make_campaign()
+        contact, lists = campaign.model_id.id, self.on_lists().model_id.id
+        domain = "[('name', '=', 'x')]"
+        saved = self.env["mailing.filter"].browse(
+            campaign.pan_save_favorite(" VIP ", contact, domain)
+        )
+        self.assertEqual((saved.name, saved.mailing_domain), ("VIP", domain))
+        self.assertEqual(saved.create_uid, self.user_marketing)
+        with self.assertRaisesRegex(UserError, '"vip" already'):
+            campaign.pan_save_favorite("vip", contact, "[]")
+        for bad in ("[('name', 'ilike', '')]", "[('category_id', 'in', [])]"):
+            with self.assertRaisesRegex(UserError, "Fill in"):
+                campaign.pan_save_favorite("Empty", contact, bad)
+        campaign.pan_save_favorite("VIP", lists, domain)
+        campaign.with_user(self.user_marketing_1).pan_save_favorite(
+            "VIP", contact, domain
+        )
+        self.assertEqual(saved.search_count([("name", "=", "VIP")]), 3)
 
     def test_favorite_however_written(self):
         campaign = self.make_campaign(editable_domain="[('name', '=', 'x')]")

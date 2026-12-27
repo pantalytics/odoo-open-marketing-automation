@@ -74,8 +74,26 @@
 }
 
 // The number below it counts what the audience and the activities before leave.
-.o_pan_domain .o_domain_show_selection_button {
+.o_pan_domain .o_domain_show_selection_button,
+.o_pan_domain .o_field_domain_panel > .oi-arrow-right {
     display: none;
+}
+
+// "is equal to" and "is not equal to" in full. On a phone the value has its own line.
+.o_pan_domain .o_tree_editor_condition {
+    > .o_tree_editor_editor:nth-child(2) {
+        flex: 0 0 10.5rem;
+        width: auto;
+        max-width: none;
+    }
+
+    @include media-breakpoint-down(md) {
+        flex-wrap: wrap;
+
+        > .o_tree_editor_editor:nth-child(3) {
+            flex: 0 0 100%;
+        }
+    }
 }
 
 .o_pan_starter_group + .o_pan_starter_group {

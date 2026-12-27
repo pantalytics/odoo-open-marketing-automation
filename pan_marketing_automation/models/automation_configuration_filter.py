@@ -67,6 +67,25 @@ class AutomationConfiguration(models.Model):
         if self.pan_favorite_id.mailing_model_id == self.model_id and self.model_id:
             self.editable_domain = self.pan_favorite_id.mailing_domain
 
+    @api.model
+    def pan_save_favorite(self, name, model_id, domain):
+        """Save a filter as a favorite of this user. Returns its id."""
+        name = name.strip()
+        Favorite = self.env["mailing.filter"]
+        mine = Favorite.search(
+            [("mailing_model_id", "=", model_id), ("create_uid", "=", self.env.uid)]
+        )
+        if name.casefold() in (known.name.strip().casefold() for known in mine):
+            raise UserError(
+                self.env._('You have a favorite filter "%s" already.', name)
+            )
+        campaign = self.new({"model_id": model_id, "editable_domain": domain})
+        if problem := campaign._pan_unfilled(campaign._pan_filter):
+            raise UserError(problem)
+        return Favorite.create(
+            {"name": name, "mailing_model_id": model_id, "mailing_domain": domain}
+        ).id
+
     # ------------------------------------------------------------
     # Archived records
     # ------------------------------------------------------------
