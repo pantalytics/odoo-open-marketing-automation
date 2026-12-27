@@ -127,6 +127,11 @@ Enterprise.
 30. **The columns of the campaigns** are a field that is not stored (`pan_stage`), read from the state: both ways of running
     are Running, and what writes the state in SQL (a copy for testing) cannot leave them behind.
 31. **The number at a filter in the flow** is of who clicks, not of the campaign's responsible: it opens a list.
+32. **The figures of a campaign** are of all its participants, also for who may not read their records: 0 would not be true.
+    The list behind a figure has only what the user may read, so it can be shorter. A number that depends on a filter
+    somebody can write stays with their own rights (31).
+33. **Confirming** is opening and clicking as well, as Odoo counts a click on a link. Not confirmed is a trigger only after
+    a mail with the confirm link; without that link such a campaign does not start, because everybody would get what follows.
 
 ## Coming from Enterprise
 

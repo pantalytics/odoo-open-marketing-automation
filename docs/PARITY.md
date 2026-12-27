@@ -27,11 +27,13 @@ read on 2026-12-27. Not from Enterprise's code.
 | Feature | State | Here |
 |---|---|---|
 | Email | there | Odoo's own mail editor |
-| Server action, also a new one | there | With the rights Odoo asks for server actions |
+| Start from a mail that was made before | there | Community's own: a mail that got Add to Templates in Email Marketing is offered in the editor, for the same target. An existing mail itself is not picked: a campaign has mails of its own |
+| Server action, also a new one | there | With the rights Odoo asks for server actions; without them the field says that an administrator makes one |
 | Text message | there | With SMS Marketing |
 | WhatsApp message | not doing | Community has no WhatsApp to send with |
 | Delay in hours, days, weeks, months | there | Also before or after a date of the record |
 | Triggers for a mail: opened, replied, clicked, bounced, and the first three not | there | |
+| Confirmed and Not confirmed | there | Ours: after a mail with the confirm link |
 | Triggers for a text: clicked, not clicked, bounced | there | |
 | After another activity | there | |
 | Expiry | there | |

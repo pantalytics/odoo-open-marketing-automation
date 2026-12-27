@@ -35,6 +35,9 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B14 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | unit, by hand at 1440 and 390 wide |
 | B15 | Marketer | Starts a starter campaign with the discount code, the catalog's link or the product not filled in | Refused, and says what is missing; put back while it runs, that mail does not go out | must | unit |
 | B16 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field, also in the filter of an activity; a running campaign refuses such a filter; never everybody | must | unit |
+| B17 | Marketer | Saves the filter as a favorite: twice, under a name they have, with a value left empty | Saved once; the other two are refused | | unit, browser E40 |
+| B18 | Marketer | Writes a filter, also on a phone | The operator is read in full; Include Archived is there once, and a filter with that condition keeps it | | browser E47 |
+| B19 | Marketer | Chooses a target, or Server Action without the right to make one | No target they may not read; the field says who makes one | | unit, hand |
 
 ## Testing
 
@@ -75,6 +78,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | C06 | Marketer | Deletes an activity with participants waiting in it | They do not get it, the campaign goes on, history of who had it stays | must | unit |
 | C07 | Marketer | Widens the audience filter | New ones get in, the ones inside are untouched | | unit |
 | C08 | Marketer | Narrows the filter | Who no longer fits gets no next activity | | unit |
+| C09 | Marketer | Updates participants with an activity that is not filled in | Refused as at Start, with the same words | | unit |
+| C10 | Marketer | Deletes a list or a tag that a running campaign adds, or the tag above it | Refused with the name of the campaign, until it is stopped; an archived list still takes people | must | unit |
 
 ## Who gets in
 
@@ -118,6 +123,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A36 | Marketer | Create Repeat Customers | Four weeks after a first and only order; nothing for who ordered again, also as a guest with the same address or by a colleague; refused for who may not see all orders | must | unit, with Sales |
 | A37 | Marketer | Exports a campaign that removes contacts from a list, imports it where that list is not | Start is refused and names the list; never the campaign's own list instead | must | unit |
 | A38 | Administrator | Uninstalls Sales while a campaign filters on Confirmed Orders | The campaign shows an error and sends nothing | must | unit for the filter |
+| A39 | Marketer | Compares Matching Records with Records to Add | Who opted out of the campaign's lists is in neither | | unit |
 
 ## Opt-out and blacklist
 
@@ -138,6 +144,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O13 | Recipient | Opens the confirm link on another company's website, with a Dutch browser, or after the contact was deleted | The page opens, in the language of the browser when the website has it | | hand |
 | O14 | Recipient | Presses Confirm before the scripts of the page are there | It is confirmed | | hand, unit |
 | O15 | Recipient | Opens an old mail to a lead in the browser, unsubscribes and says why, after CRM was uninstalled | Page not found; the opt-out counts, the reason is on the address in the blacklist | | unit |
+| O16 | Recipient | Confirms with pictures off | Counts as opened and clicked: no reminder for not opened, not clicked or not confirmed | must | unit |
+| O17 | Recipient | Does not confirm; a mail filter opens the link | Gets what comes after Not confirmed | must | unit |
 
 ## Mails
 
@@ -172,6 +180,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R08 | Email Marketing user | Uses a filter | Plain values only: user id, company ids, dates | must | unit |
 | R09 | Email Marketing user | Tries filters on somebody else's campaign, or names an administrator as responsible in the form | The number counts only what they may read themselves | must | unit |
 | R10 | Administrator | Makes somebody responsible who cannot read all participants | Refused, with how many |  | unit |
+| R11 | Marketer | Starts a campaign whose responsible may not read the records | Refused, with the name of the responsible | | unit |
 | R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing and confirming are safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
@@ -208,7 +217,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 
 | Id | Who | What | Expected | Must | How |
 |---|---|---|---|---|---|
-| V01 | Marketer | Reads an activity and clicks on "Opened" | Sent, opened, clicked, replied, bounced; the list behind each has as many people as the figure | must | unit |
+| V01 | Marketer | Reads an activity and clicks on "Opened" | Sent, opened, clicked, replied, bounced; the list behind each has as many people as the figure, for who may read them all | must | unit |
 | V02 | Salesperson | Asks what one contact had | The participant: each activity, when, and why one was not done | | unit |
 | V03 | Marketer | Asks why somebody did not get the mail | A reason in words: filter, opt-out, no address, expired, error | must | unit |
 | V04 | Marketer | Mail is cleaned up by Odoo after months | Figures stay | | unit |
@@ -221,6 +230,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | V11 | Marketer | Opens Participants, Activities or Link Clicks under Reporting | A pie by status, bars by activity and status, bars by link and campaign; list and pivot one click away | | unit, browser E34 |
 | V12 | Marketer | Looks at Link Clicks | Every click counts, also from an email template; tests and campaigns of another company do not | must | unit |
 | V13 | Marketer | Clicks on Templates in a campaign | Its mails and texts only, each with its editor; none can be made, copied, archived or sent from that list | must | unit, browser E34 |
+| V14 | Marketer without CRM | Opens somebody else's campaign on leads | The figures and the graph are of all participants; the lists behind them have only who they may read | must | unit, hand |
 
 ## Copy, install, removal, coming from Enterprise
 
