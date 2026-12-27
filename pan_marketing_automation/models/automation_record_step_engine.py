@@ -227,6 +227,9 @@ class AutomationRecordStep(models.Model):
         ).try_lock_for_update(allow_referencing=True)
         if not due:
             return None
+        campaign = config_step.configuration_id
+        if problem := campaign._pan_unfilled(config_step._pan_own_filter):
+            raise UserError(problem)  # like a filter that does not work: it waits
         return due, due._pan_fitting(config_step)
 
     def _pan_fitting(self, config_step):

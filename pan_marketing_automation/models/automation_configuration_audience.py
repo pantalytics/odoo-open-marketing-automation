@@ -256,8 +256,8 @@ class AutomationConfiguration(models.Model):
             unfilled = isinstance(value, (list, tuple, set)) and not value
         elif operator.endswith("like") or operator in ("=?", "<", ">", "<=", ">="):
             unfilled = nothing
-        elif operator in ("=", "!="):  # False is "is set" and "is not set"
-            unfilled = nothing and value is not False
+        elif operator in ("=", "!="):  # with False or "" it is "is (not) set"
+            unfilled = nothing and value not in (False, "")
             unfilled = unfilled and (operator == "!=") != negated
         elif operator in ("any", "not any") and isinstance(value, (list, Domain)):
             inner = Domain(value)

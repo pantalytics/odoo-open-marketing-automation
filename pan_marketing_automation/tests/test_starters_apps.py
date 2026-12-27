@@ -174,8 +174,6 @@ class TestStartersApps(CampaignCommon):
             "[('name', 'ilike', ' ')]",
             "[('name', '=ilike', False)]",
             "[('name', '=ilike', '%')]",
-            "[('name', '!=', '')]",
-            "['!', ('name', '=', '')]",
             "[('country_id', '=?', False)]",
             "['!', ('create_date', '>=', False)]",
             "['!', ('id', 'child_of', [])]",
@@ -194,6 +192,9 @@ class TestStartersApps(CampaignCommon):
             f"['!', '|', ('category_id', 'not in', [{tag}]), ('email', '=', False)]",
             "[('email', '!=', False), ('color', '>=', 0), ('color', '!=', 0)]",
             "[('name', '=ilike', 'Contact%')]",
+            "[('phone', '!=', '')]",
+            "['!', ('phone', '=', '')]",
+            "[('phone', '=', '')]",
         ):
             with self.subTest(domain=domain):
                 campaign.editable_domain = domain
