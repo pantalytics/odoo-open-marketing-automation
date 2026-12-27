@@ -96,7 +96,13 @@ Enterprise.
 22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
     Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
-23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
+23. **Sending hours** hold what goes to the recipient, by the clock of decision 10. An activity keeps the date it is due
+    on and the job leaves it alone until the hours begin, so other hours count from the next run. An expiry counts from
+    the first moment it could go out: due at 22:00 with 2 hours, sent from 8:00, is lost at 10:00. When the hours were
+    put on after it was planned, that is only for what would have expired before they began. What a person asks for, a test, Run or Retry, does not wait.
+24. **An automatic answer** (RFC 3834 `Auto-Submitted`, `X-Autoreply`, `X-Autorespond`, `Precedence: auto_reply`) to a
+    campaign's mail is neither opened nor replied. `X-Auto-Response-Suppress` alone is no proof: Outlook puts it on people's mails.
+25. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed, but for 8 and 9: see 23 and 24.
 
 ## Rules
 
