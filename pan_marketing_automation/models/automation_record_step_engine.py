@@ -227,8 +227,7 @@ class AutomationRecordStep(models.Model):
         ).try_lock_for_update(allow_referencing=True)
         if not due:
             return None
-        campaign = config_step.configuration_id
-        if problem := campaign._pan_unfilled(config_step._pan_own_filter):
+        if problem := config_step._pan_waits_for():
             raise UserError(problem)  # like a filter that does not work: it waits
         return due, due._pan_fitting(config_step)
 
@@ -313,7 +312,11 @@ class AutomationRecordStep(models.Model):
             if record is None:
                 continue
             date = config_step._pan_record_date(record)
-            if date is None or date == step.pan_record_date:
+            if (
+                date is None
+                or date == step.pan_record_date
+                and (date or step.pan_by_hand)
+            ):
                 continue
             step.write(config_step._pan_plan(record, now, waits=False))
             moved |= step

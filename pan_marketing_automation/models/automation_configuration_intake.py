@@ -115,7 +115,7 @@ class AutomationConfiguration(models.Model):
     def _pan_note_error(self, key, text=None):
         """Each job clears only its own error."""
         errors = dict(self.pan_errors or {})
-        if errors.get(key) == text:
+        if errors.get(key) == (text or None):
             return
         errors.pop(key, None)
         if text:
@@ -194,7 +194,12 @@ class AutomationConfiguration(models.Model):
         """Work the dates out again for activities on a date of the record."""
         self.ensure_one()
         for step in self.automation_step_ids:
-            if step.trigger_date_kind != "date":
+            closed = step._pan_closed_date()
+            if not closed and f"date_{step.id}" in (self.pan_errors or {}):
+                # Perhaps none of them is due now, with the date they get below.
+                self._pan_note_error(f"step_{step.id}")
+            self._pan_note_error(f"date_{step.id}", closed and f"{step.name}: {closed}")
+            if closed or step.trigger_date_kind != "date":
                 continue
             planned = self.env["automation.record.step"].search(
                 [

@@ -393,32 +393,41 @@ class AutomationConfiguration(models.Model):
         self.check_access("write")
         campaign = self.sudo()
         Step = campaign.env["automation.record.step"]
+        steps = campaign.automation_step_ids.sorted("parent_position")
+        for step in steps:
+            if problem := step._pan_closed_date():
+                raise UserError(f"{step.name}: {problem}")
         added = Step
-        for step in campaign.automation_step_ids.sorted("parent_position"):
-            self.env.flush_all()
-            rows = self.env.execute_query(campaign._pan_outdated_sql(step))
-            if not rows:
-                continue
-            if step.parent_id:
-                added |= Step.browse(row[1] for row in rows)._pan_create_children(step)
-                continue
-            participants = campaign.env["automation.record"].browse(
-                row[0] for row in rows
-            )
-            records = participants._pan_records()
-            added |= Step.create(
-                [
-                    {
-                        "record_id": participant.id,
-                        "configuration_step_id": step.id,
-                        **step._pan_plan(
-                            records[participant.res_id], participant.create_date
-                        ),
-                    }
-                    for participant in participants
-                    if participant.res_id in records
-                ]
-            )
+        for step in steps:
+            added |= campaign._pan_plan_added(step)
         added._trigger_activities()
         self.invalidate_recordset(["pan_outdated_count"])
         return added
+
+    def _pan_plan_added(self, step, participants=None):
+        """Plan this activity for who is past the point where it comes and does not have
+        it. Only for these participants when they are given."""
+        Step = self.env["automation.record.step"]
+        self.env.flush_all()
+        rows = self.env.execute_query(self._pan_outdated_sql(step))
+        if participants is not None:
+            rows = [row for row in rows if row[0] in participants._ids]
+        if not rows:
+            return Step
+        if step.parent_id:
+            return Step.browse(row[1] for row in rows)._pan_create_children(step)
+        participants = self.env["automation.record"].browse(row[0] for row in rows)
+        records = participants._pan_records()
+        return Step.create(
+            [
+                {
+                    "record_id": participant.id,
+                    "configuration_step_id": step.id,
+                    **step._pan_plan(
+                        records[participant.res_id], participant.create_date
+                    ),
+                }
+                for participant in participants
+                if participant.res_id in records
+            ]
+        )

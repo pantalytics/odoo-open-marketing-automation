@@ -73,6 +73,20 @@ class AutomationConfigurationStep(models.Model):
         local = self._pan_timezone().localize(datetime.combine(value, time.min))
         return local.astimezone(pytz.utc).replace(tzinfo=None)
 
+    def _pan_closed_date(self):
+        """In words: the responsible may read the records, but not this date on them."""
+        name = self.trigger_date_kind == "date" and self.trigger_date_field_id.name
+        env = self.configuration_id._pan_env()
+        Model = env.get(self.configuration_id.sudo().model)
+        field = Model._fields.get(name) if Model is not None and name else None
+        if field is None or Model._has_field_access(field, "read"):
+            return False
+        return self.env._(
+            'The responsible, %(user)s, may not read "%(field)s".',
+            user=env.user.name,
+            field=field._description_string(self.env),
+        )
+
     def _pan_shift(self, date):
         """The date plus the delay, by the calendar of the company: a day before 00:00
         stays 00:00 when the clocks change."""
@@ -98,6 +112,12 @@ class AutomationConfigurationStep(models.Model):
                 "expiry_date": step._pan_expiry(base),
             }
         date = base + step._pan_delta()
+        if step._pan_closed_date():  # due, so that it waits and the campaign says why
+            return {
+                **vals,
+                "scheduled_date": fields.Datetime.now(),
+                "expiry_date": False,
+            }
         if step.trigger_date_kind == "date":
             value = step._pan_record_date(record)
             vals["pan_record_date"] = value or False
@@ -207,6 +227,22 @@ class AutomationConfigurationStep(models.Model):
     def _pan_own_filter(self):
         context = self.configuration_id._get_eval_context()
         return Domain(safe_eval(self.domain or "[]", context))
+
+    def _pan_waits_for(self):
+        """In words, what is wrong for everybody: a value that is not filled in, in any
+        filter that counts here, or the date. It waits for that and rejects nobody."""
+        campaign = self.configuration_id
+        step = self
+        while step:
+            if problem := campaign._pan_unfilled(step._pan_own_filter):
+                return problem
+            if not step.apply_parent_domain:
+                break
+            step = step.parent_id
+        else:
+            if problem := campaign._pan_audience_problem():
+                return problem
+        return self._pan_closed_date()
 
     def _pan_domain(self, env):
         """Whom this activity is for, for the campaign's responsible (``env``)."""

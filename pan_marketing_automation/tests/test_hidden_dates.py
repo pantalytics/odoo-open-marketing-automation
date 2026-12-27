@@ -3,10 +3,15 @@
 from datetime import timedelta
 from unittest.mock import patch
 
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests import tagged
+from odoo.tools import mute_logger
 
 from .common import CampaignCommon
+
+INTAKE_LOG = (
+    "odoo.addons.pan_marketing_automation.models.automation_configuration_intake"
+)
 
 
 @tagged("post_install", "-at_install", "pan_marketing_automation")
@@ -103,5 +108,67 @@ class TestHiddenDates(CampaignCommon):
         field = self.env["res.partner"]._fields["x_day"]
         with patch.object(field, "groups", "base.group_system"):
             plan = step.sudo()._pan_plan(self.contacts[0], self.start_time)
-        self.assertEqual(plan["state"], "rejected")
-        self.assertFalse(plan["scheduled_date"] or plan["pan_record_date"])
+            other = step.sudo()._pan_plan(self.contacts[1], self.start_time)
+        self.assertNotIn("state", plan, "It waits: see test_closed_date_field")
+        self.assertFalse(plan["pan_record_date"])
+        self.assertEqual(plan, other, "It tells nothing of the date")
+
+    def closed(self):
+        """Odoo has this for a field of a module, not for one made by hand."""
+        field = self.env["res.partner"]._fields["x_day"]
+        return patch.object(field, "groups", "base.group_system")
+
+    def test_closed_date_field(self):
+        """Start, Update and the campaign say so. Nobody loses the activity."""
+        self.make_date_field()
+        early, late, empty = self.contacts
+        early.x_day = self.start_time + timedelta(days=5)
+        late.x_day = self.start_time + timedelta(days=9)
+        campaign = self.make_campaign()
+        first = self.add_tag(campaign, "First")
+        direct = self.add_mailing(campaign, "Direct", **self.on_date())
+        said = 'may not read "Day"'
+        with self.closed():
+            for start in (campaign.action_pan_start, campaign.start_automation):
+                with self.assertRaisesRegex(ValidationError, f"Direct: .*{said}"):
+                    start()
+        self.go(campaign)
+        after = self.add_mailing(campaign, "After", first, **self.on_date())
+        with self.closed():
+            for update in (campaign.action_pan_update, campaign.update_participants):
+                with self.assertRaisesRegex(UserError, said):
+                    update()
+        self.assertFalse(self.activities(after))
+        new = self.make_contacts(1, start=50, x_day=self.start_time + timedelta(days=8))
+        with self.closed(), mute_logger(INTAKE_LOG):
+            self.work(days=6)
+            self.assertEqual(self._mails, [])
+            self.assertIn(said, campaign.pan_error)
+            for step in (direct, after):
+                self.assertEqual(self.activities(step, new).state, "scheduled")
+            self.assertEqual(self.activities(direct, early).state, "scheduled")
+        self.work(days=6, hours=1)
+        self.assertFalse(campaign.pan_error)
+        self.assertEqual(self.sent_to(), [early.email_formatted], "It was planned then")
+        self.work(days=10)
+        self.assertEqual(
+            self.sent_to(), sorted([late.email_formatted, *[new.email_formatted] * 2])
+        )
+        self.assertEqual(self.activities(direct, empty).state, "rejected")
+
+    def test_closed_date_field_without_a_date(self):
+        """After the repair it is left out, and does not run without its date."""
+        self.make_date_field()
+        campaign = self.make_campaign()
+        first = self.add_tag(campaign, "First")
+        after = self.add_mailing(campaign, "After", first, **self.on_date())
+        with self.closed(), mute_logger(INTAKE_LOG):
+            self.env["automation.configuration"].flush_model()
+            campaign.state = "periodic"
+            self.work()
+        self.assertEqual(set(self.activities(after).mapped("state")), {"scheduled"})
+        self.work(hours=1)
+        self.assertEqual(self._mails, [])
+        self.assertEqual(
+            set(self.activities(after).mapped("pan_reason")), {"The record has no date"}
+        )

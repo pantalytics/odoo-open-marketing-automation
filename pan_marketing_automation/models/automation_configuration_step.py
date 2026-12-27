@@ -110,7 +110,8 @@ class AutomationConfigurationStep(models.Model):
         steps.check_access("unlink")
         mailings = steps.sudo().pan_mailing_id
         for step in steps:
-            step.configuration_id.sudo()._pan_note_error(f"step_{step.id}")
+            for key in ("step", "date"):
+                step.configuration_id.sudo()._pan_note_error(f"{key}_{step.id}")
         self.env["automation.record.step"].sudo().search(
             [("configuration_step_id", "in", steps.ids), ("state", "=", "scheduled")]
         )._pan_cancel(self.env._("The activity was deleted"))
@@ -198,6 +199,8 @@ class AutomationConfigurationStep(models.Model):
         self.ensure_one()
         if self.trigger_date_kind == "date" and not self.trigger_date_field_id:
             return self.env._("Choose the date it counts from.")
+        if problem := self._pan_closed_date():
+            return problem
         if (
             self.trigger_type == "mail_not_confirm"
             and not self.parent_id._pan_asks_to_confirm()
