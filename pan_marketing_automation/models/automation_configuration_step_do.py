@@ -10,7 +10,7 @@ TAGS = {
 
 
 class AutomationConfigurationStep(models.Model):
-    """Add Tag and Add to Mailing List: activities on the record itself."""
+    """Add Tag, Add to and Remove from Mailing List: activities on the record itself."""
 
     _inherit = "automation.configuration.step"
 
@@ -44,6 +44,17 @@ class AutomationConfigurationStep(models.Model):
             return None
         return tag.exists()
 
+    def _pan_leave_lists(self):
+        """The lists that Remove from Mailing List is about: the one chosen, or else the
+        campaign's own."""
+        step = self.sudo().with_context(active_test=False)
+        if step.pan_list_id:
+            return step.pan_list_id
+        try:
+            return step.configuration_id._pan_lists()
+        except Exception:  # its filter does not work, which Start says
+            return step.configuration_id.pan_mailing_list_ids
+
     @api.depends("configuration_id.model_id")
     def _compute_pan_choices(self):
         every = [key for key, _name in self._fields["step_type"].selection]
@@ -52,8 +63,6 @@ class AutomationConfigurationStep(models.Model):
             model = field.comodel_name if field else False
             step.pan_tag_model_id = self.env["ir.model"].sudo()._get(model).id
             Model = self.env.get(step.configuration_id.model)
-            fits = {
-                "tag": field,
-                "list": Model is not None and "email_normalized" in Model._fields,
-            }
+            has_address = Model is not None and "email_normalized" in Model._fields
+            fits = {"tag": field, "list": has_address, "list_remove": has_address}
             step.pan_type_choices = [key for key in every if fits.get(key, True)]

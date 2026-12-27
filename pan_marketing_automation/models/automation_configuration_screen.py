@@ -40,6 +40,7 @@ class AutomationConfiguration(models.Model):
 
     @api.depends(
         "model_id",
+        "pan_mailing_list_ids",
         "automation_step_ids.parent_id",
         "automation_step_ids.pan_mailing_id",
     )

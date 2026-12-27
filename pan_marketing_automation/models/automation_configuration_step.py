@@ -62,6 +62,7 @@ class AutomationConfigurationStep(models.Model):
             "mailing": "fa fa-envelope",
             "tag": "fa fa-tag",
             "list": "fa fa-list-ul",
+            "list_remove": "fa fa-user-times",
         }
 
     @api.model
@@ -209,6 +210,8 @@ class AutomationConfigurationStep(models.Model):
                 return self.env._("The mail has no subject.")
             if is_html_empty(mailing.body_html):
                 return self.env._("The mail has no text.")
+            if placeholder := mailing._pan_placeholder():
+                return self.env._('Replace "%s" in the mail.', placeholder)
         if self.step_type == "mail" and not self.mail_template_id:
             return self.env._("Choose an email template.")
         if self.step_type == "action" and not self.server_action_id:
@@ -216,6 +219,8 @@ class AutomationConfigurationStep(models.Model):
         if self.step_type == "tag" and not self._pan_tag():
             return self.env._("Choose a tag.")
         if self.step_type == "list" and not self.pan_list_id:
+            return self.env._("Choose a mailing list.")
+        if self.step_type == "list_remove" and not self._pan_leave_lists():
             return self.env._("Choose a mailing list.")
         if self.step_type == "activity":
             Model = self.env.get(self.configuration_id.model)
@@ -239,6 +244,10 @@ class AutomationConfigurationStep(models.Model):
             document.check_access(getattr(document, "_mail_post_access", "write"))
         if self.step_type == "tag":
             env[record._name].browse(record.ids).check_access("write")
+        if self.step_type == "list":
+            env["mailing.subscription"].check_access("create")
+        if self.step_type == "list_remove":
+            env["mailing.subscription"].check_access("unlink")
 
     # ------------------------------------------------------------
     # Export

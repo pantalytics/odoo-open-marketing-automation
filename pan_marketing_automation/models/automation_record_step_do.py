@@ -21,6 +21,9 @@ class AutomationRecordStep(models.Model):
     def _pan_run_list(self, config_step, env):
         self._pan_run_here("_pan_add_to_list", config_step, env)
 
+    def _pan_run_list_remove(self, config_step, env):
+        self._pan_run_here("_pan_remove_from_lists", config_step, env)
+
     def _pan_run_here(self, method, config_step, env):
         """What stays in this database is saved with its result, a batch at a time. The
         method returns why somebody is left out, if so."""
@@ -87,4 +90,19 @@ class AutomationRecordStep(models.Model):
         record.env["mailing.subscription"].create(
             {"contact_id": contact.id, "list_id": config_step.pan_list_id.id}
         )
+        return False
+
+    def _pan_remove_from_lists(self, config_step, record):
+        """By address, as for adding. Who opted out stays on the list as opted out: without
+        that they could be added again."""
+        email = record.email_normalized
+        if not email:
+            return self.env._("Missing email address")
+        record.env["mailing.subscription"].search(
+            [
+                ("contact_id", "any", [("email_normalized", "=", email)]),
+                ("list_id", "in", config_step._pan_leave_lists().ids),
+                ("opt_out", "=", False),
+            ]
+        ).unlink()
         return False
