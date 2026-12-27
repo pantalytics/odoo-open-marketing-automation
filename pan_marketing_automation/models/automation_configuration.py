@@ -399,6 +399,9 @@ class AutomationConfiguration(models.Model):
                 )
                 .id
             )
+        if step_data.get("pan_list"):
+            Step = self.env["automation.configuration.step"]
+            vals.update(Step._pan_list_vals(step_data["pan_list"]))
         return vals
 
     def _pan_get_utm_campaign(self):

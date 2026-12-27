@@ -107,14 +107,15 @@ Enterprise.
     number has what the one who clicks may read, so it can be shorter.
 26. **Sending hours** hold what goes to the recipient, by the clock of decision 10. An activity keeps the date it is due
     on and the job leaves it alone until the hours begin, so other hours count from the next run. An expiry counts from
-    the first moment it could go out: due at 22:00 with 2 hours, sent from 8:00, is lost at 10:00. When the hours were
-    put on after it was planned, that is only for what would have expired before they began. What a person asks for, a test, Run or Retry, does not wait.
+    the first moment it could go out: due at 22:00 with 2 hours, sent from 8:00, is lost at 10:00. One that would end outside
+    the hours goes on when they begin again, with what was left at closing time, for that day at most: due at 17:58 is lost at 9:58. What a person asks for, a test, Run or Retry, does not wait.
 27. **An automatic answer** (RFC 3834 `Auto-Submitted`, `X-Autoreply`, `X-Autorespond`, `Precedence: auto_reply`) to a
     campaign's mail is neither opened nor replied. `X-Auto-Response-Suppress` alone is no proof: Outlook puts it on people's mails.
 28. **Starter campaigns** are offered by the app of their target and the user's rights; Sales and CRM are no
     dependency. What only the marketer knows is a placeholder: a mail that has one (`[DISCOUNT CODE]`, the link to the
-    catalog) does not start and does not go out, nor does a campaign start with an empty value in its filter
-    that leaves nobody. An action a starter needs is made once, for everybody (`pan_in_campaigns`): it has a fixed
+    catalog) does not start and does not go out, nor does a campaign start with a value in its filter that is not
+    filled in, whether that leaves nobody or everybody. A customer whose contact is archived gets nothing. Counting orders
+    without Sales is an error, never zero. The file of a campaign names the lists of its activities; one that is not here has to be chosen. An action a starter needs is made once, for everybody (`pan_in_campaigns`): it has a fixed
     effect and runs with the rights of the campaign's responsible.
     **Remove from Mailing List** deletes the subscription of the address, never one that says opted out. Without a
     list chosen it is about the campaign's own. An order counts for its contact, the contact's company and the same

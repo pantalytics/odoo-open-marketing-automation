@@ -166,6 +166,30 @@ class TestHours(CampaignCommon):
         self.assertEqual(self.job_at("2031-01-14 17:01"), 0)
         self.assertEqual(set(self.activities(first).mapped("state")), {"expired"})
 
+    def test_expiry_does_not_run_while_closed(self):
+        """What is due just before the hours end has the rest of its time after them."""
+        for job_at, state in (
+            ("2031-01-15 09:57", "done"),
+            ("2031-01-15 09:59", "expired"),
+        ):
+            campaign = self.with_hours()
+            first = self.add_mailing(campaign, "First", expiry=True, expiry_interval=2)
+            self.begin(campaign, "2031-01-14 17:58")
+            self.assertEqual(self.job_at("2031-01-14 18:00"), 0)
+            self.job_at(job_at)
+            self.assertEqual(set(self.activities(first).mapped("state")), {state})
+
+    def test_expiry_over_a_weekend(self):
+        """Friday 17:00 and three hours; a day more is not a day of open hours."""
+        campaign = self.with_hours(pan_send_working_days=True)
+        hours = self.add_mailing(campaign, "Hours", expiry=True, expiry_interval=3)
+        day = self.add_mailing(
+            campaign, "Day", expiry=True, expiry_interval=1, expiry_interval_type="days"
+        )
+        self.begin(campaign, "2031-01-17 17:00")
+        self.assertEqual(self.activities(hours)[0].expiry_date, utc("2031-01-20 10:00"))
+        self.assertEqual(self.activities(day)[0].expiry_date, utc("2031-01-20 18:00"))
+
     def test_clicked_again_while_it_waits(self):
         """The second click finds a mail that waits for the morning, not an expired one."""
         campaign = self.make_campaign()

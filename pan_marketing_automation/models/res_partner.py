@@ -1,7 +1,7 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.fields import Domain
 from odoo.tools import SQL
 
@@ -60,7 +60,11 @@ class ResPartner(models.Model):
 
     @api.model
     def _search_pan_order_count(self, operator, value):
-        if ORDER in self.env and not self._pan_sees_orders():
+        if (
+            ORDER not in self.env
+        ):  # uninstalled: who never ordered is not known any more
+            raise UserError(self.env._("Counting orders needs the Sales app."))
+        if not self._pan_sees_orders():
             raise AccessError(
                 self.env._("Counting orders needs the right to see all orders.")
             )
@@ -72,8 +76,6 @@ class ResPartner(models.Model):
             fits, zero = SQL("COUNT(*) %s %s", sign, value), compare(0, int(value))
         else:
             return NotImplemented
-        if ORDER not in self.env:
-            return Domain.TRUE if zero else Domain.FALSE
         # Who never ordered has no row, so ask for the others when 0 fits.
         found = SQL(
             "SELECT partner_id FROM (%s) AS bought GROUP BY partner_id HAVING %s",

@@ -153,6 +153,36 @@ class TestDo(CampaignCommon):
         self.work(hours=1)
         self.assertEqual(len(self._mails), 1, "It goes on for the others")
 
+    def test_import_keeps_the_list(self):
+        """Never the campaign's own list instead of the one that was chosen."""
+        campaign = self.on_lists(self.news)
+        chosen = self.add_step(
+            campaign, "Off", step_type="list_remove", pan_list_id=self.offers.id
+        )
+        own = self.add_step(campaign, "Own", step_type="list_remove")
+
+        def imported():
+            data = campaign.sudo()._export_configuration()
+            copy = campaign.sudo()._create_document_from_data(data)
+            copy.pan_mailing_list_ids = self.news
+            return copy.automation_step_ids.sorted("name")
+
+        off, owned = imported()
+        self.assertEqual(off.pan_list_id, chosen.pan_list_id)
+        self.assertEqual(owned._pan_leave_lists(), own._pan_leave_lists())
+        self.assertEqual(owned._pan_leave_lists(), self.news)
+        data = campaign.sudo()._export_configuration()
+        self.offers.name = "Other"
+        copy = campaign.sudo()._create_document_from_data(data)
+        copy.pan_mailing_list_ids = self.news
+        off, owned = copy.automation_step_ids.sorted("name")
+        self.assertFalse(off._pan_leave_lists())
+        with self.assertRaisesRegex(UserError, '"Offers" is not here'):
+            copy.start_automation()
+        off.pan_list_id = self.offers
+        self.assertFalse(off._pan_problem())
+        self.assertFalse(owned._pan_problem())
+
     def test_remove_a_contact_from_a_list(self):
         known = self.make_members(self.offers, 1, email=self.contacts[0].email)
         self.contacts[2].email = False

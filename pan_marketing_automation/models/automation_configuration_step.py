@@ -94,6 +94,8 @@ class AutomationConfigurationStep(models.Model):
         return steps
 
     def write(self, vals):
+        if vals.get("pan_list_id"):
+            vals = {**vals, "pan_missing_list": False}
         result = super().write(vals)
         if "server_action_id" in vals:
             self._pan_check_action()
@@ -218,6 +220,10 @@ class AutomationConfigurationStep(models.Model):
             return self.env._("Choose a server action.")
         if self.step_type == "tag" and not self._pan_tag():
             return self.env._("Choose a tag.")
+        if self.step_type in ("list", "list_remove") and self.pan_missing_list:
+            return self.env._(
+                'Choose a mailing list: "%s" is not here.', self.pan_missing_list
+            )
         if self.step_type == "list" and not self.pan_list_id:
             return self.env._("Choose a mailing list.")
         if self.step_type == "list_remove" and not self._pan_leave_lists():
@@ -261,4 +267,6 @@ class AutomationConfigurationStep(models.Model):
                 for name in MAILING_FIELDS
                 if self.pan_mailing_id[name]
             }
+        if self.step_type in ("list", "list_remove"):
+            data["pan_list"] = self.pan_list_id.name or self.pan_missing_list
         return data
