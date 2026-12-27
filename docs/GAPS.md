@@ -11,8 +11,8 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
 |---|---|---|
 | Delay in weeks and months | yes | Every unit in the documentation has to come over from Enterprise, and "after 1 month" is not 30 days; OCA has hours and days only. |
 | Expiry on every activity | yes | A campaign that stood still must not send old news; OCA has it on some triggers only, not on "after another activity" or "not opened". |
-| Favorite filters | no | A small company has few campaigns, and OCA has reusable filters already. |
-| Include archived records in the audience | no | Nobody mails contacts they archived; a campaign from Enterprise that has it should be named in the report. |
+| Favorite filters | yes, later | At first no: a small company has few campaigns. In since DESIGN.md decision 24. |
+| Include archived records in the audience | yes, later | At first no: nobody mails contacts they archived. In since DESIGN.md decision 25, off by default. |
 | Responsible person on the campaign | yes | It decides whose sender, language and time zone are used when the job sends. |
 | Warning with an Update button when a changed campaign starts again | yes | Without it the marketer does not know that who is past the change gets nothing; DESIGN.md has the button, not the warning. |
 | Who completed the campaign is taken in again after a change | yes | It is what Update participants is for, but only for the new activity, never for one they had. |

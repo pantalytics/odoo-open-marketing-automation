@@ -75,7 +75,7 @@ Enterprise.
     in the company's time zone.
 11. **"Not clicked", "not replied" and "not opened" count from sending**, and do not run after a bounce or
     when the mail never went out.
-12. **An archived or deleted record** ends its participant, unless the filter asks for archived ones. Of merged
+12. **An archived or deleted record** ends its participant, unless the campaign has Include Archived or its filter asks for archived ones. Of merged
     contacts the one that stays goes on where the other was; when both are in, its own participant goes on.
 13. **New records get in within the hour.** Default once per record; no "again after a time": duplicate the campaign.
 14. **Before Start and Update Participants** the dialog says who gets in and how many get which activity at once,
@@ -96,7 +96,14 @@ Enterprise.
 22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
     Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
-23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
+23. From docs/GAPS.md every "yes" is in, every "no" is out, except favorite filters and archived records (24, 25). Proposals 1 to 13 there are decided as proposed.
+24. **A favorite filter is copied** into the Filter, never linked: a favorite that changes later changes no campaign.
+    The campaign shows the favorite that says the same as its filter, if there is one. Favorites are Odoo's own
+    (`mailing.filter`), shared with Email Marketing. Of the OCA's saved filters, which are linked, campaigns keep what they have.
+25. **Include Archived** is a condition on Active in the domain of the campaign and its activities, so that everything that
+    decides who is in follows. Of two records with the same unique value the one that is not archived gets in.
+    Matching Records is one number: who fits the Applied Filter now, by the rules of the engine. The list behind a
+    number has what the one who clicks may read, so it can be shorter.
 
 ## Rules
 

@@ -31,6 +31,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B10 | Marketer | Duplicates a campaign, edits a mail of the copy | The copy is not running and has all activities with mails of its own, no participants, no figures; the original's mail stays as it was | must | unit |
 | B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | browser E17 |
 | B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
+| B13 | Marketer | Adds activities in a row with Save & New | Each is saved, then an empty one at the same place | | browser E44 |
 
 ## Testing
 
@@ -41,6 +42,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | T03 | Marketer | Tests a campaign with delays of days | Can run each activity now, without waiting | must | unit |
 | T04 | Marketer | Tests a server action, activity, tag or list step | Told beforehand that it runs on the real record * | | browser E21 |
 | T05 | Marketer | Looks at the figures after a test | The test is in none of them | | unit |
+| T06 | Marketer | Has nobody to test on | Makes a new contact in the test dialog; not offered without the right to create one | | unit, browser E45 |
 
 ## Starting, stopping, restarting
 
@@ -96,6 +98,13 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A19 | Marketer | Adds a tag or a list as an activity | The tag is there, the contact is on the list; who opted out of it stays out; without the right to change the record Start refuses | must | unit |
 | A20 | Marketer | Deletes a saved filter that a campaign uses | Refused; never everybody | must | unit |
 | A21 | Salesperson | Merges two contacts, one or both in the campaign | The one that stays goes on once, and does not get the first mail again |  | unit |
+| A22 | Marketer | Chooses a favorite filter, and somebody changes that favorite later | The filter is copied; the campaign mails who it mailed | must | unit, browser E40 |
+| A23 | Marketer | Chooses a wider favorite on a running campaign | Asked first, with how many more get in | must | unit, browser E41 |
+| A24 | Marketer | Ticks Include Archived | Archived records count, get in, stay in and get their mails and texts; on a running campaign asked first | must | unit, browser E42 |
+| A25 | Marketer | Takes Include Archived off again while it runs | Archived ones get no next activity | must | unit |
+| A26 | Marketer | Include Archived, unique by email, one of two is archived | The one that is not archived gets in, once | | unit |
+| A27 | Marketer | Clicks on Records to Add or Matching Records | The list of those records, without those this user may not read | | unit, browser E42, E43 |
+| A28 | Marketer | Looks at an activity's Applied Filter | Its own filter, those of the activities before it, the campaign's and its lists; not there when nothing comes on top | | unit, browser E43 |
 
 ## Opt-out and blacklist
 
