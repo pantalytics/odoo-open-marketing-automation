@@ -131,7 +131,7 @@ class AutomationRecordStep(models.Model):
             return step._pan_run_test(self.env)
         if not step.configuration_id._pan_is_running():
             raise UserError(self.env._("The campaign is stopped."))
-        step.scheduled_date = fields.Datetime.now()
+        step.write({"scheduled_date": fields.Datetime.now(), "pan_by_hand": True})
         step._trigger_activities()
         return self.browse()
 
@@ -154,6 +154,7 @@ class AutomationRecordStep(models.Model):
             lambda s: s.expiry_date and s.expiry_date <= now
         ).expiry_date = False
         steps._pan_plan_again(now)
+        steps.pan_by_hand = True
         steps._trigger_activities()
 
     def action_pan_retry(self):
@@ -344,7 +345,7 @@ class AutomationRecordStep(models.Model):
                 continue
             if waits and listens == event:
                 if child.expiry_date and child.expiry_date <= now:
-                    child._expiry()
+                    (child - child._pan_count_from_opening())._expiry()
                 elif not child.scheduled_date:
                     record = child.record_id._pan_records().get(child.record_id.res_id)
                     if record is not None:

@@ -333,3 +333,24 @@ if record.name == 'Contact 3':
         with patch.object(Step, "_pan_finish", finish_and_stop):
             self.job()
         self.assertEqual(self.states(step), {"done": 2, "scheduled": 10})
+
+    def test_sending_hours_end_while_it_sends(self):
+        """The batch that is going goes on, the rest waits for the morning."""
+        self.campaign.write({"pan_send_hours": True})
+        self.campaign.pan_user_id.company_id.partner_id.tz = "UTC"
+        step = self.add_mailing(self.campaign, "First")
+        self.begin()
+        due = fields.Datetime.now() + timedelta(days=2)
+        with freeze_time(due.replace(hour=17, minute=59)) as clock:
+            self.on_send[3] = lambda: clock.move_to(due.replace(hour=18, minute=0))
+            self.job()
+            self.assertEqual(self.states(step), {"done": 5, "scheduled": 7})
+            self.job()
+            self.assertEqual(len(self.sent), 5)
+            clock.move_to((due + timedelta(days=1)).replace(hour=8, minute=0))
+            self.on_send[7] = self.job  # a second run at the opening
+            self.job()
+            self.job()
+        self.assertEqual(self.states(step), {"done": 12})
+        self.assertEqual(len(self.sent), 12)
+        self.assertEqual(len(set(self.sent)), 12, "Nobody had it twice")

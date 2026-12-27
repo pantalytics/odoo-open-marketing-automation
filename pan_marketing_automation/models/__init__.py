@@ -8,6 +8,7 @@ from . import automation_configuration_step_results
 from . import automation_configuration_step_screen
 from . import automation_configuration_now
 from . import automation_configuration_screen
+from . import automation_configuration_hours
 from . import automation_configuration_starters
 from . import automation_filter
 from . import automation_record

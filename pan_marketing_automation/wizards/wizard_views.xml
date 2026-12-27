@@ -14,6 +14,9 @@
                     <field name="update_participants" invisible="only_update or not outdated_count" />
                     <field name="now" string="At Once" invisible="outdated_count and update_participants" />
                     <field name="now_updated" string="At Once" invisible="not outdated_count or not update_participants" />
+                    <field name="later" invisible="not later or (outdated_count and update_participants)" />
+                    <field name="later_updated" string="Waiting for Sending Hours" invisible="not later_updated or not outdated_count or not update_participants" />
+                    <field name="sending_starts" invisible="not sending_starts or not (later_updated if outdated_count and update_participants else later)" />
                 </group>
                 <footer>
                     <button name="action_start" type="object" string="Start" class="btn-primary" invisible="only_update" data-hotkey="q" />

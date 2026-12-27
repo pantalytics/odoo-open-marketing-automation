@@ -316,3 +316,17 @@ class TestSmsSend(SmsCommon, HttpCase):
             self.go(campaign)
         self.assertEqual(seen, [company])
         self.assertEqual(len(self.texts), 3)
+
+    def test_sending_hours(self):
+        """No text message at night, and each one once."""
+        campaign = self.make_campaign(pan_send_hours=True)
+        text = self.add_sms(campaign, "Text")
+        self.env.company.partner_id.tz = "UTC"
+        self.start_time = self.start_time.replace(hour=3)
+        self.go(campaign)
+        self.assertEqual(self.texts, [])
+        self.work(hours=5)
+        self.assertEqual(len(self.texts), 3)
+        self.work(hours=6)
+        self.assertEqual(self.texts, [])
+        self.assertEqual(set(self.activities(text).mapped("state")), {"done"})
