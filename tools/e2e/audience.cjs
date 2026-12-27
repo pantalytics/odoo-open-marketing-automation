@@ -40,12 +40,35 @@ module.exports = async function audience() {
         await u.settle();
     };
 
-    await check("E40", "the filter is saved as a favorite, and is in the menu", async () => {
+    await check("E47", "the filter: its operators are read in full, and there is one switch for archived", async () => {
+        const said = [];
+        for (const phone of [false, true]) {
+            const own = await open("admin", {phone});
+            await own.go(`odoo/marketing-campaigns/${id}`);
+            const editor = own.page.locator(".o_field_widget[name=editable_domain]");
+            await editor.locator(".fa-caret-right").click();
+            await editor.locator(".o_tree_editor_condition").first().waitFor();
+            const operator = editor.locator(".o_tree_editor_condition > .o_tree_editor_editor").nth(1);
+            const width = (await operator.boundingBox()).width;
+            const switches = await editor.locator("input[type=checkbox]").count();
+            (width < 150 || switches) && said.push(`${width} wide, ${switches} switches`);
+            await own.close();
+        }
+        return said.join() || true;
+    });
+    await check("E40", "a double click saves the filter once as a favorite; it is in the menu", async () => {
         await openCampaign();
         await page.click(".o_pan_save_favorite");
         await page.fill(".o_mass_mailing_filter_name", `VIP ${RUN}`);
-        await page.keyboard.press("Enter");
+        await page.locator(".o_mass_mailing_btn_save_filter").evaluate((button) => {
+            button.click();
+            button.click();
+        });
         await u.settle();
+        const saved = await admin.count("mailing.filter", [["name", "=", `VIP ${RUN}`]]);
+        if (saved !== 1) {
+            return `saved ${saved} times`;
+        }
         const shown = await field("pan_favorite_id").locator("input").inputValue();
         const again = await page.locator(".o_pan_save_favorite").count();
         await save();

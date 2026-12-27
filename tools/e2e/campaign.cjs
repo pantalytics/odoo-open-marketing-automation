@@ -118,6 +118,15 @@ module.exports = async function campaign() {
         await page.click(".o_pan_flow_add");
         await modal.waitFor();
         await field("name", modal).locator("input").fill("Invitation");
+        const [contacts] = await admin.call("ir.model", "search", [[["model", "=", "res.partner"]]]);
+        const body = "<div><p>Our own template</p></div>";
+        await admin.create("mailing.mailing", {
+            subject: `Favorite ${RUN}`,
+            mailing_model_id: contacts,
+            body_arch: body,
+            body_html: body,
+            favorite: true,
+        });
         await modal.locator("button[name=action_pan_edit_mailing]:visible").click();
         await shown(".o_field_widget[name=subject]");
         await u.settle(1500);
@@ -128,6 +137,8 @@ module.exports = async function campaign() {
     });
     await check("E13", "the mail is made in Odoo's own editor, and Send is not there", async () => {
         await field("subject").locator("input, textarea").first().fill("Come and see");
+        // A mail that was made a template in Email Marketing, for the same target.
+        await page.locator(".o_mail_template_preview", {hasText: `Favorite ${RUN}`}).waitFor({timeout: 20000});
         const themes = page.locator(".o_mail_theme_selector [role=menuitem]");
         await themes.first().waitFor({timeout: 20000});
         const offered = await themes.count();
