@@ -6,7 +6,6 @@ from datetime import timedelta
 
 from odoo import fields, models
 from odoo.fields import Domain
-from odoo.tools import SQL
 
 
 class AutomationConfiguration(models.Model):
@@ -54,12 +53,7 @@ class AutomationConfiguration(models.Model):
         env = campaign._pan_env()
         counts = Counter()
         if joining:
-            candidates = campaign._pan_candidates()
-            fits = Domain.custom(
-                to_sql=lambda model, alias, query: SQL(
-                    "%s IN (%s)", SQL.identifier(alias, "id"), candidates
-                )
-            )
+            fits = campaign._pan_can_get_in(env)
             for step in campaign.automation_direct_step_ids:
                 step._pan_count_from(env, step._pan_due_at_start(env, fits), counts)
         Step = campaign.env["automation.record.step"]

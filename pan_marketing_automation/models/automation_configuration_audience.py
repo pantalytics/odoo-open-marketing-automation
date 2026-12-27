@@ -159,29 +159,30 @@ class AutomationConfiguration(models.Model):
             domain &= Domain("create_date", ">=", start)
         return domain
 
-    def _pan_matching_domain(self, env):
-        """The records in the campaign, whoever joined how, and those that can get in: a
-        record gets in once."""
-        self.env["automation.record"].flush_model()
-
-        def participant(exists, condition=SQL()):
-            return Domain.custom(
-                to_sql=lambda model, alias, query: SQL(
-                    "%s (SELECT 1 FROM automation_record p WHERE p.res_id = %s"
-                    " AND p.model = %s AND p.configuration_id = %s"
-                    " AND p.is_test IS NOT TRUE %s)",
-                    exists,
-                    SQL.identifier(alias, "id"),
-                    model._name,
-                    self._origin.id or 0,
-                    condition,
-                )
+    def _pan_can_get_in(self, env):
+        """Who fits and is not in yet, as the job takes them: of two with the same unique
+        value one gets in."""
+        candidates = self._pan_candidates(env=env)
+        return Domain.custom(
+            to_sql=lambda model, alias, query: SQL(
+                "%s IN (%s)", SQL.identifier(alias, "id"), candidates
             )
-
-        can_join = self._pan_domain(env, joining=True) & participant(SQL("NOT EXISTS"))
-        return can_join | participant(
-            SQL("EXISTS"), SQL("AND p.pan_end_reason IS NULL")
         )
+
+    def _pan_matching_domain(self, env):
+        """The records in the campaign, whoever joined how, and those that can get in."""
+        self.env["automation.record"].flush_model()
+        participant = Domain.custom(
+            to_sql=lambda model, alias, query: SQL(
+                "EXISTS (SELECT 1 FROM automation_record p WHERE p.res_id = %s"
+                " AND p.model = %s AND p.configuration_id = %s"
+                " AND p.is_test IS NOT TRUE AND p.pan_end_reason IS NULL)",
+                SQL.identifier(alias, "id"),
+                model._name,
+                self._origin.id or 0,
+            )
+        )
+        return self._pan_can_get_in(env) | participant
 
     @staticmethod
     def _pan_known_contact_sql(model, alias, query):
@@ -353,10 +354,10 @@ class AutomationConfiguration(models.Model):
             return SQL("NULLIF(LOWER(BTRIM(%s)), '')", sql)
         return SQL("(%s)::text", sql)
 
-    def _pan_candidates(self, limit=None):
+    def _pan_candidates(self, limit=None, env=None):
         """SQL for the records that fit and are not in yet."""
         self.ensure_one()
-        env = self._pan_env()
+        env = env or self._pan_env()
         campaign_id = self._origin.id or 0
         Model = env[self.model_id.sudo().model]
         self.env["automation.record"].flush_model()

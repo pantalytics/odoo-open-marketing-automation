@@ -83,6 +83,7 @@ class AutomationConfigurationStep(models.Model):
         "configuration_id.pan_only_new",
         "configuration_id.pan_known_contact",
         "configuration_id.company_id",
+        "configuration_id.field_id",
     )
     @api.depends_context("uid")
     def _compute_pan_matching_count(self):
@@ -103,13 +104,8 @@ class AutomationConfigurationStep(models.Model):
         """Whom this activity is for: of who fits, those who are in the campaign, and
         those who can get in by the rules of Records to Add."""
         self.ensure_one()
-        first = self
-        while first.apply_parent_domain and first.parent_id:
-            first = first.parent_id
-        domain = self._pan_domain(env)
-        if not first.apply_parent_domain:
-            return domain
-        return domain & self.configuration_id._pan_matching_domain(env)
+        campaign = self.configuration_id
+        return self._pan_domain(env) & campaign._pan_matching_domain(env)
 
     def action_pan_view_matching(self):
         """The records that Matching Records counts."""

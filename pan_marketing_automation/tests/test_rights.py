@@ -320,6 +320,9 @@ class TestRights(CampaignCommon):
         self.env.invalidate_all()
         everybody = f"[('id', 'in', {self.contacts.ids})]"
 
+        taken = self.make_campaign(user=admin)  # they are in this one
+        step = self.add_activity(taken, "First")
+        self.go(taken)
         def counts(user):
             """The form, the activity's form and the question before saving."""
             mine = campaign.with_user(user)
@@ -334,7 +337,7 @@ class TestRights(CampaignCommon):
             own = step.with_user(user)
             vals = {"domain": everybody, "apply_parent_domain": False}
             activity = own.new(vals, origin=own)
-            added = own.new({**vals, "configuration_id": campaign.id})
+            added = own.new({**vals, "configuration_id": taken.id})
             return [
                 form.pan_audience_count,
                 named.pan_audience_count,
