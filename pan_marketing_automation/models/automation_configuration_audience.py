@@ -386,10 +386,10 @@ class AutomationConfiguration(models.Model):
 
     def _pan_outdated_sql(self, step):
         """SQL for who is past the point where this activity comes: the participant and
-        the activity it follows."""
+        the activity it follows. Of records the responsible may read."""
         fits = SQL(
             "r.configuration_id = %s AND r.is_test IS NOT TRUE AND r.pan_end_reason IS NULL"
-            " AND r.is_orphan_record IS NOT TRUE AND NOT EXISTS (SELECT 1"
+            " AND r.is_orphan_record IS NOT TRUE AND %s AND NOT EXISTS (SELECT 1"
             " FROM automation_record_step had WHERE had.record_id = r.id"
             " AND had.configuration_step_id = %s)",
             self.id,
@@ -417,6 +417,7 @@ class AutomationConfiguration(models.Model):
         for campaign in self:
             campaign.pan_outdated_count = 0
             parts = [
+            self._pan_readable_sql(SQL("r.res_id")),
                 campaign._origin._pan_outdated_sql(step)
                 for step in campaign._origin.sudo().automation_step_ids
             ]

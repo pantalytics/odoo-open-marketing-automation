@@ -54,9 +54,18 @@ class AutomationConfigurationStep(models.Model):
 
     def _pan_record_date(self, record):
         """The record's date in UTC. A date without a time is that day in the company's
-        time zone."""
-        name = self.sudo().trigger_date_field_id.name
-        value = name and record[name]
+        time zone. None when the campaign's responsible may not read it: when an activity
+        runs, and whether it does, would tell."""
+        step = self.sudo()
+        name = step.trigger_date_field_id.name
+        if not name:
+            return False
+        mine = record.with_env(step.configuration_id._pan_env())
+        if not mine._has_field_access(mine._fields[name], "read"):
+            return None
+        if not mine.has_access("read"):
+            return None
+        value = record.sudo()[name]
         if not value:
             return False
         if isinstance(value, datetime):
@@ -90,16 +99,22 @@ class AutomationConfigurationStep(models.Model):
             }
         date = base + step._pan_delta()
         if step.trigger_date_kind == "date":
-            value = step._pan_record_date(record.sudo())
-            vals["pan_record_date"] = value
+            value = step._pan_record_date(record)
+            vals["pan_record_date"] = value or False
             date = value and step._pan_shift(value)
             reason = False
-            if not date:
+            if value is None:
+                reason = self.env._("The campaign's responsible may not read the date")
+            elif not date:
                 reason = self.env._("The record has no date")
             elif date < fields.Datetime.now() - timedelta(days=1):
                 reason = self.env._("The date has passed")
             if reason:
-                return {**vals, **self._pan_rejection(reason), "scheduled_date": date}
+                return {
+                    **vals,
+                    **self._pan_rejection(reason),
+                    "scheduled_date": date or False,
+                }
         start = step._pan_first_moment(date)
         expiry = step._pan_open_expiry(start, step._pan_expiry(start))
         return {**vals, "scheduled_date": date, "expiry_date": expiry}

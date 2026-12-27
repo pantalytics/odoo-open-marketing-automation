@@ -4,6 +4,7 @@ from . import test_change
 from . import test_do
 from . import test_engine
 from . import test_filter
+from . import test_hidden_dates
 from . import test_hours
 from . import test_lists
 from . import test_mail

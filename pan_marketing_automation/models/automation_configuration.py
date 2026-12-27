@@ -117,26 +117,21 @@ class AutomationConfiguration(models.Model):
         campaigns.write({"pan_user_id": self.env.uid})
 
     def _pan_check_sees_all(self, before):
-        """The responsible reads the participants that the one before (``before``) read:
-        the others would be left out from now on."""
+        """The responsible reads all participants whose record is there, also those who
+        are through: an activity added later is for them as well, and the figures would
+        tell what is on a record that is hidden. ``before`` is who can change it."""
+        if self.model not in self.env:
+            return
         now = self._pan_env()
         self.env.flush_all()
-        participants = SQL(
-            "SELECT res_id FROM automation_record WHERE configuration_id = %s"
-            " AND state = 'run' AND is_test IS NOT TRUE AND res_id <> 0",
-            self.id,
-        )
-        readable = [
-            env[self.model].with_context(active_test=False)._search([]).select()
-            if env[self.model].has_access("read")
-            else SQL("SELECT 0")
-            for env in (before, now)
-        ]
         [(hidden,)] = self.env.execute_query(
             SQL(
-                "SELECT COUNT(*) FROM ((%s) INTERSECT (%s) EXCEPT (%s)) AS hidden",
-                participants,
-                *readable,
+                "SELECT COUNT(*) FROM automation_record r JOIN %s target"
+                " ON target.id = r.res_id WHERE r.configuration_id = %s"
+                " AND r.is_test IS NOT TRUE AND NOT %s",
+                SQL.identifier(self.env[self.model]._table),
+                self.id,
+                self._pan_readable_sql(SQL("r.res_id")),
             )
         )
         if hidden and self.env.user._is_system():
@@ -159,6 +154,15 @@ class AutomationConfiguration(models.Model):
                     responsible=before.user.name,
                 )
             )
+
+    def _pan_readable_sql(self, res_id):
+        """SQL: the responsible may read the target record with this id."""
+        env = self._pan_env()
+        Model = env.get(self.sudo().model)
+        if Model is None or not Model.has_access("read"):
+            return SQL("FALSE")
+        records = Model.with_context(active_test=False)._search([])
+        return SQL("(%s IN %s)", res_id, records.subselect())
 
     @api.model
     def _pan_check_responsible(self, vals):

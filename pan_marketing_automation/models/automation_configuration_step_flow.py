@@ -73,11 +73,10 @@ class AutomationConfigurationStep(models.Model):
             return {}
         table = query.table
         activity = Step._field_to_sql(table, "configuration_step_id", query)
-        # Left out before its turn: the day it was planned for.
+        # Not the day it was planned for: that can tell a date on the record.
         moment = SQL(
-            "COALESCE(%s, %s, %s)",
+            "COALESCE(%s, %s)",
             Step._field_to_sql(table, "processed_on", query),
-            Step._field_to_sql(table, "scheduled_date", query),
             Step._field_to_sql(table, "create_date", query),
         )
         day = SQL(

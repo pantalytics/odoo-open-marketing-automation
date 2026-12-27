@@ -305,10 +305,10 @@ class AutomationRecordStep(models.Model):
         for step in dated:
             record = records.get(step.record_id.res_id)
             config_step = step.configuration_step_id
-            if (
-                record is None
-                or config_step._pan_record_date(record) == step.pan_record_date
-            ):
+            if record is None:
+                continue
+            date = config_step._pan_record_date(record)
+            if date is None or date == step.pan_record_date:
                 continue
             step.write(config_step._pan_plan(record, now, waits=False))
             moved |= step
