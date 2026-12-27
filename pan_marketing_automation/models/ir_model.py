@@ -1,6 +1,6 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
-from odoo import models
+from odoo import api, fields, models
 from odoo.addons.base.models.ir_model import MODULE_UNINSTALL_FLAG
 from odoo.tools import SQL
 
@@ -9,6 +9,26 @@ MODULE = "pan_marketing_automation"
 
 class IrModel(models.Model):
     _inherit = "ir.model"
+
+    pan_readable = fields.Boolean(
+        "Readable",
+        compute="_compute_pan_readable",
+        search="_search_pan_readable",
+        help="This user may read records of this model.",
+    )
+
+    @api.depends_context("uid")
+    def _compute_pan_readable(self):
+        for model in self:
+            Model = self.env.get(model.model)
+            model.pan_readable = Model is not None and Model.has_access("read")
+
+    @api.model
+    def _search_pan_readable(self, operator, value):
+        if operator != "in":
+            return NotImplemented
+        readable = [name for name in self.env if self.env[name].has_access("read")]
+        return [("model", "in" if True in value else "not in", readable)]
 
     def unlink(self):
         """The app of a campaign's target is uninstalled: the campaign stays, stopped, with

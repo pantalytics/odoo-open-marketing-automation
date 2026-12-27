@@ -133,7 +133,14 @@ class TestRights(CampaignCommon):
         self.assertEqual(Participant.search_count(domain), 2)
         self.assertEqual(Activity.search_count(domain), 2)
         self.assertNotIn(activity.id, Activity.search(domain).ids)
-        self.assertEqual(first.with_user(self.user_marketing).pan_sent_count, 2)
+        # The figures are of the campaign. The lists behind them are of who looks.
+        mine = first.with_user(self.user_marketing)
+        self.assertEqual(mine.pan_sent_count, 3)
+        self.assertEqual(sum(mine._pan_count_per_day(["sent"]).values()), 3)
+        shown = mine.with_context(pan_result="sent").action_pan_view_results()
+        self.assertEqual(Activity.search_count(shown["domain"]), 2)
+        own = campaign.with_user(self.user_marketing)
+        self.assertEqual((own.record_count, own.activity_mail_count), (3, 3))
         with self.assertRaises(AccessError):
             Activity.browse(activity.id).read(["record_id"])
         with self.assertRaises(AccessError):
@@ -163,6 +170,39 @@ class TestRights(CampaignCommon):
             self.activities(first).mapped("pan_reason"),
             ["The campaign's responsible may not read the record", False],
         )
+
+    def test_start_names_the_responsible(self):
+        """Their rights are used, whoever clicks."""
+        admin = self.env.ref("base.user_admin")
+        campaign = self.make_campaign()
+        self.add_mailing(campaign, "First")
+        self.env["ir.model.access"].search(
+            [("model_id.model", "=", "res.partner")]
+        ).perm_read = False
+        self.env["ir.model.access"].create(
+            {
+                "name": "Administrators",
+                "model_id": campaign.model_id.id,
+                "group_id": self.env.ref("base.group_system").id,
+                "perm_read": True,
+            }
+        )
+        name = f"rights of the responsible, {self.user_marketing.name}, are not enough"
+        with self.assertRaisesRegex(UserError, name):
+            campaign.with_user(admin).start_automation()
+
+    def test_targets_somebody_may_read(self):
+        """The list of targets has none that Start would refuse."""
+        self.env["ir.model.access"].search(
+            [("model_id.model", "=", "mailing.contact")]
+        ).perm_read = False
+        domain = self.env["automation.configuration"]._fields["model_id"].domain
+        targets = self.env["ir.model"].with_user(self.user_marketing).search(domain)
+        self.assertIn("res.partner", targets.mapped("model"))
+        self.assertNotIn("mailing.contact", targets.mapped("model"))
+        self.assertFalse(targets.filtered(lambda m: not m.pan_readable))
+        contact = self.env["ir.model"]._get("mailing.contact")
+        self.assertFalse(contact.with_user(self.user_marketing).pan_readable)
 
     def test_who_changes_it_answers_for_it(self):
         admin = self.env.ref("base.user_admin")

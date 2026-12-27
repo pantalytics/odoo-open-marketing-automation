@@ -32,6 +32,7 @@ class PanCampaignStart(models.TransientModel):
         self.ensure_one()
         campaign = self.configuration_id
         if self.only_update:
+            campaign._pan_check_startable()
             campaign.update_participants()
         elif not campaign._pan_is_running():
             campaign.start_automation()

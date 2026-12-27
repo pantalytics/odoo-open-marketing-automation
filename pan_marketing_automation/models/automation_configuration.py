@@ -3,7 +3,7 @@
 from contextlib import closing
 
 from odoo import SUPERUSER_ID, api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.tools import SQL, email_normalize
 
 RUNNING = ("periodic", "ondemand")
@@ -310,7 +310,7 @@ class AutomationConfiguration(models.Model):
             sample = env[self.model].search(self._pan_domain(env), limit=1)
         except Exception as error:
             raise UserError(
-                self.env._("The audience does not work: %s", error)
+                self.env._("The audience does not work: %s", self._pan_words(error))
             ) from error
         for step in steps:
             problem = step._pan_problem()
@@ -321,7 +321,19 @@ class AutomationConfiguration(models.Model):
                     with closing(self.env.cr.savepoint()):
                         step._pan_try(env, sample)
                 except Exception as error:
-                    raise ValidationError(f"{step.name}: {error}") from error
+                    raise ValidationError(
+                        f"{step.name}: {self._pan_words(error)}"
+                    ) from error
+
+    def _pan_words(self, error):
+        """An error about rights is about those of the responsible, not of who clicks."""
+        if not isinstance(error, AccessError):
+            return error
+        return self.env._(
+            "The rights of the responsible, %(user)s, are not enough. %(error)s",
+            user=self._pan_env().user.name,
+            error=error,
+        )
 
     def _pan_halt(self):
         if self:

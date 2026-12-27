@@ -26,7 +26,11 @@ class AutomationConfiguration(models.Model):
     company_id = fields.Many2one(string="Company")
     model_id = fields.Many2one(
         string="Target",
-        domain=[("is_mailing_enabled", "=", True), ("model", "!=", "mailing.list")],
+        domain=[
+            ("is_mailing_enabled", "=", True),
+            ("model", "!=", "mailing.list"),
+            ("pan_readable", "=", True),
+        ],
         help="The kind of records that get in.",
     )
     field_id = fields.Many2one(
@@ -37,11 +41,14 @@ class AutomationConfiguration(models.Model):
     )
     editable_domain = fields.Char(string="Filter", help=None)
     filter_id = fields.Many2one(string="Saved Filter")
-    record_count = fields.Integer("Participants")
-    record_run_count = fields.Integer("In Progress")
-    record_done_count = fields.Integer("Completed")
-    record_test_count = fields.Integer("Tests")
-    activity_mail_count = fields.Integer("Emails Sent")
+    # The figures are of all participants, also for who may not read the records: 0 would
+    # not be true. The lists behind them show what somebody may read.
+    record_count = fields.Integer("Participants", compute_sudo=True)
+    record_run_count = fields.Integer("In Progress", compute_sudo=True)
+    record_done_count = fields.Integer("Completed", compute_sudo=True)
+    record_test_count = fields.Integer("Tests", compute_sudo=True)
+    activity_mail_count = fields.Integer("Emails Sent", compute_sudo=True)
+    activity_action_count = fields.Integer(compute_sudo=True)
     click_count = fields.Integer("Clicks")
     pan_flow = fields.Json(compute="_compute_pan_flow")
     # The columns of the campaigns: the state, with both ways of running as one.
@@ -141,6 +148,7 @@ class AutomationConfiguration(models.Model):
 
     def action_pan_update(self):
         self.ensure_one()
+        self._pan_check_startable()
         return self._pan_ask(self.env._("Update Participants"), only_update=True)
 
     def _pan_ask(self, name, only_update=False):

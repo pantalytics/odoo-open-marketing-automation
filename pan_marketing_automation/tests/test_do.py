@@ -358,3 +358,44 @@ class TestDo(CampaignCommon):
         mailed.automation_step_ids.state = "scheduled"
         mailed.with_user(self.user_marketing).action_pan_remove()
         self.assertEqual(mailed.pan_ended_because, "Taken out by hand")
+
+    def test_a_tag_that_is_added_is_not_deleted(self):
+        """Nor the one above it, which takes it along in the database. A lead's tags are
+        of CRM, that need not be there."""
+        audiences = [(self.make_campaign(), "res.partner.category")]
+        if "crm.tag" in self.env:
+            admin = self.env.ref("base.user_admin")
+            leads = {
+                "model_id": self.env["ir.model"]._get("crm.lead").id,
+                "editable_domain": "[('id', '=', 0)]",
+            }
+            audiences.append((self.make_campaign(admin, **leads), "crm.tag"))
+        for campaign, model in audiences:
+            with self.subTest(model):
+                tag, other = self.env[model].create([{"name": "A"}, {"name": "B"}])
+                self.add_step(
+                    campaign, "Tag", step_type="tag", pan_tag_ref=f"{model},{tag.id}"
+                )
+                above = tag
+                if "parent_id" in tag._fields:
+                    above = tag.create({"name": "Above"})
+                    tag.parent_id = above
+                self.go(campaign)
+                for wanted in (tag, above):
+                    with self.assertRaisesRegex(UserError, "Welcome.* adds this tag"):
+                        wanted.unlink()
+                other.unlink()
+                campaign.done_automation()
+                above.unlink()
+                self.assertFalse(tag.exists())
+
+    def test_update_checks_what_start_checks(self):
+        campaign = self.make_campaign()
+        first = self.add_mailing(campaign, "First")
+        self.go(campaign)
+        update = self.dialog(campaign.action_pan_update())
+        self.add_step(campaign, "Empty", first, step_type="tag")
+        with self.assertRaisesRegex(ValidationError, "Empty: Choose a tag"):
+            campaign.action_pan_update()
+        with self.assertRaisesRegex(ValidationError, "Empty: Choose a tag"):
+            update.action_start()
