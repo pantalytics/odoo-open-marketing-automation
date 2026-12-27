@@ -30,6 +30,22 @@ class MailingList(models.Model):
             )
 
     @api.ondelete(at_uninstall=False)
+    def _unlink_except_added_to(self):
+        """Without it that activity leaves everybody out. An archived list still takes
+        them, so archiving is fine."""
+        step = self.env["automation.configuration.step"]._pan_used_by_running(
+            [("step_type", "=", "list"), ("pan_list_id", "in", self.ids)]
+        )
+        if step:
+            raise UserError(
+                self.env._(
+                    'The running campaign "%s" adds contacts to this mailing list. '
+                    "Stop it first.",
+                    step.configuration_id.name,
+                )
+            )
+
+    @api.ondelete(at_uninstall=False)
     def _unlink_except_running(self):
         """Without its last list a running campaign rejects everybody who is in it."""
         campaigns = self.env["automation.configuration"].sudo()

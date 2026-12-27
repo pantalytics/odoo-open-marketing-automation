@@ -14,6 +14,7 @@ from . import automation_configuration_hours
 from . import automation_configuration_starters
 from . import automation_configuration_starters_apps
 from . import automation_filter
+from . import base
 from . import automation_record
 from . import automation_record_step
 from . import automation_record_step_do

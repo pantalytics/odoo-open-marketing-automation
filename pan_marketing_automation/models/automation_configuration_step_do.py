@@ -1,12 +1,16 @@
 # Copyright 2026 Pantalytics B.V.
 # License LGPL-3.0 or later (https://www.gnu.org/licenses/lgpl).
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+from .automation_configuration import RUNNING
 
 TAGS = {
     "mailing.contact": "tag_ids",
     "res.partner": "category_id",
     "crm.lead": "tag_ids",
 }
+TAG_MODELS = ("res.partner.category", "crm.tag")
 
 
 class AutomationConfigurationStep(models.Model):
@@ -49,6 +53,31 @@ class AutomationConfigurationStep(models.Model):
         if not tag or not field or tag._name != field.comodel_name:
             return None
         return tag.exists()
+
+    @api.model
+    def _pan_used_by_running(self, domain):
+        """An activity of a running campaign that fits the domain."""
+        running = [("configuration_id.state", "in", RUNNING)]
+        return self.sudo().search([*running, *domain], limit=1)
+
+    @api.model
+    def _pan_check_tags_unused(self, tags):
+        """Without its tag an activity leaves everybody out. The tags below a deleted
+        one go with it, in the database."""
+        if tags._parent_name in tags._fields:
+            tags = tags.sudo().with_context(active_test=False)
+            tags = tags.search([("id", "child_of", tags.ids)])
+        names = [f"{tag._name},{tag.id}" for tag in tags]
+        step = self._pan_used_by_running(
+            [("step_type", "=", "tag"), ("pan_tag_ref", "in", names)]
+        )
+        if step:
+            raise UserError(
+                self.env._(
+                    'The running campaign "%s" adds this tag. Stop it first.',
+                    step.configuration_id.name,
+                )
+            )
 
     def _pan_leave_lists(self):
         """The lists that Remove from Mailing List is about: the one chosen, or else the

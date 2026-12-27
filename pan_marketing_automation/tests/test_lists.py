@@ -47,6 +47,41 @@ class TestLists(CampaignCommon):
         only.unlink()
         self.assertEqual(campaign.pan_mailing_list_ids, self.offers)
 
+    def test_a_list_that_people_are_added_to(self):
+        """Archived it still takes them. Deleted it would not, so it stays."""
+        self.make_members(self.news, 1)
+        campaign = self.on_lists(self.news)
+        step = self.add_step(
+            campaign, "Add", step_type="list", pan_list_id=self.offers.id
+        )
+        self.go(campaign)
+        self.offers.active = False
+        later = self.make_members(self.news, 1, start=5)
+        self.work(hours=1)
+        self.assertEqual(self.activities(step, later).state, "done")
+        self.assertIn(self.offers, later.subscription_ids.list_id)
+        with self.assertRaisesRegex(UserError, "Welcome.* adds contacts to this"):
+            self.offers.unlink()
+        campaign.done_automation()
+        self.offers.unlink()
+        campaign.invalidate_recordset()
+        with self.assertRaisesRegex(ValidationError, "Choose a mailing list"):
+            campaign.start_automation()
+
+    def test_matching_records_without_who_opted_out(self):
+        """As in Records to Add. Who is in and opts out later stays a participant."""
+        members = self.make_members(self.news)
+        self.make_members(self.news, 2, start=5, opt_out=True)
+        campaign = self.on_lists(self.news)
+        first = self.add_step(
+            campaign, "Add", step_type="list", pan_list_id=self.offers.id
+        )
+        self.assertEqual(campaign.pan_audience_count, 3)
+        self.assertEqual(first.pan_matching_count, 3)
+        shown = first.action_pan_view_matching()
+        found = self.env[shown["res_model"]].with_context(**shown["context"])
+        self.assertEqual(found.search(shown["domain"]), members)
+
     def test_only_new_goes_by_the_subscription(self):
         """Also for a contact that is there for long, and from the first Start."""
         old, known = self.make_members([], 2)
