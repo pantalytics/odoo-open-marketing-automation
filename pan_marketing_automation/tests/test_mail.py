@@ -191,6 +191,8 @@ class TestMail(CampaignCommon, HttpCase):
         self.go(campaign)
         contact = self.contacts[0]
         raw = f"""From: {contact.email}
+Auto-Submitted: no
+X-Auto-Response-Suppress: OOF
 To: answers@test.example.com
 Subject: Re: First
 Message-Id: <reply-1@test.example.com>

@@ -361,6 +361,8 @@ class AutomationRecordStep(models.Model):
     # OCA's names for what happened, called by its tracking and by the traces.
 
     def _set_mail_open(self):
+        if self.env.context.get("pan_automatic_answer"):
+            return
         steps = self.exists()
         steps.filtered(
             lambda s: not s.mail_opened_on
@@ -378,6 +380,8 @@ class AutomationRecordStep(models.Model):
         steps._pan_on_event("click")
 
     def _set_mail_reply(self):
+        if self.env.context.get("pan_automatic_answer"):
+            return
         steps = self.exists()
         steps.filtered(
             lambda s: not s.mail_replied_on
