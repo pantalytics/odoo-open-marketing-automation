@@ -82,6 +82,12 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | C09 | Marketer | Updates participants with an activity that is not filled in | Refused as at Start, with the same words | | unit |
 | C10 | Marketer | Deletes a list or a tag that a running campaign adds, or the tag above it | Refused with the name of the campaign, until it is stopped; an archived list still takes people | must | unit |
 | C11 | Marketer | Empties a value in a saved filter that a running campaign uses | Refused with the name of the field; when it is empty anyway nobody gets in and the campaign says why | must | unit |
+| C12 | Marketer | Gives a campaign that had participants another target, or a saved filter of another one, also over RPC | Refused, also when it is stopped; tests do not count | must | unit |
+| C13 | Marketer | Writes a filter that does not work in a running campaign, or in the saved filter it uses | Refused with what is wrong; the planned mails go on | must | unit |
+| C14 | Marketer | Moves an activity to another campaign | Refused: its participants would go with it | must | unit |
+| C15 | Marketer | Makes a mail of an activity that people wait for | Who opted out does not get it | must | unit |
+| C16 | Marketer | Gives an activity that people wait for another trigger, or puts it after another one | They get the plan that belongs to that, once: who did not open gets nothing after Opened | must | unit |
+| C17 | Administrator | Deletes an email template, server action or date field that a running campaign needs | Refused with the name of the campaign, until it is stopped | must | unit |
 
 ## Who gets in
 
@@ -127,6 +133,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A38 | Administrator | Uninstalls Sales while a campaign filters on Confirmed Orders | The campaign shows an error and sends nothing | must | unit for the filter |
 | A39 | Marketer | Compares Matching Records with Records to Add | Who opted out of the campaign's lists before getting in is in neither | | unit |
 | A40 | Marketer | Compares them with Only New or Known Contacts on, before and after Start | Matching Records has who can get in and who is in already, not who was there too long, nor who was taken out | | unit, with CRM for Known Contacts |
+| A41 | Marketer | Compares them with a Unique Field, or at an activity without the filters before it | Matching Records has one of two with the same value, and only who is in or can get in | | unit |
+| A42 | Salesperson | Merges a contact that confirmed into one that did not, both in the campaign | The one that stays counts as confirmed and gets nothing for who did not; no second welcome, and the first one when it had not gone yet | must | unit |
 
 ## Opt-out and blacklist
 
@@ -151,6 +159,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O17 | Recipient | Does not confirm; a mail filter opens the link | Gets what comes after Not confirmed | must | unit |
 | O18 | Recipient | Has two mails with the button, the reminder too, and confirms by the first, by the second or by both | One welcome, that of the mail the button was pressed in first; no other reminder, nothing for who did not confirm; also after Retry and Update Participants | must | unit |
 | O19 | Recipient | Presses the button in two mails at the same moment | One of them counts | must | unit |
+| O20 | Recipient | Confirms in the reminder, while only the first mail has a Confirmed activity | Gets what follows the first mail, once, also when more is added later | must | unit |
 
 ## Mails
 
@@ -187,6 +196,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R10 | Administrator | Makes somebody responsible who cannot read all participants | Refused, with how many; who is through counts as well, a deleted record does not |  | unit |
 | R11 | Marketer | Starts a campaign whose responsible may not read the records | Refused, with the name of the responsible | | unit |
 | R12 | Marketer | Adds an activity on a date to a campaign with records they may not read, or may not read any more | Refused for who becomes responsible; else planned only for who they may read: no figure tells the date of another | must | unit |
+| R13 | Marketer | Uses a date field that is closed to the responsible | Start and Update Participants say so; a campaign that runs waits and shows it, and goes on after the repair | must | unit |
 | R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing and confirming are safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
@@ -206,6 +216,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J11 | Marketer | Retries a selection of failed activities | The job sends them in batches; what may have gone out stays for a decision one by one | must | unit |
 | J12 | Job | The filter of one activity does not work any more | That activity waits and the campaign says why, also when a value in it is empty; the others go on | | unit |
 | J13 | Administrator | Uninstalls the app with mails planned | None of them goes out | must | unit, tools/ci_test.sh |
+| J14 | Job | A value goes out of a filter above an activity, or the campaign's list is gone | Everybody waits and the campaign says why; after the repair they get it once | must | unit |
 
 ## Time
 

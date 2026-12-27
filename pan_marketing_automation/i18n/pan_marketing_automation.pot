@@ -216,7 +216,7 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "A running campaign keeps a mailing list. Stop it first."
 msgstr ""
 
@@ -370,6 +370,12 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_change.py:0
+msgid "An activity stays in its campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Anniversary Discount"
 msgstr ""
@@ -492,6 +498,12 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "Campaign \"%s\" has had participants, so its target cannot change."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid ""
 "Campaign \"%s\" has had participants. Archive it instead: its unsubscribe "
@@ -568,7 +580,7 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "Choose a mailing list, or All Contacts."
 msgstr ""
 
@@ -985,7 +997,7 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "Fill in \"%s\" in the filter."
 msgstr ""
 
@@ -2070,12 +2082,13 @@ msgstr ""
 #. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step_confirm.py:0
 msgid "The address was confirmed"
 msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 #: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
 msgid "The audience does not work: %s"
 msgstr ""
@@ -2123,6 +2136,12 @@ msgstr ""
 #. module: pan_marketing_automation
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_errors
 msgid "The error of each job and activity."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "The filter \"%(filter)s\" is not for the target of campaign \"%(campaign)s\"."
 msgstr ""
 
 #. module: pan_marketing_automation
@@ -2199,6 +2218,12 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The responsible, %(user)s, may not read \"%(field)s\"."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid "The rights of the responsible, %(user)s, are not enough. %(error)s"
 msgstr ""
@@ -2221,6 +2246,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/mailing_list.py:0
 msgid "The running campaign \"%s\" needs its mailing list. Stop it first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" uses this. Stop it first."
 msgstr ""
 
 #. module: pan_marketing_automation

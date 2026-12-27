@@ -226,7 +226,7 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "A running campaign keeps a mailing list. Stop it first."
 msgstr "Een actieve campagne houdt een mailinglijst. Stop de campagne eerst."
 
@@ -380,6 +380,12 @@ msgstr "Een activiteit volgt op een activiteit van dezelfde campagne."
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_change.py:0
+msgid "An activity stays in its campaign."
+msgstr "Een activiteit blijft in haar campagne."
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
 msgid "Anniversary Discount"
 msgstr "Jubileumkorting"
@@ -502,6 +508,14 @@ msgstr "Campagne"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "Campaign \"%s\" has had participants, so its target cannot change."
+msgstr ""
+"Campagne \"%s\" heeft deelnemers gehad. Daarom kan het doel niet meer "
+"veranderen."
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid ""
 "Campaign \"%s\" has had participants. Archive it instead: its unsubscribe "
@@ -580,7 +594,7 @@ msgstr "Catalogus"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "Choose a mailing list, or All Contacts."
 msgstr "Kies een mailinglijst, of Alle contacten."
 
@@ -1001,7 +1015,7 @@ msgstr "Favoriete filters"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 msgid "Fill in \"%s\" in the filter."
 msgstr "Vul \"%s\" in het filter in."
 
@@ -2094,12 +2108,13 @@ msgstr "De activiteit is voltooid"
 #. module: pan_marketing_automation
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step_confirm.py:0
 msgid "The address was confirmed"
 msgstr "Het adres is bevestigd"
 
 #. module: pan_marketing_automation
 #. odoo-python
-#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
 #: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
 msgid "The audience does not work: %s"
 msgstr "De doelgroep werkt niet: %s"
@@ -2150,6 +2165,14 @@ msgstr "De datum waarmee gepland is."
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_errors
 msgid "The error of each job and activity."
 msgstr "De fout per taak en activiteit."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "The filter \"%(filter)s\" is not for the target of campaign \"%(campaign)s\"."
+msgstr ""
+"Het filter \"%(filter)s\" is niet voor het doel van campagne "
+"\"%(campaign)s\"."
 
 #. module: pan_marketing_automation
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__model_id
@@ -2228,6 +2251,12 @@ msgstr "Het record heeft geen datum"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The responsible, %(user)s, may not read \"%(field)s\"."
+msgstr "De verantwoordelijke, %(user)s, mag \"%(field)s\" niet lezen."
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 msgid "The rights of the responsible, %(user)s, are not enough. %(error)s"
 msgstr ""
@@ -2256,6 +2285,12 @@ msgid "The running campaign \"%s\" needs its mailing list. Stop it first."
 msgstr ""
 "De actieve campagne \"%s\" heeft haar mailinglijst nodig. Stop de campagne "
 "eerst."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" uses this. Stop it first."
+msgstr "De actieve campagne \"%s\" gebruikt dit. Stop die eerst."
 
 #. module: pan_marketing_automation
 #. odoo-python
