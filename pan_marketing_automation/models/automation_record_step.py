@@ -290,7 +290,6 @@ class AutomationRecordStep(models.Model):
             "open": trace.open_datetime or self.mail_opened_on,
             "click": trace.links_click_datetime or self.mail_clicked_on,
             "reply": trace.reply_datetime or self.mail_replied_on,
-            "confirm": self.pan_confirmed_on,
             "done": self.activity_done_on,
             "cancel": self.activity_cancel_on,
         }
@@ -395,19 +394,6 @@ class AutomationRecordStep(models.Model):
         steps = self.exists()
         steps.mail_status = "bounce"
         steps._pan_on_event("bounce")
-
-    def _pan_confirm(self):
-        """The button on the page of the confirm link in this activity's mail. Who gets
-        there opened the mail and clicked in it, as Odoo counts a click on a link."""
-        steps = self.exists()
-        new = steps.filtered(lambda s: not s.pan_confirmed_on)
-        new.pan_confirmed_on = fields.Datetime.now()
-        new.pan_trace_ids.set_opened()
-        new.pan_trace_ids.set_clicked()
-        cleaned_up = new.filtered(lambda s: not s.pan_trace_ids)
-        cleaned_up._set_mail_open()
-        cleaned_up._set_mail_clicked()
-        steps._pan_on_event("confirm")
 
     def _set_activity_done(self):
         super()._set_activity_done()

@@ -275,6 +275,44 @@ if record.name == 'Contact 3':
         self.job()
         self.assertEqual(len(self.sent), 12)
 
+    def test_two_mails_confirmed_at_the_same_moment(self):
+        """The second click waits for the first, and is tried again by Odoo: then the
+        participant has confirmed."""
+        first = self.add_mailing(self.campaign, "First")
+        second = self.add_mailing(self.campaign, "Second", first)
+        for parent in (first, second):
+            self.add_tag(self.campaign, "Confirmed", parent, "mail_confirm")
+        self.begin()
+        self.job()
+        self.job()
+        self.env.cr.rollback()
+        self.env.invalidate_all()
+        ids = [self.activities(step)[0].id for step in (first, second)]
+        with self.other() as env:
+            step = env["automation.record.step"].browse(ids[1])
+            step.record_id.read(["state"])  # its snapshot is from before the first
+            with self.other() as env_1:
+                env_1["automation.record.step"].browse(ids[0])._pan_confirm()
+            with (
+                mute_logger("odoo.sql_db"),
+                self.assertRaises(psycopg2.errors.SerializationFailure),
+            ):
+                step._pan_confirm()
+            env.cr.rollback()
+            env.invalidate_all()
+            step._pan_confirm()
+        self.job()
+        self.assertEqual(self.confirmed_tags(ids), ["done", "rejected"])
+
+    def confirmed_tags(self, ids):
+        self.env.cr.rollback()
+        self.env.invalidate_all()
+        sent = self.env["automation.record.step"].browse(ids)
+        return [
+            step.child_ids.filtered(lambda s: s.trigger_type == "mail_confirm").state
+            for step in sent
+        ]
+
     def test_taken_out_while_it_sends(self):
         step = self.add_mailing(self.campaign, "First")
         self.begin()

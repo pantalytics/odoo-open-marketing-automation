@@ -278,19 +278,21 @@ class AutomationRecordStep(models.Model):
         return steps - steps._pan_reject_happened(config_step)
 
     def _pan_reject_happened(self, config_step):
-        """Reject "not opened" and the like when it was, or when no mail went out."""
+        """Reject "not opened" and the like when it was, or when no mail went out, and
+        "confirmed" when that was in another mail."""
         event, waits = config_step._pan_events().get(
             config_step.trigger_type, (None, False)
         )
         rejected = self.browse()
-        if event is None or waits:
+        if event is None or (waits and event != "confirm"):
             return rejected
+        ends = ("confirm_elsewhere",) if waits else ("bounce", event)
         for step in self:
             happened = step.parent_id._pan_happened() if step.parent_id else {}
-            found = next((e for e in ("bounce", event) if e in happened), None)
+            found = next((e for e in ends if e in happened), None)
             if found:
                 step._reject(config_step._pan_happened_text(found))
-            elif step.parent_id and step.parent_id.state != "done":
+            elif not waits and step.parent_id and step.parent_id.state != "done":
                 step._reject(self.env._("The activity before it did not run"))
             else:
                 continue

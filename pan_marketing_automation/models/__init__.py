@@ -17,6 +17,7 @@ from . import automation_filter
 from . import base
 from . import automation_record
 from . import automation_record_step
+from . import automation_record_step_confirm
 from . import automation_record_step_do
 from . import automation_record_step_engine
 from . import automation_record_step_mail

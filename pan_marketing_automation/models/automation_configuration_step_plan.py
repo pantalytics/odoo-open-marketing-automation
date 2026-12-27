@@ -168,6 +168,11 @@ class AutomationConfigurationStep(models.Model):
         event, waits = self._pan_events().get(self.trigger_type, (None, False))
         if event is None:
             return self._pan_plan(record, base)
+        if waits and f"{event}_elsewhere" in happened:
+            return {
+                **self._pan_rejection(self._pan_happened_text(f"{event}_elsewhere")),
+                "scheduled_date": False,
+            }
         if waits and event in happened:
             return self._pan_plan(record, happened[event], waits=False)
         if "bounce" in happened:
@@ -190,6 +195,7 @@ class AutomationConfigurationStep(models.Model):
             "reply": self.env._("The mail was replied to"),
             "bounce": self.env._("The mail bounced"),
             "confirm": self.env._("The address was confirmed"),
+            "confirm_elsewhere": self.env._("Confirmed in another mail"),
             "done": self.env._("The activity was done"),
             "cancel": self.env._("The activity was cancelled"),
         }.get(event, event)

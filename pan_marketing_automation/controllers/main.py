@@ -30,7 +30,7 @@ class ConfirmController(http.Controller):
         return request.render(
             "pan_marketing_automation.confirm_page",
             {
-                "confirmed": bool(step.pan_confirmed_on),
+                "confirmed": bool(step.record_id._pan_confirming()),
                 "res_company": step.configuration_id._pan_env().company.sudo(),
             },
         )

@@ -1,6 +1,7 @@
 from . import test_audience
 from . import test_build
 from . import test_change
+from . import test_confirm
 from . import test_do
 from . import test_engine
 from . import test_filter
