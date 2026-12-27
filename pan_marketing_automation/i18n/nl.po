@@ -1228,6 +1228,11 @@ msgid "Looked at our catalog"
 msgstr "Heeft onze catalogus bekeken"
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Made by an administrator"
+msgstr "Gemaakt door een beheerder"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_mailing_id
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
@@ -1399,6 +1404,12 @@ msgstr "Nog geen deelnemers"
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
 msgid "Not clicked"
 msgstr "Niet geklikt"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not confirmed"
+msgstr "Niet bevestigd"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -2076,6 +2087,12 @@ msgstr "De activiteit is voltooid"
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The address was confirmed"
+msgstr "Het adres is bevestigd"
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 #: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
 msgid "The audience does not work: %s"
@@ -2148,6 +2165,12 @@ msgstr "De e-mail heeft geen tekst."
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The mail of \"%s\" has no confirm button."
+msgstr "De mail van \"%s\" heeft geen bevestigingsknop."
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
 msgid "The mail was clicked"
 msgstr "Er is geklikt in de e-mail"
@@ -2190,6 +2213,29 @@ msgstr "Het record past niet in het filter"
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
 msgid "The record has no date"
 msgstr "Het record heeft geen datum"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "The rights of the responsible, %(user)s, are not enough. %(error)s"
+msgstr ""
+"De rechten van de verantwoordelijke, %(user)s, zijn niet genoeg. %(error)s"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid ""
+"The running campaign \"%s\" adds contacts to this mailing list. Stop it "
+"first."
+msgstr ""
+"De actieve campagne \"%s\" voegt contacten toe aan deze mailinglijst. Stop "
+"die eerst."
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" adds this tag. Stop it first."
+msgstr "De actieve campagne \"%s\" voegt dit label toe. Stop die eerst."
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -2472,6 +2518,12 @@ msgstr "Alleen werkdagen"
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
 msgid "Yes, this is my address"
 msgstr "Ja, dit is mijn adres"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
+msgid "You have a favorite filter \"%s\" already."
+msgstr "Je hebt al een favoriet filter \"%s\"."
 
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm

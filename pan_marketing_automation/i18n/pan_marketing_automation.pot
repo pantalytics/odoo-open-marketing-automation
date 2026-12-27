@@ -1210,6 +1210,11 @@ msgid "Looked at our catalog"
 msgstr ""
 
 #. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Made by an administrator"
+msgstr ""
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_mailing_id
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
@@ -1379,6 +1384,12 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
 msgid "Not clicked"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not confirmed"
 msgstr ""
 
 #. module: pan_marketing_automation
@@ -2052,6 +2063,12 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The address was confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration.py:0
 #: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
 msgid "The audience does not work: %s"
@@ -2122,6 +2139,12 @@ msgstr ""
 
 #. module: pan_marketing_automation
 #. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The mail of \"%s\" has no confirm button."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
 msgid "The mail was clicked"
 msgstr ""
@@ -2160,6 +2183,26 @@ msgstr ""
 #. odoo-python
 #: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
 msgid "The record has no date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "The rights of the responsible, %(user)s, are not enough. %(error)s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid ""
+"The running campaign \"%s\" adds contacts to this mailing list. Stop it "
+"first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" adds this tag. Stop it first."
 msgstr ""
 
 #. module: pan_marketing_automation
@@ -2428,6 +2471,12 @@ msgstr ""
 #. module: pan_marketing_automation
 #: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
 msgid "Yes, this is my address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
+msgid "You have a favorite filter \"%s\" already."
 msgstr ""
 
 #. module: pan_marketing_automation
