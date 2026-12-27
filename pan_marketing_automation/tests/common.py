@@ -200,6 +200,24 @@ class CampaignTools:
             **vals,
         )
 
+    def break_filter(self, record, domain):
+        """A filter that worked when it was saved and does not any more. Our write refuses
+        to make one in a running campaign, so by SQL."""
+        name = (
+            "domain" if "editable_domain" not in record._fields else "editable_domain"
+        )
+        record.flush_recordset()
+        self.env.cr.execute(
+            SQL(
+                "UPDATE %s SET %s = %s WHERE id = %s",
+                SQL.identifier(record._table),
+                SQL.identifier(name),
+                domain,
+                record.id,
+            )
+        )
+        record.invalidate_model()
+
     def intake(self):
         self.env["automation.configuration"].cron_automation()
 

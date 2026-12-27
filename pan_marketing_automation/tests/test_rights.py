@@ -248,7 +248,10 @@ class TestRights(CampaignCommon):
                 campaign.start_automation()
             step.domain = "[]"
             campaign.start_automation()
-            campaign.editable_domain = step.domain = bad
+            with self.assertRaises(UserError), self.env.cr.savepoint():
+                campaign.editable_domain = bad
+            self.break_filter(campaign, bad)
+            step.domain = bad
             with self.after(), self.outbox(), mute_logger(INTAKE_LOG):
                 self.intake()
                 self.job()
@@ -315,14 +318,14 @@ class TestRights(CampaignCommon):
         hidden = self.contacts[0]
         self.hide(hidden)
         campaign = self.make_campaign(user=admin, editable_domain="[('id', '=', 0)]")
-        step = self.add_activity(campaign, "First")
+        self.add_activity(campaign, "First")
         campaign.start_automation()
-        self.env.invalidate_all()
-        everybody = f"[('id', 'in', {self.contacts.ids})]"
-
         taken = self.make_campaign(user=admin)  # they are in this one
         step = self.add_activity(taken, "First")
         self.go(taken)
+        self.env.invalidate_all()
+        everybody = f"[('id', 'in', {self.contacts.ids})]"
+
         def counts(user):
             """The form, the activity's form and the question before saving."""
             mine = campaign.with_user(user)

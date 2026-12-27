@@ -266,7 +266,7 @@ if record.id == {self.contacts[1].id}:
             broken.start_automation()
             good.start_automation()
             self.intake()
-            broken.sudo().editable_domain = "[('x_gone', '=', 1)]"
+            self.break_filter(broken, "[('x_gone', '=', 1)]")
             with mute_logger(ENGINE_LOG):
                 self.intake()
                 self.job()

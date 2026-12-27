@@ -5,7 +5,7 @@ import logging
 from odoo import api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.fields import Domain
-from odoo.orm.domains import DomainAnd, DomainCondition, DomainNot, DomainOr
+from odoo.orm.domains import DomainAnd, DomainCondition, DomainOr
 from odoo.tools import SQL
 from odoo.tools.safe_eval import safe_eval
 
@@ -240,76 +240,6 @@ class AutomationConfiguration(models.Model):
                     name = "id"
                 lists |= lists.search([(name, condition.operator, value)])
         return lists
-
-    def _pan_check_audience(self):
-        if not self._pan_has_audience():
-            raise UserError(self.env._("Choose a mailing list, or All Contacts."))
-        if problem := self._pan_unfilled(self._pan_filter):
-            raise UserError(problem)
-
-    def _pan_unfilled(self, get_filter):
-        """What is not filled in yet in a filter of this campaign, in words."""
-        try:
-            empty = self._pan_empty_condition(get_filter())
-        except Exception:  # what is wrong with it is said when it is tried
-            return False
-        return empty and self.env._(
-            'Fill in "%s" in the filter.', self._pan_path_label(empty.field_expr)
-        )
-
-    def _pan_empty_condition(self, domain, negated=False):
-        """The condition whose value is not filled in. It leaves nobody or everybody. Next
-        to an OR one that leaves nobody does no harm."""
-        if isinstance(domain, DomainNot):
-            return self._pan_empty_condition(domain.child, not negated)
-        if isinstance(domain, (DomainAnd, DomainOr)):
-            empty = [
-                self._pan_empty_condition(child, negated) for child in domain.children
-            ]
-            if isinstance(domain, DomainOr) == negated or all(empty):
-                return next(filter(None, empty), None)
-            nobody = "not in" if negated else "in"
-            return next((x for x in empty if x and x.operator != nobody), None)
-        if not isinstance(domain, DomainCondition):
-            return None
-        operator, value = domain.operator, domain.value
-        # 0 is a value. "Starts with" nothing is saved as "%".
-        nothing = value is False or (
-            isinstance(value, str) and not value.strip().strip("%")
-        )
-        if operator in ("in", "not in", "child_of", "parent_of"):
-            unfilled = isinstance(value, (list, tuple, set)) and not value
-        elif operator.endswith("like") or operator in ("=?", "<", ">", "<=", ">="):
-            unfilled = nothing
-        elif operator in ("=", "!="):  # with False or "" it is "is (not) set"
-            unfilled = nothing and value not in (False, "")
-            unfilled = unfilled and (operator == "!=") != negated
-        elif operator in ("any", "not any") and isinstance(value, (list, Domain)):
-            inner = Domain(value)
-            unfilled = inner.is_true() or self._pan_empty_condition(inner)
-        else:
-            unfilled = False
-        return domain if unfilled else None
-
-    def _pan_path_label(self, path):
-        """The name on the screen of the last field of a path."""
-        Model, label = self.env[self.model], path
-        for name in path.split("."):
-            field = Model._fields.get(name) if Model is not None else None
-            if field is None:
-                break
-            label = field._description_string(self.env)
-            Model = self.env[field.comodel_name] if field.relational else None
-        return label
-
-    def _pan_check_keeps_list(self):
-        for campaign in self:
-            if not campaign.pan_mailing_list_ids:
-                raise UserError(
-                    self.env._(
-                        "A running campaign keeps a mailing list. Stop it first."
-                    )
-                )
 
     def pan_count_extra(self, vals):
         """How many more get in when a running campaign is saved with these values."""

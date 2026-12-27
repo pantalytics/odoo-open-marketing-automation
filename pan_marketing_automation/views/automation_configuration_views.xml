@@ -68,7 +68,7 @@
                             <field name="pan_send_timezone" invisible="not pan_send_hours" />
                         </group>
                         <group name="filter" colspan="2">
-                            <field name="filter_id" invisible="not filter_id" options="{'no_create': True}" />
+                            <field name="filter_id" invisible="not filter_id" domain="[('model_id', '=', model_id)]" options="{'no_create': True}" />
                             <field name="domain" string="Filter" widget="pan_domain" class="o_pan_domain" readonly="1" invisible="not filter_id or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
                             <field name="editable_domain" widget="pan_domain" class="o_pan_domain" invisible="filter_id or not model or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
                             <field name="pan_favorite_id" widget="pan_favorite_filter" invisible="filter_id or not model or pan_target_problem" options="{'no_create': True, 'no_open': True, 'domain_field': 'editable_domain', 'model_field': 'model_id'}" />

@@ -16,6 +16,6 @@ class AutomationFilter(models.Model):
                 .search([("filter_id", "in", self.ids)])
             )
             campaigns.sudo(self.env.su)._pan_take_over()
-            for campaign in campaigns.filtered(lambda c: c._pan_is_running()):
-                campaign._pan_check_audience()
+            campaigns._check_pan_filter_target()
+            campaigns.filtered(lambda c: c._pan_is_running())._pan_check_running()
         return result

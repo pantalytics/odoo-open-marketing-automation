@@ -222,8 +222,7 @@ class AutomationConfiguration(models.Model):
         if "pan_mailing_list_ids" in vals:
             (with_lists & now_running)._pan_check_keeps_list()
         if {*self._pan_audience_fields()} & set(vals):
-            for campaign in running & now_running:
-                campaign._pan_check_audience()
+            (running & now_running)._pan_check_running()
         (running - now_running)._pan_halt()
         if now_running - running:
             now_running.sudo().write({"pan_error": False, "pan_errors": False})
@@ -309,13 +308,7 @@ class AutomationConfiguration(models.Model):
                     company=self.company_id.name,
                 )
             )
-        try:
-            env[self.model].check_access("read")
-            sample = env[self.model].search(self._pan_domain(env), limit=1)
-        except Exception as error:
-            raise UserError(
-                self.env._("The audience does not work: %s", self._pan_words(error))
-            ) from error
+        sample = self._pan_find_sample()
         for step in steps:
             problem = step._pan_problem()
             if problem:
