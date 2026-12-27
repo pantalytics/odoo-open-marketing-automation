@@ -440,6 +440,8 @@ class AutomationRecordStep(models.Model):
                     self._pan_add_tag(config_step, record)
                 elif config_step.step_type == "list":
                     left_out = self._pan_add_to_list(config_step, record)
+                elif config_step.step_type == "list_remove":
+                    left_out = self._pan_remove_from_lists(config_step, record)
                 elif config_step.step_type == "action":
                     context = json.loads(config_step.server_context or "{}")
                     config_step.server_action_id.with_env(env).with_context(

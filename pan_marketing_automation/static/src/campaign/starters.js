@@ -29,6 +29,15 @@ export class Starters extends Component {
         });
     }
 
+    /** In the order they came: [{name, starters}]. */
+    get groups() {
+        const groups = new Map();
+        for (const starter of this.state.starters) {
+            groups.set(starter.group, [...(groups.get(starter.group) || []), starter]);
+        }
+        return [...groups].map(([name, starters]) => ({ name, starters }));
+    }
+
     async choose(starter) {
         if (this.state.busy) {
             return;

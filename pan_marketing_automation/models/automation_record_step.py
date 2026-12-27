@@ -77,6 +77,7 @@ class AutomationRecordStep(models.Model):
                 "activity",
                 "tag",
                 "list",
+                "list_remove",
             )
 
     # ------------------------------------------------------------

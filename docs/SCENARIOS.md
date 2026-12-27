@@ -32,6 +32,9 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B11 | Marketer | Deletes an activity with children half way | Asked first; the children go with it | must | browser E17 |
 | B12 | Marketer | Starts with an activity without a mail, or a mail without a subject | Refused, and says which activity | | unit |
 | B13 | Marketer | Adds activities in a row with Save & New | Each is saved, then an empty one at the same place | | browser E44 |
+| B14 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | unit, by hand at 1440 and 390 wide |
+| B15 | Marketer | Starts a starter campaign with the discount code, the catalog's link or the product not filled in | Refused, and says what is missing; put back while it runs, that mail does not go out | must | unit |
+| B16 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field; never everybody | must | unit |
 
 ## Testing
 
@@ -105,6 +108,14 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A26 | Marketer | Include Archived, unique by email, one of two is archived | The one that is not archived gets in, once | | unit |
 | A27 | Marketer | Clicks on Records to Add or Matching Records | The list of those records, without those this user may not read | | unit, browser E42, E43 |
 | A28 | Marketer | Looks at an activity's Applied Filter | Its own filter, those of the activities before it, the campaign's and its lists; not there when nothing comes on top | | unit, browser E43 |
+| A29 | Marketer | Welcome: the address bounces | It leaves the campaign's list and gets no reminder; its other lists stay | must | unit |
+| A30 | Marketer | Removes contacts from a list as an activity | By address; who opted out stays known as opted out; from the campaign's own list: they leave the campaign; without the right Start refuses | must | unit |
+| A31 | Marketer | Commercial Prospection | Only the chosen tags; who clicks or replies gets a call or to-do for their salesperson, who did not open a second mail | | unit |
+| A32 | Salesperson | A known contact has a new lead | A call for the lead's salesperson within the hour; none for a contact made in the hour before the lead or after it | | unit, with CRM |
+| A33 | Marketer | Prioritize Hot Leads | High priority when the mail is opened; a won lead and a higher priority stay as they are; only leads the responsible may change | must | unit, with CRM |
+| A34 | Marketer | Anniversary Discount | One mail a year after the contact was made, not each year, not to colleagues | | unit |
+| A35 | Marketer | Purchase Follow-up | A week after the order was confirmed, once for two orders; nobody for a quotation, another product or a cancelled order | must | unit, with Sales |
+| A36 | Marketer | Create Repeat Customers | Four weeks after a first and only order; nothing for who ordered again, also as a guest with the same address or by a colleague; refused for who may not see all orders | must | unit, with Sales |
 
 ## Opt-out and blacklist
 

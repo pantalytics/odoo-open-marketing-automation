@@ -13,6 +13,9 @@
 #   against the Postgres in DB_HOST/DB_USER/DB_PASSWORD (default localhost,
 #   odoo, odoo). Needs google-chrome and the Python package websocket-client.
 # MODULES="a b": only these. DEMO=1: with demo data.
+# APPS="crm sale": with these apps of Odoo next to them, for the starter campaigns that
+#   need them; without this the tests see that those are not offered. CI runs both. The
+#   uninstall tests, which install CRM themselves, are for the run without.
 # ODOO_IMAGE / PG_IMAGE override the images (e.g. a registry mirror).
 # CI_NAME: the name its containers and network start with.
 set -euo pipefail
@@ -59,7 +62,7 @@ trap cleanup EXIT
 
 list="$(IFS=,; echo "${modules[*]}")"
 tags="/${list//,/,/}"
-odoo_args=(-i "$list" --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
+odoo_args=(-i "$list${APPS:+,${APPS// /,}}" --test-enable --test-tags="$tags" --stop-after-init --log-level=test)
 [[ -n "${DEMO:-}" ]] && odoo_args+=(--with-demo)
 
 # The Odoo image with Chrome, by name: another base, Chrome or recipe is another name.
@@ -99,7 +102,7 @@ PYTHON
 # Uninstall the app of a campaign's target for real, then the modules, and see that nothing they planned goes out after it.
 uninstalled="not tested"
 target="not tested"
-[[ " ${modules[*]} " == *" pan_marketing_automation "* ]] || uninstalled=""
+[[ " ${modules[*]} " == *" pan_marketing_automation "* && -z "${APPS:-}" ]] || uninstalled=""
 test_uninstall() {
   [[ -n "$uninstalled" ]] && (( code == 0 )) || return 0
   target=""

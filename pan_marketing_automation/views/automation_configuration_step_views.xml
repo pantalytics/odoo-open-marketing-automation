@@ -32,6 +32,7 @@
                             <field name="server_action_id" invisible="step_type != 'action'" required="step_type == 'action'" context="{'default_model_id': model_id}" />
                             <field name="pan_tag_ref" invisible="step_type != 'tag'" required="step_type == 'tag'" options="{'model_field': 'pan_tag_model_id', 'no_open': True}" />
                             <field name="pan_list_id" invisible="step_type != 'list'" required="step_type == 'list'" options="{'no_open': True}" />
+                            <field name="pan_list_id" invisible="step_type != 'list_remove'" placeholder="Lists of the campaign" options="{'no_create': True, 'no_open': True}" />
                             <field name="activity_type_id" invisible="step_type != 'activity'" required="step_type == 'activity'" options="{'no_create': True, 'no_open': True}" />
                             <field name="activity_summary" invisible="step_type != 'activity'" />
                             <label for="activity_date_deadline_range" invisible="step_type != 'activity'" />

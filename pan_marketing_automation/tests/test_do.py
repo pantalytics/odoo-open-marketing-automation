@@ -102,14 +102,104 @@ class TestDo(CampaignCommon):
             self.activities(step, self.contacts[2]).pan_reason, "Missing email address"
         )
 
+    def test_remove_from_a_list(self):
+        """By address, and who opted out stays known as opted out."""
+        both = self.news | self.offers
+        member, out = self.make_members(both, 2)
+        twin = self.make_members(self.offers, 1, email=member.email.upper())
+        out_offers, on_offers = (
+            m.subscription_ids.filtered(lambda s: s.list_id == self.offers)
+            for m in (out, member)
+        )
+        out_offers.opt_out = True
+        campaign = self.on_lists(self.news)
+        step = self.add_step(
+            campaign, "Off", step_type="list_remove", pan_list_id=self.offers.id
+        )
+        after = self.add_tag(campaign, "After", step)
+        self.assertEqual(step._pan_detail_text(), "Offers")
+        self.go(campaign)
+        self.env.invalidate_all()
+        self.assertFalse((on_offers | twin.subscription_ids).exists())
+        self.assertTrue(out_offers.exists().opt_out)
+        self.assertEqual((member | out).list_ids, both)
+        self.assertEqual(set(self.activities(step).mapped("state")), {"done"})
+        self.assertEqual(len(member.tag_ids), 1, "Still on the campaign's list")
+        self.assertEqual(self.activities(after, member).state, "done")
+        with self.assertRaisesRegex(UserError, "removes contacts from this"):
+            self.offers.unlink()
+
+    def test_remove_from_the_campaigns_own_list(self):
+        """Who is taken off it leaves the campaign, as when somebody does it by hand."""
+        member, out = self.make_members(self.news, 2)
+        campaign = self.on_lists(self.news)
+        mail = self.add_mailing(campaign, "First")
+        step = self.add_step(campaign, "Off", mail, step_type="list_remove")
+        after = self.add_mailing(campaign, "After", step)
+        with self.after(), self.outbox():
+            campaign.start_automation()
+            self.intake()
+        out.subscription_ids.opt_out = True
+        with self.after(), self.outbox():
+            self.job()
+        self.assertEqual(self.sent_to(), member.mapped("email"))
+        self.env.invalidate_all()
+        self.assertFalse(member.list_ids)
+        self.assertTrue(out.subscription_ids.opt_out)
+        self.assertEqual(self.activities(after, member).state, "rejected")
+        self.assertFalse(self.activities(after, member).error_trace)
+        self.assertEqual(campaign.pan_error, False)
+        self.make_members(self.news, 1, start=7)
+        self.work(hours=1)
+        self.assertEqual(len(self._mails), 1, "It goes on for the others")
+
+    def test_remove_a_contact_from_a_list(self):
+        known = self.make_members(self.offers, 1, email=self.contacts[0].email)
+        self.contacts[2].email = False
+        campaign = self.make_campaign()
+        step = self.add_step(campaign, "Off", step_type="list_remove")
+        with self.assertRaisesRegex(ValidationError, "Choose a mailing list"):
+            campaign.start_automation()
+        step.pan_list_id = self.offers
+        self.go(campaign)
+        self.env.invalidate_all()
+        self.assertFalse(known.subscription_ids)
+        self.assertEqual(
+            self.activities(step, self.contacts[2]).pan_reason, "Missing email address"
+        )
+
+    def test_lists_need_the_rights(self):
+        self.make_members(self.news, 1)
+        access = self.env.ref("mass_mailing.access_mailing_subscription_mm_user")
+        for step_type, right in (
+            ("list", "perm_create"),
+            ("list_remove", "perm_unlink"),
+        ):
+            campaign = self.on_lists(self.news)
+            vals = {"step_type": step_type, "pan_list_id": self.offers.id}
+            self.add_step(campaign, "Change the list", **vals)
+            campaign._pan_check_startable()
+            access[right] = False
+            with (
+                self.subTest(step_type),
+                self.assertRaisesRegex(ValidationError, "Change the list"),
+            ):
+                campaign.start_automation()
+            access[right] = True
+
     def test_test_adds_the_tag_too(self):
         member = self.make_members(self.news, 1)
         campaign = self.on_lists(self.news)
         self.add_tag(campaign, "Warm")
         self.add_list(campaign, self.offers)
-        self.run_test(campaign, member)
+        off = self.add_step(campaign, "Off", step_type="list_remove")
+        _test, participant = self.run_test(campaign, member)
         self.assertEqual(member.tag_ids.mapped("name"), ["Warm"])
-        self.assertIn(self.offers, member.list_ids)
+        self.assertEqual(member.list_ids, self.offers)
+        activity = participant.automation_step_ids.filtered(
+            lambda s: s.configuration_step_id == off
+        )
+        self.assertTrue(activity.pan_runs_for_real, "Said beforehand")
 
     def run_test(self, campaign, record):
         test = (

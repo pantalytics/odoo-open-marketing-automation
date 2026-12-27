@@ -12,6 +12,7 @@ from odoo.tools.safe_eval import safe_eval
 _logger = logging.getLogger(__name__)
 
 CONTACT = "mailing.contact"
+LEAD = "crm.lead"
 LISTS = ("list_ids", "subscription_ids.list_id")  # how a filter names a list
 MEMBER = ("in", "=", "any", "ilike", "like", "=ilike")
 
@@ -29,6 +30,10 @@ class AutomationConfiguration(models.Model):
     pan_only_new = fields.Boolean(
         "Only New",
         help="Who joined a list, or was created, after the first Start.",
+    )
+    pan_known_contact = fields.Boolean(
+        "Known Contacts",
+        help="Whose contact was there an hour or more before the lead.",
     )
     pan_started_on = fields.Datetime("First Start", copy=False, readonly=True)
     pan_audience_count = fields.Integer(
@@ -118,6 +123,7 @@ class AutomationConfiguration(models.Model):
             "pan_mailing_list_ids",
             "pan_all_contacts",
             "pan_only_new",
+            "pan_known_contact",
             "editable_domain",
             "filter_id",
             "pan_include_archived",
@@ -137,6 +143,8 @@ class AutomationConfiguration(models.Model):
         domain = campaign._pan_company_domain(env[campaign.model])
         domain &= campaign._pan_archived_domain(env[campaign.model])
         domain &= campaign._pan_filter()
+        if joining and campaign.pan_known_contact and campaign.model == LEAD:
+            domain &= Domain.custom(to_sql=self._pan_known_contact_sql)
         start = campaign.pan_started_on or fields.Datetime.now()
         if campaign.pan_mailing_list_ids:
             member = Domain("list_id", "in", campaign.pan_mailing_list_ids.ids)
@@ -150,6 +158,17 @@ class AutomationConfiguration(models.Model):
         if joining and campaign.pan_only_new:
             domain &= Domain("create_date", ">=", start)
         return domain
+
+    @staticmethod
+    def _pan_known_contact_sql(model, alias, query):
+        """A contact made for the lead, or later when it was converted, is a new one. A
+        filter cannot say this: it compares a field with a value, not with another field."""
+        return SQL(
+            "EXISTS (SELECT 1 FROM res_partner known WHERE known.id = %s"
+            " AND known.create_date <= %s - INTERVAL '1 hour')",
+            SQL.identifier(alias, "partner_id"),
+            SQL.identifier(alias, "create_date"),
+        )
 
     def _pan_filter(self):
         return Domain(safe_eval(self.domain or "[]", self._get_eval_context()))
@@ -200,6 +219,46 @@ class AutomationConfiguration(models.Model):
     def _pan_check_audience(self):
         if not self._pan_has_audience():
             raise UserError(self.env._("Choose a mailing list, or All Contacts."))
+        try:
+            empty = self._pan_empty_condition(self._pan_filter())
+        except Exception:  # what is wrong with it is said when it is tried
+            return
+        if empty:
+            raise UserError(
+                self.env._(
+                    'Fill in "%s" in the filter.',
+                    self._pan_path_label(empty.field_expr),
+                )
+            )
+
+    def _pan_empty_condition(self, domain):
+        """The condition nobody can meet: one of these values, and there is none yet."""
+        if isinstance(domain, DomainAnd):
+            return next(
+                filter(None, map(self._pan_empty_condition, domain.children)), None
+            )
+        if isinstance(domain, DomainOr):
+            empty = [self._pan_empty_condition(child) for child in domain.children]
+            return empty[0] if all(empty) else None
+        if (
+            isinstance(domain, DomainCondition)
+            and domain.operator == "in"
+            and isinstance(domain.value, (list, tuple, set))
+            and not domain.value
+        ):
+            return domain
+        return None
+
+    def _pan_path_label(self, path):
+        """The name on the screen of the last field of a path."""
+        Model, label = self.env[self.model], path
+        for name in path.split("."):
+            field = Model._fields.get(name) if Model is not None else None
+            if field is None:
+                break
+            label = field._description_string(self.env)
+            Model = self.env[field.comodel_name] if field.relational else None
+        return label
 
     def _pan_check_keeps_list(self):
         for campaign in self:
