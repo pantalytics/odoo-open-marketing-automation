@@ -63,6 +63,15 @@ class AutomationConfigurationStep(models.Model):
     )
     pan_trigger_choices = fields.Json(compute="_compute_pan_trigger_choices")
 
+    @api.depends("configuration_id.name")
+    @api.depends_context("pan_name_campaign")
+    def _compute_display_name(self):
+        """In a report over all campaigns the name of an activity does not say enough."""
+        super()._compute_display_name()
+        if self.env.context.get("pan_name_campaign"):
+            for step in self.filtered("configuration_id"):
+                step.display_name = f"{step.name} ({step.configuration_id.name})"
+
     # ------------------------------------------------------------
     # The dialog
     # ------------------------------------------------------------

@@ -91,10 +91,21 @@
         </field>
     </record>
 
+    <record id="automation_record_view_graph" model="ir.ui.view">
+        <field name="name">automation.record.graph.pan</field>
+        <field name="model">automation.record</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <graph string="Participants" type="pie">
+                <field name="state" />
+            </graph>
+        </field>
+    </record>
+
     <record id="automation_record_action" model="ir.actions.act_window">
         <field name="name">Participants</field>
         <field name="res_model">automation.record</field>
-        <field name="view_mode">list,pivot,form</field>
+        <field name="view_mode">graph,list,pivot,form</field>
         <field name="domain">[('is_test', '=', False)]</field>
         <field name="context">{'create': False}</field>
         <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No participants yet</p></field>
@@ -199,7 +210,7 @@
         <field name="priority">5</field>
         <field name="arch" type="xml">
             <graph string="Activities" type="bar" stacked="1">
-                <field name="processed_on" interval="day" />
+                <field name="configuration_step_id" />
                 <field name="state" />
             </graph>
         </field>
@@ -208,9 +219,9 @@
     <record id="automation_record_step_action" model="ir.actions.act_window">
         <field name="name">Activities</field>
         <field name="res_model">automation.record.step</field>
-        <field name="view_mode">list,pivot,graph,form</field>
+        <field name="view_mode">graph,list,pivot,form</field>
         <field name="domain">[('is_test', '=', False)]</field>
-        <field name="context">{'create': False}</field>
+        <field name="context">{'create': False, 'pan_name_campaign': True}</field>
         <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No activities yet</p></field>
     </record>
 </odoo>

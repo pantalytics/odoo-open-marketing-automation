@@ -24,6 +24,8 @@
     ],
     "assets": {
         "web.assets_backend": ["pan_marketing_automation/static/src/campaign/**/*"],
+        # Where Odoo keeps its graph view.
+        "web.assets_backend_lazy": ["pan_marketing_automation/static/src/reports/**/*"],
     },
     "post_init_hook": "post_init_hook",
     "uninstall_hook": "uninstall_hook",

@@ -143,8 +143,8 @@ class AutomationConfiguration(models.Model):
     _inherit = "automation.configuration"
 
     def _pan_click_domain(self):
-        return Domain("automation_configuration_id", "in", self.ids) | Domain(
-            "mass_mailing_id.pan_configuration_id", "in", self.ids
+        return Domain("pan_configuration_id", "in", self.ids) & Domain(
+            "pan_is_test", "=", False
         )
 
     @api.depends()
