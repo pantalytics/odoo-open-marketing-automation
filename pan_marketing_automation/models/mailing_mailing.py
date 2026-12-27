@@ -67,6 +67,8 @@ class MailingMailing(models.Model):
     def write(self, vals):
         if vals.get("state", "draft") != "draft":
             self._pan_refuse_sending()
+        if not vals.get("active", True):
+            self._pan_refuse_archiving()
         result = super().write(vals)
         if {
             "subject",
@@ -78,6 +80,12 @@ class MailingMailing(models.Model):
         } & set(vals):
             self.pan_configuration_id._pan_take_over()
         return result
+
+    def _pan_refuse_archiving(self):
+        """It would go out all the same, out of sight."""
+        steps = self.env["automation.configuration.step"].sudo()
+        used = steps.search([("pan_mailing_id", "in", self.ids)])
+        used.pan_mailing_id._pan_refuse_sending()
 
     def _pan_refuse_sending(self):
         for mailing in self.sudo():

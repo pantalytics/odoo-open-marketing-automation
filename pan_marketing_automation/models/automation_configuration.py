@@ -217,6 +217,9 @@ class AutomationConfiguration(models.Model):
         now_running = self.filtered(lambda c: c._pan_is_running())
         if "pan_mailing_list_ids" in vals:
             (with_lists & now_running)._pan_check_keeps_list()
+        if {*self._pan_audience_fields()} & set(vals):
+            for campaign in running & now_running:
+                campaign._pan_check_audience()
         (running - now_running)._pan_halt()
         if now_running - running:
             now_running.sudo().write({"pan_error": False, "pan_errors": False})

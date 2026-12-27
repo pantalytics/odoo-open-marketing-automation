@@ -173,6 +173,12 @@ class TestStartersApps(CampaignCommon):
             "[('name', 'ilike', '')]",
             "[('name', 'ilike', ' ')]",
             "[('name', '=ilike', False)]",
+            "[('name', '=ilike', '%')]",
+            "[('name', '!=', '')]",
+            "['!', ('name', '=', '')]",
+            "[('country_id', '=?', False)]",
+            "['!', ('create_date', '>=', False)]",
+            "['!', ('id', 'child_of', [])]",
             "[('country_id', 'ilike', '')]",
             "[('category_id', 'not in', [])]",
             "['!', ('category_id', 'in', [])]",
@@ -184,10 +190,25 @@ class TestStartersApps(CampaignCommon):
             with self.subTest(domain=domain):
                 campaign.editable_domain = domain
                 self.assert_refused(campaign, "Fill in")
-        campaign.editable_domain = (
-            f"['!', '|', ('category_id', 'not in', [{tag}]), ('email', '=', False)]"
-        )
-        self.assertIsNone(campaign._pan_empty_condition(campaign._pan_filter()))
+        for domain in (
+            f"['!', '|', ('category_id', 'not in', [{tag}]), ('email', '=', False)]",
+            "[('email', '!=', False), ('color', '>=', 0), ('color', '!=', 0)]",
+            "[('name', '=ilike', 'Contact%')]",
+        ):
+            with self.subTest(domain=domain):
+                campaign.editable_domain = domain
+                self.assertFalse(campaign._pan_unfilled(campaign._pan_filter))
+
+    def test_an_empty_value_later(self):
+        """On an activity, and on a campaign that runs."""
+        campaign = self.make_campaign()
+        step = self.add_mailing(campaign, "First")
+        standard, step.domain = step.domain, "[('category_id', 'not in', [])]"
+        self.assert_refused(campaign, 'Fill in "Tags"')
+        step.domain = standard
+        campaign.start_automation()
+        with self.assertRaisesRegex(UserError, "Fill in"):
+            campaign.editable_domain = "[('name', 'ilike', '')]"
 
     # ------------------------------------------------------------
     # CRM

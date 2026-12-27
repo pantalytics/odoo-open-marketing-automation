@@ -219,17 +219,18 @@ class AutomationConfiguration(models.Model):
     def _pan_check_audience(self):
         if not self._pan_has_audience():
             raise UserError(self.env._("Choose a mailing list, or All Contacts."))
+        if problem := self._pan_unfilled(self._pan_filter):
+            raise UserError(problem)
+
+    def _pan_unfilled(self, get_filter):
+        """What is not filled in yet in a filter of this campaign, in words."""
         try:
-            empty = self._pan_empty_condition(self._pan_filter())
+            empty = self._pan_empty_condition(get_filter())
         except Exception:  # what is wrong with it is said when it is tried
-            return
-        if empty:
-            raise UserError(
-                self.env._(
-                    'Fill in "%s" in the filter.',
-                    self._pan_path_label(empty.field_expr),
-                )
-            )
+            return False
+        return empty and self.env._(
+            'Fill in "%s" in the filter.', self._pan_path_label(empty.field_expr)
+        )
 
     def _pan_empty_condition(self, domain, negated=False):
         """The condition whose value is not filled in. It leaves nobody or everybody. Next
@@ -247,10 +248,17 @@ class AutomationConfiguration(models.Model):
         if not isinstance(domain, DomainCondition):
             return None
         operator, value = domain.operator, domain.value
-        if operator in ("in", "not in"):
+        # 0 is a value. "Starts with" nothing is saved as "%".
+        nothing = value is False or (
+            isinstance(value, str) and not value.strip().strip("%")
+        )
+        if operator in ("in", "not in", "child_of", "parent_of"):
             unfilled = isinstance(value, (list, tuple, set)) and not value
-        elif operator.endswith("like"):
-            unfilled = not value or not str(value).strip()
+        elif operator.endswith("like") or operator in ("=?", "<", ">", "<=", ">="):
+            unfilled = nothing
+        elif operator in ("=", "!="):  # False is "is set" and "is not set"
+            unfilled = nothing and value is not False
+            unfilled = unfilled and (operator == "!=") != negated
         elif operator in ("any", "not any") and isinstance(value, (list, Domain)):
             inner = Domain(value)
             unfilled = inner.is_true() or self._pan_empty_condition(inner)

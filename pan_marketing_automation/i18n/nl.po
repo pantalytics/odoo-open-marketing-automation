@@ -44,9 +44,11 @@ msgstr "%(interval)s voor %(date)s"
 #. odoo-javascript
 #: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
 msgid ""
-"%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s rejected"
+"%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s failed or "
+"left out"
 msgstr ""
-"%(name)s, %(from)s tot %(to)s: %(success)s gelukt, %(rejected)s afgewezen"
+"%(name)s, %(from)s tot %(to)s: %(success)s gelukt, %(rejected)s mislukt of "
+"overgeslagen"
 
 #. module: pan_marketing_automation
 #. odoo-python
@@ -976,6 +978,12 @@ msgid "Failed"
 msgstr "Mislukt"
 
 #. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Failed or Left Out"
+msgstr "Mislukt of overgeslagen"
+
+#. module: pan_marketing_automation
 #: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_favorite_id
 msgid "Favorite Filter"
 msgstr "Favoriet filter"
@@ -1672,12 +1680,6 @@ msgstr "Toe te voegen records"
 #: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__field_id
 msgid "Records with the same value get in once."
 msgstr "Records met dezelfde waarde komen er één keer in."
-
-#. module: pan_marketing_automation
-#. odoo-javascript
-#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
-msgid "Rejected"
-msgstr "Afgewezen"
 
 #. module: pan_marketing_automation
 #. odoo-python

@@ -34,7 +34,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B13 | Marketer | Adds activities in a row with Save & New | Each is saved, then an empty one at the same place | | browser E44 |
 | B14 | Marketer | Opens the starter campaigns, on a phone too | In groups: Misc, Marketing, CRM, eCommerce; only those that work with the apps and rights of this user | | unit, by hand at 1440 and 390 wide |
 | B15 | Marketer | Starts a starter campaign with the discount code, the catalog's link or the product not filled in | Refused, and says what is missing; put back while it runs, that mail does not go out | must | unit |
-| B16 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field; never everybody | must | unit |
+| B16 | Marketer | Leaves a value in the filter empty | Start is refused with the name of the field, also in the filter of an activity; a running campaign refuses such a filter; never everybody | must | unit |
 
 ## Testing
 

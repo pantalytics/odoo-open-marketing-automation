@@ -11,7 +11,7 @@ import { useService } from "@web/core/utils/hooks";
 const FIGURES = ["sent", "failed", "left_out"]; // what the lines are made of
 const LINES = {
     success: { label: _t("Success"), color: "#00A78D", dash: [] },
-    rejected: { label: _t("Rejected"), color: "#CE4257", dash: [5, 3] },
+    rejected: { label: _t("Failed or Left Out"), color: "#CE4257", dash: [5, 3] },
 };
 
 /** The graphs of all activities, in one request once the flow is on the screen, and
@@ -53,7 +53,7 @@ export function useFlowGraphs(getCampaign, getRows) {
     return graphs;
 }
 
-/** Success against rejected, per day. */
+/** Success against failed or left out, per day. */
 export class FlowGraph extends Component {
     static template = "pan_marketing_automation.FlowGraph";
     static props = {
@@ -99,7 +99,7 @@ export class FlowGraph extends Component {
     get description() {
         const { days } = this.props.data;
         const [success, rejected] = this.lines;
-        return _t("%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s rejected", {
+        return _t("%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s failed or left out", {
             name: this.props.name,
             from: this.formatDay(days[0], luxon.DateTime.DATE_MED),
             to: this.formatDay(days.at(-1), luxon.DateTime.DATE_MED),

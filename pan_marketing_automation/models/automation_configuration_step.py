@@ -214,6 +214,8 @@ class AutomationConfigurationStep(models.Model):
                 return self.env._("The mail has no text.")
             if placeholder := mailing._pan_placeholder():
                 return self.env._('Replace "%s" in the mail.', placeholder)
+        if problem := self.configuration_id._pan_unfilled(self._pan_own_filter):
+            return problem
         if self.step_type == "mail" and not self.mail_template_id:
             return self.env._("Choose an email template.")
         if self.step_type == "action" and not self.server_action_id:

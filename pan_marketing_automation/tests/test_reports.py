@@ -4,7 +4,7 @@ import json
 from datetime import datetime, timedelta
 
 from odoo import fields
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, UserError
 from odoo.tests import tagged
 
 from .common import CampaignCommon
@@ -428,3 +428,15 @@ class TestReports(CampaignCommon):
         self.assertEqual(copy._get_recipients(), [])
         self.assertEqual(campaign.automation_step_ids.pan_mailing_id, mail)
         self.assertEqual(campaign.pan_template_count, 1)
+
+    def test_a_mail_in_use_is_not_archived(self):
+        """It would go out all the same. With its activity gone it is archived by itself."""
+        campaign = self.make_campaign()
+        step = self.add_mailing(campaign, "First")
+        mailing = step.pan_mailing_id
+        with self.assertRaisesRegex(UserError, "belongs to the campaign"):
+            mailing.action_archive()
+        self.go(campaign)
+        campaign.back_to_draft()
+        step.unlink()
+        self.assertFalse(mailing.active)
