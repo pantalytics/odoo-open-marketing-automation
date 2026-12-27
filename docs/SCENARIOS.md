@@ -38,6 +38,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | B17 | Marketer | Saves the filter as a favorite: twice, under a name they have, with a value left empty | Saved once; the other two are refused | | unit, browser E40 |
 | B18 | Marketer | Writes a filter, also on a phone | The operator is read in full; Include Archived is there once, and a filter with that condition keeps it | | browser E47 |
 | B19 | Marketer | Chooses a target, or Server Action without the right to make one | No target they may not read; the field says who makes one | | unit, hand |
+| B20 | Marketer | Filters on Phone is not equal to, and leaves the value empty | That is "is set", as in Odoo: allowed at Start and in a running campaign | | unit |
 
 ## Testing
 
@@ -80,6 +81,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | C08 | Marketer | Narrows the filter | Who no longer fits gets no next activity | | unit |
 | C09 | Marketer | Updates participants with an activity that is not filled in | Refused as at Start, with the same words | | unit |
 | C10 | Marketer | Deletes a list or a tag that a running campaign adds, or the tag above it | Refused with the name of the campaign, until it is stopped; an archived list still takes people | must | unit |
+| C11 | Marketer | Empties a value in a saved filter that a running campaign uses | Refused with the name of the field; when it is empty anyway nobody gets in and the campaign says why | must | unit |
 
 ## Who gets in
 
@@ -123,7 +125,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | A36 | Marketer | Create Repeat Customers | Four weeks after a first and only order; nothing for who ordered again, also as a guest with the same address or by a colleague; refused for who may not see all orders | must | unit, with Sales |
 | A37 | Marketer | Exports a campaign that removes contacts from a list, imports it where that list is not | Start is refused and names the list; never the campaign's own list instead | must | unit |
 | A38 | Administrator | Uninstalls Sales while a campaign filters on Confirmed Orders | The campaign shows an error and sends nothing | must | unit for the filter |
-| A39 | Marketer | Compares Matching Records with Records to Add | Who opted out of the campaign's lists is in neither | | unit |
+| A39 | Marketer | Compares Matching Records with Records to Add | Who opted out of the campaign's lists before getting in is in neither | | unit |
+| A40 | Marketer | Compares them with Only New or Known Contacts on, before and after Start | Matching Records has who can get in and who is in already, not who was there too long, nor who was taken out | | unit, with CRM for Known Contacts |
 
 ## Opt-out and blacklist
 
@@ -146,6 +149,8 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | O15 | Recipient | Opens an old mail to a lead in the browser, unsubscribes and says why, after CRM was uninstalled | Page not found; the opt-out counts, the reason is on the address in the blacklist | | unit |
 | O16 | Recipient | Confirms with pictures off | Counts as opened and clicked: no reminder for not opened, not clicked or not confirmed | must | unit |
 | O17 | Recipient | Does not confirm; a mail filter opens the link | Gets what comes after Not confirmed | must | unit |
+| O18 | Recipient | Has two mails with the button, the reminder too, and confirms by the first, by the second or by both | One welcome, that of the mail the button was pressed in first; no other reminder, nothing for who did not confirm; also after Retry and Update Participants | must | unit |
+| O19 | Recipient | Presses the button in two mails at the same moment | One of them counts | must | unit |
 
 ## Mails
 
@@ -179,8 +184,9 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | R07 | Email Marketing user | Changes a running campaign whose participants they cannot all read | Refused, with who can | | unit |
 | R08 | Email Marketing user | Uses a filter | Plain values only: user id, company ids, dates | must | unit |
 | R09 | Email Marketing user | Tries filters on somebody else's campaign, or names an administrator as responsible in the form | The number counts only what they may read themselves | must | unit |
-| R10 | Administrator | Makes somebody responsible who cannot read all participants | Refused, with how many |  | unit |
+| R10 | Administrator | Makes somebody responsible who cannot read all participants | Refused, with how many; who is through counts as well, a deleted record does not |  | unit |
 | R11 | Marketer | Starts a campaign whose responsible may not read the records | Refused, with the name of the responsible | | unit |
+| R12 | Marketer | Adds an activity on a date to a campaign with records they may not read, or may not read any more | Refused for who becomes responsible; else planned only for who they may read: no figure tells the date of another | must | unit |
 | R06 | Stranger | Guesses a tracking or unsubscribe address | Changes nothing, page without details | | ✗ unsubscribing and confirming are safe; a click address can be guessed by who has one, as in Odoo itself |
 
 ## The job, errors and large numbers
@@ -198,7 +204,7 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | J09 | Marketer | Opens a campaign with 10,000 participants and 6 activities | Within a few seconds | | browser E27 |
 | J10 | Job | Job was off for three days | Overdue activities run once; an expired one does not | | unit |
 | J11 | Marketer | Retries a selection of failed activities | The job sends them in batches; what may have gone out stays for a decision one by one | must | unit |
-| J12 | Job | The filter of one activity does not work any more | That activity waits and the campaign says why; the others go on | | unit |
+| J12 | Job | The filter of one activity does not work any more | That activity waits and the campaign says why, also when a value in it is empty; the others go on | | unit |
 | J13 | Administrator | Uninstalls the app with mails planned | None of them goes out | must | unit, tools/ci_test.sh |
 
 ## Time

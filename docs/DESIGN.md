@@ -90,7 +90,7 @@ Enterprise.
 19. **Double Opt-in** has a link and a trigger of its own: `/campaign/confirm`, signed for one activity of one
     participant, and a button to press. Opened again it says that it is confirmed. Who has the link can confirm, also when the mail was forwarded. A click does not confirm: the links Odoo tracks can be guessed, and mail
     filters open links.
-20. **An error stays with its cause.** An activity whose filter does not work waits, the others go on. Each job
+20. **An error stays with its cause.** An activity whose filter does not work, or has a value that is not filled in, waits; the others go on. Each job
     and each activity clears its own error only.
 21. **Companies.** With several, a campaign is for the one its maker works in; its pages show that one's logo.
 22. **Uninstalling** ends what is planned: OCA's job would run it. When the app of a campaign's target goes, the campaign
@@ -103,7 +103,8 @@ Enterprise.
     (`mailing.filter`), shared with Email Marketing. Of the OCA's saved filters, which are linked, campaigns keep what they have.
 25. **Include Archived** is a condition on Active in the domain of the campaign and its activities, so that everything that
     decides who is in follows. Of two records with the same unique value the one that is not archived gets in.
-    Matching Records is one number: who fits the Applied Filter now, by the rules of the engine. The list behind a
+    Matching Records is one number: who fits the Applied Filter now, by the rules of the engine, and is in the campaign or can get in
+    (Only New, Known Contacts, opt-outs, once). Who is in counts however they got in, as the engine goes on with them. The list behind a
     number has what the one who clicks may read, so it can be shorter.
 26. **Sending hours** hold what goes to the recipient, by the clock of decision 10. An activity keeps the date it is due
     on and the job leaves it alone until the hours begin, so other hours count from the next run. An expiry counts from
@@ -129,9 +130,15 @@ Enterprise.
 31. **The number at a filter in the flow** is of who clicks, not of the campaign's responsible: it opens a list.
 32. **The figures of a campaign** are of all its participants, also for who may not read their records: 0 would not be true.
     The list behind a figure has only what the user may read, so it can be shorter. A number that depends on a filter
-    somebody can write stays with their own rights (31).
+    somebody can write stays with their own rights (31). A date is read with the rights of the campaign's responsible, also for
+    planning: otherwise the number planned or left out would tell it. So the responsible has to read all participants whose
+    record is there, also those who are through, and Update Participants is for records they may read.
 33. **Confirming** is opening and clicking as well, as Odoo counts a click on a link. Not confirmed is a trigger only after
     a mail with the confirm link; without that link such a campaign does not start, because everybody would get what follows.
+    A participant confirms once, whichever mail has the button: that ends every Not confirmed of the participant, and starts only
+    what follows that mail.
+34. **A value that is not filled in** is refused wherever a running campaign gets its filter from, an OCA saved filter
+    included. If it is there anyway nobody gets in. "Not equal to" nothing is a value: Odoo reads it as "is set".
 
 ## Coming from Enterprise
 
