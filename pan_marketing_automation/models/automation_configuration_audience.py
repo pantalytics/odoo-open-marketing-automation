@@ -159,6 +159,30 @@ class AutomationConfiguration(models.Model):
             domain &= Domain("create_date", ">=", start)
         return domain
 
+    def _pan_matching_domain(self, env):
+        """The records in the campaign, whoever joined how, and those that can get in: a
+        record gets in once."""
+        self.env["automation.record"].flush_model()
+
+        def participant(exists, condition=SQL()):
+            return Domain.custom(
+                to_sql=lambda model, alias, query: SQL(
+                    "%s (SELECT 1 FROM automation_record p WHERE p.res_id = %s"
+                    " AND p.model = %s AND p.configuration_id = %s"
+                    " AND p.is_test IS NOT TRUE %s)",
+                    exists,
+                    SQL.identifier(alias, "id"),
+                    model._name,
+                    self._origin.id or 0,
+                    condition,
+                )
+            )
+
+        can_join = self._pan_domain(env, joining=True) & participant(SQL("NOT EXISTS"))
+        return can_join | participant(
+            SQL("EXISTS"), SQL("AND p.pan_end_reason IS NULL")
+        )
+
     @staticmethod
     def _pan_known_contact_sql(model, alias, query):
         """A contact made for the lead, or later when it was converted, is a new one. A
@@ -393,6 +417,7 @@ class AutomationConfiguration(models.Model):
             " FROM automation_record_step had WHERE had.record_id = r.id"
             " AND had.configuration_step_id = %s)",
             self.id,
+            self._pan_readable_sql(SQL("r.res_id")),
             step.id,
         )
         if not step.parent_id:
@@ -417,7 +442,6 @@ class AutomationConfiguration(models.Model):
         for campaign in self:
             campaign.pan_outdated_count = 0
             parts = [
-            self._pan_readable_sql(SQL("r.res_id")),
                 campaign._origin._pan_outdated_sql(step)
                 for step in campaign._origin.sudo().automation_step_ids
             ]

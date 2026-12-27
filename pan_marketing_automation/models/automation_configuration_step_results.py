@@ -79,6 +79,10 @@ class AutomationConfigurationStep(models.Model):
         "configuration_id.filter_id",
         "configuration_id.pan_include_archived",
         "configuration_id.pan_mailing_list_ids",
+        "configuration_id.pan_all_contacts",
+        "configuration_id.pan_only_new",
+        "configuration_id.pan_known_contact",
+        "configuration_id.company_id",
     )
     @api.depends_context("uid")
     def _compute_pan_matching_count(self):
@@ -96,18 +100,16 @@ class AutomationConfigurationStep(models.Model):
                 _logger.info("No count for activity %s: %s", step.id, error)
 
     def _pan_matching_domain(self, env):
-        """Whom this activity is for, without who opted out of the campaign's lists: they
-        do not get in."""
+        """Whom this activity is for: of who fits, those who are in the campaign, and
+        those who can get in by the rules of Records to Add."""
         self.ensure_one()
         first = self
         while first.apply_parent_domain and first.parent_id:
             first = first.parent_id
         domain = self._pan_domain(env)
-        lists = self.configuration_id.sudo().pan_mailing_list_ids
-        if not lists or not first.apply_parent_domain:
+        if not first.apply_parent_domain:
             return domain
-        member = Domain("list_id", "in", lists.ids) & Domain("opt_out", "=", False)
-        return domain & Domain("subscription_ids", "any", member)
+        return domain & self.configuration_id._pan_matching_domain(env)
 
     def action_pan_view_matching(self):
         """The records that Matching Records counts."""

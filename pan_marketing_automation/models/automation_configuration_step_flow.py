@@ -132,11 +132,6 @@ class AutomationConfigurationStep(models.Model):
         self.check_access("read")
         self.env[self.configuration_id.model].check_access("read")
         Model, domain = self._pan_flow_matching()
-        return {
-            "type": "ir.actions.act_window",
-            "name": self.env._("Matching Records"),
-            "res_model": Model._name,
-            "view_mode": "list,form",
-            "domain": list(domain),
-            "context": {"create": False},
-        }
+        return self.configuration_id._pan_view_records(
+            self.env._("Matching Records"), lambda: Model.search(domain).ids
+        )

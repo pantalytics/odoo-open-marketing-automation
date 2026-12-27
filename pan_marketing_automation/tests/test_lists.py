@@ -82,6 +82,37 @@ class TestLists(CampaignCommon):
         found = self.env[shown["res_model"]].with_context(**shown["context"])
         self.assertEqual(found.search(shown["domain"]), members)
 
+    def test_matching_records_with_only_new(self):
+        """Who is on the list for long never gets in, but who is in stays."""
+        self.set_date(self.make_members(self.news).subscription_ids, days=-3)
+        campaign = self.on_lists(self.news, pan_only_new=True)
+        first = self.add_step(
+            campaign, "Add", step_type="list", pan_list_id=self.offers.id
+        )
+
+        def matching():
+            self.env.flush_all()
+            first.invalidate_recordset(["pan_matching_count"])
+            count = first.pan_matching_count
+            self.assertEqual(first.pan_get_flow_filter()["count"], count)
+            shown = first.action_pan_view_flow_matching()
+            found = self.env[shown["res_model"]].with_context(**shown["context"])
+            self.assertEqual(found.search_count(shown["domain"]), count)
+            return count
+
+        self.assertEqual((campaign.pan_audience_count, matching()), (0, 0))
+        campaign.pan_only_new = False
+        self.assertEqual((campaign.pan_audience_count, matching()), (3, 3))
+        self.go(campaign)
+        campaign.pan_only_new = True
+        self.assertEqual(matching(), 3, "They are in")
+        late, new = self.make_members(self.news, 2, start=5)
+        self.set_date(late.subscription_ids, days=-1)
+        self.set_date(new.subscription_ids, hours=1)
+        self.assertEqual((campaign.pan_audience_count, matching()), (1, 4))
+        self.activities(first)[0].record_id.action_pan_remove()
+        self.assertEqual(matching(), 3, "Taken out, and does not get in again")
+
     def test_only_new_goes_by_the_subscription(self):
         """Also for a contact that is there for long, and from the first Start."""
         old, known = self.make_members([], 2)

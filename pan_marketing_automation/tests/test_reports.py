@@ -191,8 +191,10 @@ class TestReports(CampaignCommon):
         self.env.flush_all()
         self.assertEqual(step.pan_get_flow_filter()["count"], 3)
         self.assertEqual(step.pan_matching_count, 3)
-        domain = step.action_pan_view_flow_matching()["domain"]
-        self.assertEqual(self.env["res.partner"].search_count(domain), 3)
+        action = step.action_pan_view_flow_matching()
+        Partner = self.env["res.partner"].with_context(**action["context"])
+        domain = action["domain"]
+        self.assertEqual(Partner.search_count(domain), 3)
         campaign.pan_include_archived = False
         self.assertEqual(step.pan_get_flow_filter()["count"], 2)
 
