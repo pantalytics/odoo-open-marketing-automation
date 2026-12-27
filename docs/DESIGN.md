@@ -97,6 +97,12 @@ Enterprise.
     stops and stays, with its figures; its participants count as deleted. It keeps the name of the model only, so that the app can be installed again.
     Without this app (uninstalled before it or in one go) such a campaign goes with its model, as Odoo's own mailings do.
 23. From docs/GAPS.md every "yes" is in, every "no" is out. Proposals 1 to 13 there are decided as proposed.
+24. **The graph per activity** shows 90 days up to the last one something happened on, so an ended campaign keeps
+    its graph. When there is more before it, it says since when. Success is the figure Sent or Done, rejected is Failed
+    plus Left Out, on the day it was processed. All graphs of a campaign come in one request, after the flow is on the screen.
+25. **The columns of the campaigns** are a field that is not stored (`pan_stage`), read from the state: both ways of running
+    are Running, and what writes the state in SQL (a copy for testing) cannot leave them behind.
+26. **The number at a filter in the flow** is of who clicks, not of the campaign's responsible: it opens a list.
 
 ## Rules
 

@@ -19,8 +19,8 @@ not cover, and choices docs/SCENARIOS.md ran into. A proposal: the lead decides.
 | Run each activity of a test by hand, children shown after the parent | yes | Nobody waits three days to see whether the reminder works. |
 | Make a new contact from the test window | no | Picking an existing one is enough. |
 | Count of matching records at the audience and at each activity | yes | It is the last check before a mail goes to the wrong 5000 people. |
-| Graph per activity over time | no | The figures answer the question; OCA has one of two weeks. |
-| Report on activities over all campaigns, and one on participants | yes | "What did this customer get from us" goes over all campaigns; lists with filters are enough, charts are not needed. |
+| Graph per activity over time | yes, later | At first no: the figures answer the question. In since, see DESIGN.md 24. |
+| Report on activities over all campaigns, and one on participants | yes | "What did this customer get from us" goes over all campaigns; lists with filters first, since then with a chart as well. |
 | Link clicks per campaign | yes | It says what people want; Odoo's link tracker has it once the campaign is on the link. |
 | Double opt-in starter campaign | yes | Shows that somebody with access to that mailbox pressed the button, and when. Who signed up, and for what, it does not show. |
 | Starters: welcome, commercial prospection, tag who clicks, hot leads, calls | yes | An empty screen is where a first campaign ends; three or four good ones are enough. |

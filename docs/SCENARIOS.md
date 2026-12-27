@@ -186,6 +186,14 @@ marked `*` are a choice DESIGN.md does not make; they are listed in docs/GAPS.md
 | V03 | Marketer | Asks why somebody did not get the mail | A reason in words: filter, opt-out, no address, expired, error | must | unit |
 | V04 | Marketer | Mail is cleaned up by Odoo after months | Figures stay | | unit |
 | V05 | Marketer | Asks why somebody ended without a mail | Ended Because gives the reason of the first mail |  | unit |
+| V06 | Marketer | Looks at an activity that ran | A line per day for success and one for rejected; they add up to the figures below, in the user's time zone, without tests | | unit, browser E32 |
+| V07 | Marketer | Looks at a campaign of more than 90 days | The last 90 days, with "Since" and the first of them | | unit |
+| V08 | Marketer | Clicks on Filter at an activity | The conditions in words and how many records fit; the number opens them | | unit, browser E32 |
+| V09 | Marketer who may not read all records | Does the same in somebody else's campaign | The number and the list have only what they may read | must | unit |
+| V10 | Marketer | Opens Campaigns | Columns New, Running, Stopped, also when empty; nothing to drag; without campaigns the starters | | unit, browser E33 |
+| V11 | Marketer | Opens Participants, Activities or Link Clicks under Reporting | A pie by status, bars by activity and status, bars by link and campaign; list and pivot one click away | | unit, browser E34 |
+| V12 | Marketer | Looks at Link Clicks | Every click counts, also from an email template; tests and campaigns of another company do not | must | unit |
+| V13 | Marketer | Clicks on Templates in a campaign | Its mails and texts only, each with its editor; none can be made, copied, archived or sent from that list | must | unit, browser E34 |
 
 ## Copy, install, removal, coming from Enterprise
 

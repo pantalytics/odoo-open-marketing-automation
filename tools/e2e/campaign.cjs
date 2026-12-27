@@ -352,6 +352,65 @@ module.exports = async function campaign() {
         await shown(".o_group_header, .o_data_row");
         return (clicked.startsWith("1") && called === 1 && clean()) || `${clicked}, ${called} to-dos`;
     });
+    await check("E32", "the graph agrees with the figures; Filter says who fits, and the number opens them", async () => {
+        await openCampaign(id);
+        const card = row("Invitation");
+        await card.locator("canvas").waitFor();
+        const success = await card.locator("[data-line=success] b").innerText();
+        const sent = parseInt(await card.locator("[data-result=sent]").innerText(), 10);
+        const rows = await page.locator(".o_pan_flow_row").evaluateAll((all) => all.map((one) => +one.dataset.id));
+        const step = rows[0];
+        const [had] = await admin.call(STEP, "read", [[step], ["domain"]]);
+        await admin.call(STEP, "write", [[step], {domain: `[("name", "ilike", "Anna ${RUN}")]`}]);
+        await openCampaign(id);
+        await page.locator(".o_pan_flow_filter").first().click();
+        await shown(".o_pan_flow_matching");
+        const words = await page.locator(".o_pan_flow_conditions").first().innerText();
+        await page.locator(".o_pan_flow_matching").first().click();
+        await shown(".o_list_view");
+        await u.settle();
+        const lines = await page.locator(".o_data_row").count();
+        await admin.call(STEP, "write", [[step], {domain: had.domain}]);
+        const said = `graph ${success}, sent ${sent}; ${words}; ${lines} lines`;
+        const good = +success === sent && words.includes(`Name contains Anna ${RUN}`) && /\b1 record/.test(words) && lines === 1;
+        return (good && clean()) || said;
+    });
+    await check("E33", "the campaigns are in columns New, Running, Stopped; without campaigns the starters show", async () => {
+        await u.go("odoo/marketing-campaigns");
+        const columns = await page.locator(".o_kanban_group .o_column_title").allInnerTexts();
+        const names = columns.map((name) => name.split(/[\n(]/)[0].trim()).join();
+        await page.locator(".o_searchview_input").pressSequentially(`Nothing ${RUN}`);
+        await page.keyboard.press("Enter");
+        await page.locator(".o_pan_starter").first().click({trial: true});
+        const empty = await page.locator(".o_kanban_group").count();
+        return (names === "New,Running,Stopped" && empty === 3 && clean()) || `${columns}, ${empty} when empty`;
+    });
+    await check("E34", "the reports open with their chart; Templates lists the mails, not to be made, archived or sent there", async () => {
+        const wrong = [];
+        for (const name of ["automation_record_action", "automation_record_step_action", "link_tracker_click_action"]) {
+            await u.go(`odoo/action-pan_marketing_automation.${name}`);
+            await shown(".o_graph_renderer canvas");
+            (await page.locator(".o_switch_view.o_list").count()) || wrong.push(`${name} has no list`);
+        }
+        await openCampaign(id);
+        await page.locator("button[name=action_pan_view_templates]").click();
+        await shown(".o_list_view .o_data_row");
+        (await page.locator(".o_list_button_add").isVisible()) && wrong.push("New");
+        await u.settle();
+        await page.locator(".o_data_row .o_list_record_selector input").first().click();
+        await shown(".o_selection_box");
+        // Only who may export has something to choose here.
+        (await page.locator(".o_cp_action_menus .dropdown-toggle").count()) && wrong.push("Actions");
+        await openCampaign(id);
+        await page.locator("button[name=action_pan_view_templates]").click();
+        await page.locator(".o_data_row .o_data_cell[name=subject]").first().click();
+        await shown(".o_form_view .o_field_widget[name=subject]");
+        for (const name of ["action_launch", "action_schedule"]) {
+            (await page.locator(`button[name=${name}]`).isVisible()) && wrong.push(name);
+        }
+        (await page.locator(".o_form_button_create").isVisible()) && wrong.push("New on the mail");
+        return wrong.join() || clean();
+    });
     await check("E24", "a participant is found by name, with what it had and when", async () => {
         await openCampaign(id);
         await page.locator("button[name=action_pan_view_participants]").first().click();
@@ -589,6 +648,7 @@ module.exports = async function campaign() {
         const slow = [];
         for (const [what, path, selector] of [
             ["campaign", `marketing-campaigns/${big}`, ".o_pan_flow_row:nth-child(6)"],
+            ["graphs of it", `marketing-campaigns/${big}`, ".o_pan_flow_row:nth-child(6) .o_pan_flow_graph canvas"],
             ["campaigns", "marketing-campaigns", ".o_kanban_record"],
         ]) {
             const start = Date.now();
