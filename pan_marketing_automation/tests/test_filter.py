@@ -98,7 +98,7 @@ class TestFilter(CampaignCommon):
         third = self.add_mailing(campaign, "Third", second, trigger_interval=1)
         self.assertEqual(second.pan_matching_count, 3)
         self.assertEqual(campaign._pan_audience_text(), "3 (Include Archived)")
-        self.assertEqual(campaign._pan_now_text(), "First: 3")
+        self.assertEqual(campaign._pan_now_texts()[0], "First: 3")
         self.go(campaign)
         self.assertEqual(
             self.sent_to(), sorted(self.contacts.mapped("email_formatted"))
