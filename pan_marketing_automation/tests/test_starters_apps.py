@@ -433,7 +433,8 @@ class TestStartersApps(CampaignCommon):
         self.assertEqual(self.ours(), [])
         self.work(days=28, hours=1)
         self.assertEqual(self.ours(), [once.email_formatted])
-        self.assertIn(once.name, self._mails[0]["body"])
+        mine = [mail for mail in self._mails if mail["email_to"] == self.ours()]
+        self.assertIn(once.name, mine[0]["body"])
         self.work(days=60)
         self.assertEqual(self.ours(), [], "Who came back is no first order again")
 
