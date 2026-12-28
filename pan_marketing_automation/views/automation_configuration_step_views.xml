@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="automation_configuration_step_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.step.form.pan</field>
+        <field name="model">automation.configuration.step</field>
+        <field name="inherit_id" eval="False" />
+        <field name="mode">primary</field>
+        <field name="priority">5</field>
+        <field name="arch" type="xml">
+            <form string="Activity" js_class="pan_activity_form">
+                <sheet>
+                    <field name="configuration_id" invisible="1" />
+                    <field name="model" invisible="1" />
+                    <field name="pan_target_problem" invisible="1" />
+                    <field name="model_id" invisible="1" />
+                    <field name="trigger_interval" invisible="1" />
+                    <field name="pan_trigger_choices" invisible="1" />
+                    <field name="pan_type_choices" invisible="1" />
+                    <field name="pan_tag_model_id" invisible="1" />
+                    <group>
+                        <group name="what">
+                            <field name="name" placeholder="e.g. Reminder" />
+                            <field name="step_type" widget="filterable_selection" options="{'whitelist_fname': 'pan_type_choices'}" />
+                            <label for="pan_mailing_id" string="Content" invisible="step_type != 'mailing'" />
+                            <div name="mailing" class="d-flex flex-wrap align-items-center gap-2" invisible="step_type != 'mailing'">
+                                <field name="pan_mailing_id" readonly="1" options="{'no_open': True}" class="w-auto" invisible="not pan_mailing_id" />
+                                <button name="action_pan_edit_mailing" type="object" string="Create" class="btn-secondary btn-sm" invisible="pan_mailing_id" />
+                                <button name="action_pan_edit_mailing" type="object" string="Edit" class="btn-secondary btn-sm" invisible="not pan_mailing_id" />
+                            </div>
+                            <field name="mail_template_id" invisible="step_type != 'mail'" required="step_type == 'mail'" context="{'default_model_id': model_id}" />
+                            <field name="mail_author_id" invisible="step_type != 'mail'" options="{'no_create': True}" />
+                            <field name="server_action_id" groups="base.group_system" invisible="step_type != 'action'" required="step_type == 'action'" context="{'default_model_id': model_id}" />
+                            <field name="server_action_id" groups="!base.group_system" invisible="step_type != 'action'" required="step_type == 'action'" options="{'no_create': True, 'no_open': True}" placeholder="Made by an administrator" />
+                            <field name="pan_tag_ref" invisible="step_type != 'tag'" required="step_type == 'tag'" options="{'model_field': 'pan_tag_model_id', 'no_open': True}" />
+                            <field name="pan_list_id" invisible="step_type != 'list'" required="step_type == 'list'" options="{'no_open': True}" />
+                            <field name="pan_list_id" invisible="step_type != 'list_remove'" placeholder="Lists of the campaign" options="{'no_create': True, 'no_open': True}" />
+                            <field name="activity_type_id" invisible="step_type != 'activity'" required="step_type == 'activity'" options="{'no_create': True, 'no_open': True}" />
+                            <field name="activity_summary" invisible="step_type != 'activity'" />
+                            <label for="activity_date_deadline_range" invisible="step_type != 'activity'" />
+                            <div class="d-flex gap-2" invisible="step_type != 'activity'">
+                                <field name="activity_date_deadline_range" class="o_pan_number" />
+                                <field name="activity_date_deadline_range_type" nolabel="1" />
+                            </div>
+                            <field name="activity_user_type" invisible="step_type != 'activity'" required="step_type == 'activity'" />
+                            <field name="activity_user_id" invisible="step_type != 'activity' or activity_user_type != 'specific'" required="step_type == 'activity' and activity_user_type == 'specific'" widget="many2one_avatar_user" domain="[('share', '=', False)]" />
+                            <field name="activity_user_field_id" invisible="step_type != 'activity' or activity_user_type != 'generic'" required="step_type == 'activity' and activity_user_type == 'generic'" domain="[('model_id', '=', model_id), ('relation', '=', 'res.users')]" options="{'no_create': True, 'no_open': True}" />
+                            <field name="activity_note" invisible="step_type != 'activity'" />
+                        </group>
+                        <group name="when">
+                            <field name="trigger_type" widget="filterable_selection" options="{'whitelist_fname': 'pan_trigger_choices'}" />
+                            <field name="parent_id" invisible="trigger_type == 'start'" required="trigger_type != 'start'" domain="[('configuration_id', '=', configuration_id), '!', ('id', 'child_of', id)]" options="{'no_create': True, 'no_open': True}" />
+                            <field name="trigger_date_kind" />
+                            <label for="pan_delay" />
+                            <div class="d-flex gap-2">
+                                <field name="pan_delay" class="o_pan_number" />
+                                <field name="trigger_interval_type" nolabel="1" />
+                                <field name="pan_delay_side" nolabel="1" invisible="trigger_date_kind != 'date'" required="trigger_date_kind == 'date'" />
+                            </div>
+                            <field name="trigger_date_field_id" invisible="trigger_date_kind != 'date'" required="trigger_date_kind == 'date'" options="{'no_create': True, 'no_open': True}" />
+                            <label for="expiry" />
+                            <div class="d-flex gap-2">
+                                <field name="expiry" />
+                                <field name="expiry_interval" class="o_pan_number" invisible="not expiry" />
+                                <field name="expiry_interval_type" nolabel="1" invisible="not expiry" />
+                            </div>
+                        </group>
+                        <group name="filter" colspan="2">
+                            <field name="domain" string="Filter" widget="pan_domain" class="o_pan_domain" invisible="pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                            <field name="pan_applied_domain" widget="pan_domain" class="o_pan_domain" readonly="1" invisible="not pan_applied_domain or pan_target_problem" options="{'foldable': True, 'model': 'model'}" />
+                            <label for="pan_matching_count" />
+                            <button name="action_pan_view_matching" type="object" class="o_pan_count btn btn-link p-0 text-start"><field name="pan_matching_count" /></button>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="ir_actions_server_view_form" model="ir.ui.view">
+        <field name="name">ir.actions.server.form.pan</field>
+        <field name="model">ir.actions.server</field>
+        <field name="inherit_id" ref="base.view_server_action_form" />
+        <field name="arch" type="xml">
+            <field name="group_ids" position="after">
+                <field name="pan_in_campaigns" />
+            </field>
+        </field>
+    </record>
+</odoo>

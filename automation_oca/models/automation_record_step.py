@@ -1,14 +1,13 @@
 # Copyright 2024 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 import json
-import threading
 import traceback
 from io import StringIO
 
 import werkzeug.urls
 from dateutil.relativedelta import relativedelta
 
-from odoo import _, api, fields, models, tools
+from odoo import api, fields, models, modules, tools
 from odoo.exceptions import ValidationError
 from odoo.tools.safe_eval import safe_eval
 
@@ -214,12 +213,12 @@ class AutomationRecordStep(models.Model):
             user = record[self.configuration_step_id.activity_user_field_id.name]
         if user:
             vals["user_id"] = user.id
-        record.activity_schedule(**vals)
+        with self.env.cr.savepoint():
+            record.activity_schedule(**vals)
         return True
 
     def _run_mail(self):
         composer_values = {
-            "record_name": False,
             "model": self.record_id.model,
             "composition_mode": "mass_mail",
             "template_id": self.configuration_step_id.mail_template_id.id,
@@ -231,18 +230,26 @@ class AutomationRecordStep(models.Model):
                 self.configuration_step_id.mail_author_id.email_formatted
             )
         res_ids = [self.record_id.res_id]
-        composer = (
-            self.env["mail.compose.message"]
-            .with_context(active_ids=res_ids)
-            .create(composer_values)
+        mails = self.env["mail.mail"]
+        with self.env.cr.savepoint():
+            composer = (
+                self.env["mail.compose.message"]
+                .with_context(active_ids=res_ids)
+                .create({**composer_values, "force_send": False})
+            )
+            extra_context = self._run_mail_context()
+            composer = composer.with_context(active_ids=res_ids, **extra_context)
+            if not self.is_test:
+                # We just abort the sending, but we want to check how the
+                # generation works
+                mails, _messages = composer._action_send_mail()
+        now = fields.Datetime.now()
+        to_send = mails.filtered(
+            lambda mail: not mail.scheduled_date or mail.scheduled_date <= now
         )
-        extra_context = self._run_mail_context()
-        composer = composer.with_context(active_ids=res_ids, **extra_context)
-        # auto-commit except in testing mode
-        auto_commit = not getattr(threading.current_thread(), "testing", False)
-        if not self.is_test:
-            # We just abort the sending, but we want to check how the generation works
-            composer._action_send_mail(auto_commit=auto_commit)
+        if to_send:
+            # Out of the savepoint: it commits, except in testing mode
+            to_send.send(auto_commit=not modules.module.current_test)
         self.mail_status = "sent"
         return True
 
@@ -262,23 +269,16 @@ class AutomationRecordStep(models.Model):
         context = {}
         if self.configuration_step_id.server_context:
             context.update(json.loads(self.configuration_step_id.server_context))
-        self.configuration_step_id.server_action_id.with_context(
-            **context,
-            active_model=self.record_id.model,
-            active_ids=[self.record_id.res_id],
-        ).run()
+        with self.env.cr.savepoint():
+            self.configuration_step_id.server_action_id.with_context(
+                **context,
+                active_model=self.record_id.model,
+                active_id=self.record_id.res_id,
+                active_ids=[self.record_id.res_id],
+            ).run()
         return True
 
     def _cron_automation_steps(self):
-        childs = self.browse()
-        for activity in self.search(
-            [
-                ("state", "=", "scheduled"),
-                ("scheduled_date", "<=", fields.Datetime.now()),
-            ]
-        ):
-            childs |= activity.run(trigger_activity=False)
-        childs._trigger_activities()
         self.search(
             [
                 ("state", "=", "scheduled"),
@@ -286,6 +286,18 @@ class AutomationRecordStep(models.Model):
                 ("expiry_date", "<=", fields.Datetime.now()),
             ]
         )._expiry()
+        childs = self.browse()
+        for activity in self.search(
+            [
+                ("state", "=", "scheduled"),
+                ("scheduled_date", "<=", fields.Datetime.now()),
+                "|",
+                ("is_test", "=", True),
+                ("configuration_id.state", "in", ["periodic", "ondemand"]),
+            ]
+        ):
+            childs |= activity.run(trigger_activity=False)
+        childs._trigger_activities()
 
     def _trigger_activities(self):
         # Creates a cron trigger.
@@ -335,7 +347,7 @@ class AutomationRecordStep(models.Model):
         )
         if domain and not self.record_id.resource_ref.filtered_domain(domain):
             raise ValidationError(
-                _(
+                self.env._(
                     "The record does not fulfill the expected domain:\n%(domain)s",
                     domain=self.configuration_step_id.activity_verification_domain_error,
                 )
@@ -421,7 +433,7 @@ class AutomationRecordStep(models.Model):
             return [
                 {
                     "icon": "fa fa-clock-o",
-                    "name": _("Activity Done"),
+                    "name": self.env._("Activity Done"),
                     "done": bool(self.activity_done_on),
                     "color": "text-success",
                 }
@@ -430,13 +442,13 @@ class AutomationRecordStep(models.Model):
             return [
                 {
                     "icon": "fa fa-envelope",
-                    "name": _("Sent"),
+                    "name": self.env._("Sent"),
                     "done": bool(self.mail_status and self.mail_status != "bounce"),
                     "color": "text-success",
                 },
                 {
                     "icon": "fa fa-envelope-open-o",
-                    "name": _("Opened"),
+                    "name": self.env._("Opened"),
                     "done": bool(
                         self.mail_status and self.mail_status in ["reply", "open"]
                     ),
@@ -444,19 +456,19 @@ class AutomationRecordStep(models.Model):
                 },
                 {
                     "icon": "fa fa-hand-pointer-o",
-                    "name": _("Clicked"),
+                    "name": self.env._("Clicked"),
                     "done": bool(self.mail_status and self.mail_clicked_on),
                     "color": "text-success",
                 },
                 {
                     "icon": "fa fa-reply",
-                    "name": _("Replied"),
+                    "name": self.env._("Replied"),
                     "done": bool(self.mail_status and self.mail_status == "reply"),
                     "color": "text-success",
                 },
                 {
                     "icon": "fa fa-exclamation-circle",
-                    "name": _("Bounced"),
+                    "name": self.env._("Bounced"),
                     "done": bool(self.mail_status and self.mail_status == "bounce"),
                     "color": "text-danger",
                 },
@@ -469,7 +481,7 @@ class AutomationRecordStep(models.Model):
         """
         if self.state not in ["error", "rejected", "expired", "cancel"]:
             raise ValidationError(
-                _(
+                self.env._(
                     "You can only retry a record step in a rejected, "
                     "expired, cancelled or error state."
                 )

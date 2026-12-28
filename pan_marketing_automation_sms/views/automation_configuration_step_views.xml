@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="automation_configuration_step_view_form" model="ir.ui.view">
+        <field name="name">automation.configuration.step.form.pan.sms</field>
+        <field name="model">automation.configuration.step</field>
+        <field name="inherit_id" ref="pan_marketing_automation.automation_configuration_step_view_form" />
+        <field name="arch" type="xml">
+            <xpath expr="//label[@for='pan_mailing_id']" position="attributes">
+                <attribute name="invisible">step_type not in ('mailing', 'sms')</attribute>
+            </xpath>
+            <xpath expr="//div[@name='mailing']" position="attributes">
+                <attribute name="invisible">step_type not in ('mailing', 'sms')</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>

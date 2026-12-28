@@ -1,0 +1,160 @@
+.o_field_widget.o_field_pan_campaign_flow,
+.o_field_widget.o_field_pan_participant_flow {
+    display: block;
+    width: 100%;
+}
+
+.o_pan_flow {
+    --pan-step: 2.5rem;
+    max-width: 48rem;
+
+    @include media-breakpoint-down(md) {
+        --pan-step: 0.75rem;
+    }
+
+    .o_pan_flow_row {
+        margin-left: calc(var(--pan-depth) * var(--pan-step));
+        margin-bottom: map-get($spacers, 3);
+    }
+
+    .o_pan_flow_child {
+        border-left: 2px solid $border-color;
+        padding-left: map-get($spacers, 2);
+    }
+
+    .o_pan_flow_when {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 map-get($spacers, 3);
+        font-size: $font-size-sm;
+        margin-bottom: map-get($spacers, 1);
+    }
+
+    .o_pan_flow_card {
+        border: 1px solid $border-color;
+        border-radius: $border-radius;
+        background: $o-view-background-color;
+        overflow: hidden;
+    }
+
+    .o_pan_flow_icon {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        width: 2rem;
+        height: 2rem;
+        border-radius: $border-radius;
+        background: $o-action;
+        color: $white;
+    }
+
+    .o_pan_flow_results {
+        display: flex;
+        flex-wrap: wrap;
+        border-top: 1px solid $border-color;
+    }
+
+    .o_pan_flow_result {
+        flex: 1 0 4rem;
+        padding-left: 0 !important; // buttons are wider on a phone
+        padding-right: 0 !important;
+        border-radius: 0;
+        text-align: center;
+    }
+
+    .o_pan_flow_next {
+        border-radius: 0;
+    }
+}
+
+.o_form_view .o_field_widget.o_pan_number {
+    flex: none;
+    width: 4rem !important; // a field takes the whole line on a phone
+}
+
+// The number below it counts what the audience and the activities before leave.
+.o_pan_domain .o_domain_show_selection_button,
+.o_pan_domain .o_field_domain_panel > .oi-arrow-right {
+    display: none;
+}
+
+// "is equal to" and "is not equal to" in full. On a phone the value has its own line.
+.o_pan_domain .o_tree_editor_condition {
+    > .o_tree_editor_editor:nth-child(2) {
+        flex: 0 0 10.5rem;
+        width: auto;
+        max-width: none;
+    }
+
+    @include media-breakpoint-down(md) {
+        flex-wrap: wrap;
+
+        > .o_tree_editor_editor:nth-child(3) {
+            flex: 0 0 100%;
+        }
+    }
+}
+
+.o_pan_starter_group + .o_pan_starter_group {
+    margin-top: map-get($spacers, 4);
+}
+
+.o_pan_starters {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    gap: map-get($spacers, 3);
+
+    @include media-breakpoint-down(md) {
+        grid-template-columns: 1fr;
+        gap: map-get($spacers, 2);
+    }
+
+    .o_pan_starter {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: map-get($spacers, 1);
+        white-space: normal;
+
+        // One line per campaign on a phone: the icon with its two texts beside it.
+        @include media-breakpoint-down(md) {
+            display: grid;
+            grid-template-columns: auto 1fr;
+            justify-items: start;
+            gap: 0 map-get($spacers, 3);
+            padding: map-get($spacers, 2) map-get($spacers, 3) !important;
+            text-align: start;
+
+            > .fa {
+                grid-row: span 2;
+                align-self: center;
+            }
+        }
+    }
+}
+
+.o_pan_nocontent .o_nocontent_help {
+    max-width: 62rem;
+    width: 100%;
+}
+
+// A number that opens its records: no wider than a number.
+.o_form_view .o_pan_count {
+    width: fit-content;
+
+    .o_field_widget {
+        margin: 0;
+        cursor: pointer;
+    }
+}
+
+@include media-breakpoint-down(md) {
+    // Below the names of the columns, and all of it in reach on a low screen.
+    .o_pan_nocontent {
+        align-items: flex-start !important;
+        padding-top: 3rem;
+        overflow-y: auto;
+        pointer-events: auto !important;
+    }
+}

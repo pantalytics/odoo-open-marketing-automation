@@ -77,10 +77,12 @@ test("Check Activity Sort", async () => {
     });
     expect(`[name="step_ids"]`).toHaveCount(1);
 
-    expect(`[name="step_ids"] .o_kanban_record:not(.o_kanban_ghost)`).toHaveCount(3);
+    expect(
+        `[name="step_ids"] .o_kanban_record:not(.o_kanban_ghost):not(.o-kanban-button-new)`
+    ).toHaveCount(3);
     expect(
         queryAllTexts(
-            `[name="step_ids"] .o_kanban_record:not(.o_kanban_ghost) .o_field_id`
+            `[name="step_ids"] .o_kanban_record:not(.o_kanban_ghost):not(.o-kanban-button-new) .o_field_id`
         )
     ).toEqual(["1", "3", "2"]);
 });
@@ -153,4 +155,8 @@ test("Check Activity Click Button", async () => {
     await animationFrame();
     expect(".o_step_form").toHaveCount(1);
     expect(".o_step_form [name='name'] input").toHaveValue("");
+    // Only the new activity opens, not the card the button is on.
+    await animationFrame();
+    await animationFrame();
+    expect(".modal").toHaveCount(1);
 });

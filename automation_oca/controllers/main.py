@@ -53,12 +53,15 @@ class AutomationOCAController(http.Controller):
             tools.hmac(request.env(su=True), "automation_oca", record_id),
         ):
             automation_record_step_id = record_id
-        request.env["link.tracker.click"].sudo().add_click(
-            code,
-            ip=request.httprequest.remote_addr,
-            country_code=country_code,
-            automation_record_step_id=automation_record_step_id,
-        )
+        # Same check as link_tracker: bots and link previews are not clicks
+        is_link_preview = request.httprequest.headers.get("Odoo-Link-Preview")
+        if not is_link_preview and not request.env["ir.http"].is_a_bot():
+            request.env["link.tracker.click"].sudo().add_click(
+                code,
+                ip=request.httprequest.remote_addr,
+                country_code=country_code,
+                automation_record_step_id=automation_record_step_id,
+            )
         redirect_url = request.env["link.tracker"].get_url_from_code(code)
         if not redirect_url:
             raise NotFound()

@@ -4,8 +4,9 @@
 import logging
 from collections import defaultdict
 
-from odoo import _, api, fields, models
+from odoo import api, fields, models
 from odoo.exceptions import AccessError
+from odoo.tools import SQL
 
 _logger = logging.getLogger(__name__)
 
@@ -78,7 +79,7 @@ class AutomationRecord(models.Model):
             if not record.is_orphan_record:
                 record.name = self.env[record.model].browse(record.res_id).display_name
             else:
-                record.name = _("Orphan Record")
+                record.name = self.env._("Orphan Record")
 
     @api.model
     def _search(
@@ -87,14 +88,19 @@ class AutomationRecord(models.Model):
         offset=0,
         limit=None,
         order=None,
+        *,
+        bypass_access=False,
+        **kwargs,
     ):
         query = super()._search(
             domain=domain,
             offset=offset,
             limit=limit,
             order=order,
+            bypass_access=bypass_access,
+            **kwargs,
         )
-        if self.env.is_superuser():
+        if self.env.is_superuser() or bypass_access:
             # restrictions do not apply for the superuser
             return query
 
@@ -106,26 +112,28 @@ class AutomationRecord(models.Model):
         if query.is_empty():
             return query
         orig_ids = list(query)
-        ids = set(orig_ids)
         result = []
         model_data = defaultdict(lambda: defaultdict(set))
-        sub_query = """
-            SELECT id, res_id, model
-            FROM %(table)s
-            WHERE id = ANY (%%(ids)s)
-        """
-        for sub_ids in self._cr.split_for_in_conditions(ids):
-            self._cr.execute(
-                sub_query % {"table": self._table},
-                dict(ids=list(sub_ids)),
+        self.flush_model(["res_id", "model"])
+        rows = self.env.execute_query(
+            SQL(
+                "SELECT id, res_id, model FROM %s WHERE id = ANY (%s)",
+                SQL.identifier(self._table),
+                orig_ids,
             )
-            for eid, res_id, model in self._cr.fetchall():
-                if not model:
-                    result.append(eid)
-                    continue
-                model_data[model][res_id].add(eid)
+        )
+        for eid, res_id, model in rows:
+            if not model:
+                result.append(eid)
+                continue
+            model_data[model][res_id].add(eid)
 
         for model, targets in model_data.items():
+            if model not in self.env:  # its module was uninstalled
+                if self.env.is_system():
+                    for record_ids in targets.values():
+                        result += list(record_ids)
+                continue
             try:
                 self.env[model].check_access("read")
             except AccessError:  # no read access rights
@@ -165,6 +173,7 @@ class AutomationRecord(models.Model):
                 offset=offset + len(orig_ids),
                 limit=limit,
                 order=order,
+                **kwargs,
             )
             extend_ids = list(extend_query)
             result.extend(extend_ids[: limit - len(result)])
@@ -192,6 +201,8 @@ class AutomationRecord(models.Model):
         by_model_rec_ids = defaultdict(set)
         by_model_checker = {}
         for exc_rec in self.sudo():
+            if exc_rec.model not in self.env:  # its module was uninstalled
+                continue
             by_model_rec_ids[exc_rec.model].add(exc_rec.res_id)
             if exc_rec.model not in by_model_checker:
                 by_model_checker[exc_rec.model] = getattr(
@@ -199,7 +210,7 @@ class AutomationRecord(models.Model):
                 )
 
         for model, rec_ids in by_model_rec_ids.items():
-            records = self.env[model].browse(rec_ids).with_user(self._uid)
+            records = self.env[model].browse(rec_ids).with_user(self.env.uid)
             checker = by_model_checker[model]
             for record in records:
                 check_operation = checker(

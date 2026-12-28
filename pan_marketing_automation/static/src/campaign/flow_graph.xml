@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.FlowGraph">
+        <div class="o_pan_flow_graph border-top p-2">
+            <t t-if="lines.length">
+                <div class="o_pan_flow_legend small">
+                    <span t-foreach="lines" t-as="line" t-key="line.key" t-att-data-line="line.key"><i class="o_pan_flow_line" t-attf-style="border-color: {{line.color}}; border-top-style: {{line.dash.length ? 'dashed' : 'solid'}}" aria-hidden="true" /><t t-esc="line.label" /> <b t-esc="line.total" /></span>
+                    <span t-if="since" class="text-muted ms-auto" t-esc="since" />
+                </div>
+                <div class="o_pan_flow_canvas"><canvas t-ref="canvas" role="img" t-att-aria-label="description" /></div>
+            </t>
+        </div>
+    </t>
+</templates>

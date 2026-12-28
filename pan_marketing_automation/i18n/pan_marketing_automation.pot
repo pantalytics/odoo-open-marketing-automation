@@ -1,0 +1,2589 @@
+# Translation of Odoo Server.
+# This file contains the translation of the following modules:
+# 	* pan_marketing_automation
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 15:17+0000\n"
+"PO-Revision-Date: 2026-12-26 15:17+0000\n"
+"Last-Translator: \n"
+"Language-Team: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: \n"
+"Plural-Forms: \n"
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+msgid "\"%s\" is not stored, it cannot keep the participants unique."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "%(count)s to retry, %(left)s not"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%(interval)s after %(date)s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%(interval)s before %(date)s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid ""
+"%(name)s, %(from)s to %(to)s: %(success)s success, %(rejected)s failed or "
+"left out"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "%(user)s cannot read %(count)s participants of %(campaign)s."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid ""
+"%(user)s cannot read %(count)s participants of %(campaign)s. %(responsible)s"
+" or an administrator can change it."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "%(user)s may not work in %(company)s."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "%s (copy)"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%s days"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "%s has no activities."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%s hours"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "%s is no user of Email Marketing."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "%s is not installed any more."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%s months"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/form.js:0
+msgid "%s more records get in."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+msgid "%s runs on the real record, also in a test."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "%s to retry"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "%s weeks"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "1 day"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "1 hour"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "1 month"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "1 week"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A call when a known contact has a new lead"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A discount code for contacts of one year"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+msgid ""
+"A few weeks ago you ordered from us. Thank you! Is there anything else we "
+"can do for you?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "A free catalog, and a call for who looks at it"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid ""
+"A list has no email address. Use Mailing Contact and filter on the list."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A mail a week after a product was bought"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "A mail and a reminder, bounced addresses leave"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "A mail four weeks after a first and only order"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record.py:0
+msgid "A participant cannot be deleted. Take it out of the campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "A running campaign keeps a mailing list. Stop it first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_runs_for_real
+msgid "A test of this activity does it on the real record."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.actions.act_window,name:pan_marketing_automation.automation_record_step_action
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_activities
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_graph
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_pivot
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Activities"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__parent_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__name
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
+msgid "Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__name
+msgid "Activity Name"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__step_type
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__step_type
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Activity Type"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Activity cancelled"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Activity done"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Activity not done"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__activity_type_id
+msgid "Activity to Create"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Add Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Add Next Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Add Participants"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__tag
+msgid "Add Tag"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "Add an activity before you start the campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+msgid "Add an activity before you test the campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Add to Confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__list
+msgid "Add to Mailing List"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__pan_delay_side__after
+msgid "After"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "After %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "After this activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_all_contacts
+msgid "All Contacts"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+msgid "Already done: %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "An activity cannot follow itself."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "An activity follows one of the same campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_change.py:0
+msgid "An activity stays in its campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Anniversary Discount"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Another activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Answer"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_applied_domain
+msgid "Applied Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Archived"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_include_archived
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_test__pan_include_archived
+msgid "Archived records get in too, and stay in."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__activity_user_type
+msgid "Assigned To"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__now
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "At Once"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__now_updated
+msgid "At Once with Update"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_filter
+msgid "Automation Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_configuration_step
+msgid "Automation Steps"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_actions_server__pan_in_campaigns
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_cron__pan_in_campaigns
+msgid "Available in Campaigns"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__pan_delay_side__before
+msgid "Before"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_delay_side
+msgid "Before or After"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Between"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_bounced_count
+msgid "Bounced"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_by_hand
+msgid "By Hand"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "CRM"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Call"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__configuration_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__configuration_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__pan_configuration_id
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_form
+msgid "Campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "Campaign \"%s\" has had participants, so its target cannot change."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid ""
+"Campaign \"%s\" has had participants. Archive it instead: its unsubscribe "
+"links have to go on working."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid "Campaign \"%s\" removes contacts from this mailing list."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__configuration_step_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__pan_record_step_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__pan_automation_step_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__pan_record_step_id
+msgid "Campaign Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__name
+msgid "Campaign Name"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_record
+msgid "Campaign Participant"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_record_step
+msgid "Campaign Participant Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.actions.act_window,name:pan_marketing_automation.automation_configuration_action
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_campaigns
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Campaigns"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead_reminder
+msgid "Can we help you?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Cancel"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+msgid "Cancelled"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "Cancelled by hand"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Catalog"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "Choose a mailing list, or All Contacts."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose a mailing list."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose a mailing list: \"%s\" is not here."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose a server action."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose a tag."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose an activity type."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose an email template."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Choose the date it counts from."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_clicked_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
+msgid "Clicked"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Clicked in our mail"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_results.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__click_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_kanban
+msgid "Clicks"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Come Back"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Commercial Prospection"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__company_id
+msgid "Company"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__record_done_count
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record__state__done
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "Completed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__configuration_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__configuration_id
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_configuration
+msgid "Configuration"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.confirm_page
+msgid "Confirm"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.confirm_page
+msgid "Confirm your email address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_confirmed_on
+msgid "Confirmed On"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__pan_order_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_users__pan_order_count
+msgid "Confirmed Orders"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "Confirmed in another mail"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_res_partner
+msgid "Contact"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Contacts who click get a tag"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Content"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__trigger_date_kind
+msgid "Count From"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/res_partner.py:0
+msgid "Counting orders needs the Sales app."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/res_partner.py:0
+msgid "Counting orders needs the right to see all orders."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Create"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__activity
+msgid "Create Activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Create Content"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Create Repeat Customers"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.actions.act_window,help:pan_marketing_automation.automation_configuration_action
+msgid "Create a campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__create_uid
+msgid "Created by"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__create_date
+msgid "Created on"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__trigger_date_field_id
+msgid "Date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_record_date
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_date_kind__date
+msgid "Date on the Record"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__days
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__days
+msgid "Days"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_delay
+msgid "Delay"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Delete"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+msgid "Delete %(name)s and the activities after it (%(count)s)?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+msgid "Delete %s?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record.py:0
+msgid "Deleted record"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid "Did you see our catalog?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+msgid "Did you see our welcome?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_test_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "Discard"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_filter__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_base_partner_merge_automatic_wizard__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_actions_server__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_model__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_thread__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__display_name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__display_name
+msgid "Display Name"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead_reminder
+msgid ""
+"Do you have a question about our offer? Reply to this mail, we are glad to "
+"help."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Done"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Double Opt-in"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Edit"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Edit Content"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__mailing
+msgid "Email"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__mail_template_id
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__mail
+msgid "Email Template"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mail_compose_message
+msgid "Email composition wizard"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__activity_mail_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_kanban
+msgid "Emails Sent"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_send_hours
+msgid "Emails and text messages go out within these hours only."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__pan_ended_because
+msgid "Ended Because"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_error
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Error"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+msgid ""
+"Everything we have is in our catalog. Have a look, and tell us what you "
+"think: just reply to this mail."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "Expired before it ran"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Expires after"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__expiry_interval_type
+msgid "Expiry Interval Type"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_failed_count
+msgid "Failed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Failed or Left Out"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_favorite_id
+msgid "Favorite Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_favorite_filters
+msgid "Favorite Filters"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "Fill in \"%s\" in the filter."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_mail.py:0
+msgid "Fill in your own email address first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__editable_domain
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "Filter Name"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_started_on
+msgid "First Start"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Follow Up a Lead"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Follow-up"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__mail_author_id
+msgid "From"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
+msgid "Good to have you with us. From now on you hear our news first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
+msgid "Have a look around"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
+msgid "Hello"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "High Priority"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "High priority for new leads who open the mail"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__hours
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__hours
+msgid "Hours"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
+msgid "How do you like it?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_filter__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_base_partner_merge_automatic_wizard__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_actions_server__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_ir_model__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_compose_message__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_mail__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_render_mixin__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mail_thread__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_list__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_mailing__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_subscription__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_mailing_trace__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_res_partner__id
+msgid "ID"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Immediately"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__record_run_count
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record__state__run
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "In Progress"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_include_archived
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_include_archived
+msgid "Include Archived"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Interested"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_mail.py:0
+msgid "Interrupted. It may have gone out: check before you retry."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__is_periodic
+msgid "Is Periodic"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_interrupted
+msgid "It may have gone out: a person decides about each."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_known_contact
+msgid "Known Contacts"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__write_uid
+msgid "Last Updated by"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__write_date
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
+msgid "Last Updated on"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__pan_end_reason
+msgid "Left Because"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_left_out_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Left Out"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
+msgid "Link"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.actions.act_window,name:pan_marketing_automation.link_tracker_click_action
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_clicks
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_graph
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_pivot
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
+msgid "Link Clicks"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_link_tracker_click
+msgid "Link Tracker Click"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Lists of the campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
+msgid "Loading"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Looked at our catalog"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "Made by an administrator"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_mailing_id
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.link_tracker_click_view_search
+msgid "Mail"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mail_render_mixin
+msgid "Mail Render Mixin"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mailing_list
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_list_id
+msgid "Mailing List"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mailing_subscription
+msgid "Mailing List Subscription"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_mailing_list_ids
+msgid "Mailing Lists"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mailing_trace
+msgid "Mailing Statistics"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_audience.py:0
+msgid "Mailing lists go with the target Mailing Contact."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__is_periodic
+msgid "Mark it if you want to make the execution periodic"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Marketing"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_root
+msgid "Marketing Automation"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_configuration
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__pan_configuration_id
+msgid "Marketing Campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mailing_mailing
+msgid "Mass Mailing"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_flow.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_matching_count
+msgid "Matching Records"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_mailing_list_ids
+msgid "Members of these lists get in. The unsubscribe link takes them off."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_base_partner_merge_automatic_wizard
+msgid "Merge Partner Wizard"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__message_id
+msgid "Message"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Misc"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_missing_list
+msgid "Missing Mailing List"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_do.py:0
+msgid "Missing email address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_ir_model
+msgid "Models"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_send_working_days
+msgid "Monday to Friday. Holidays are not looked at."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__months
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__months
+msgid "Months"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__new
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__draft
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "New"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__audience
+msgid "New Participants"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "New contacts confirm their address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "New lead of a known contact"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "News"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.actions.act_window,help:pan_marketing_automation.automation_record_step_action
+msgid "No activities yet"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.actions.act_window,help:pan_marketing_automation.link_tracker_click_action
+msgid "No clicks yet"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.actions.act_window,help:pan_marketing_automation.automation_record_action
+msgid "No participants yet"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not clicked"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not confirmed yet"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not opened"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Not replied"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_mail.py:0
+msgid "Not sent"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_now.py:0
+msgid "Nothing"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
+msgid "Nothing more that is planned will happen for this participant."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "On %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "One Year"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_only_new
+msgid "Only New"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__only_update
+msgid "Only Update"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "Only an activity that did not run can be retried."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "Only an administrator can make somebody else responsible."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Only an administrator can put the server action \"%s\" in a campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_opened_count
+msgid "Opened"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step_do.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
+msgid "Opted Out"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+msgid "Our catalog, for free"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+msgid "Our first year together"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_mail_mail
+msgid "Outgoing Mails"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_overdue_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__overdue_count
+msgid "Overdue Activities"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_errors
+msgid "Pan Errors"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_flow
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__pan_flow
+msgid "Pan Flow"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_interrupted
+msgid "Pan Interrupted"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_missing_app
+msgid "Pan Missing App"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_not_sent
+msgid "Pan Not Sent"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_runs_for_real
+msgid "Pan Runs For Real"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_tag_model_id
+msgid "Pan Tag Model"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_trigger_choices
+msgid "Pan Trigger Choices"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_type_choices
+msgid "Pan Type Choices"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__parent_id
+msgid "Parent"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__name
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__record_id
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
+msgid "Participant"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record.py:0
+msgid "Participant %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: code:addons/pan_marketing_automation/static/src/campaign/form.js:0
+#: model:ir.actions.act_window,name:pan_marketing_automation.automation_record_action
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__record_count
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_participants
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_kanban
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_graph
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_pivot
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "Participants"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_outdated_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__outdated_count
+msgid "Participants to Update"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_outdated_count
+#: model:ir.model.fields,help:pan_marketing_automation.field_pan_campaign_start__outdated_count
+msgid "Participants who are past an activity that was added later."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_pan_campaign_start__update_participants
+msgid "Plan the activities that were added later for who is past that point."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
+msgid "Please confirm your email address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Prioritize Hot Leads"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__processed_on
+msgid "Processed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Processed Date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Purchase Follow-up"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
+msgid "Read more"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_reason
+msgid "Reason"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__resource_ref
+msgid "Record"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record__pan_end_reason__archived
+msgid "Record archived"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record__pan_end_reason__deleted
+msgid "Record deleted"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_audience_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__audience_count
+msgid "Records to Add"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__field_id
+msgid "Records with the same value get in once."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Reminder"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Remove Bounced Address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__list_remove
+msgid "Remove from Mailing List"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "Replace \"%s\" in the mail."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_screen.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_replied_count
+msgid "Replied"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Replied to our catalog"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_reporting
+msgid "Reporting"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_user_id
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Responsible"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_list
+msgid "Retry"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_run
+msgid "Run"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__running
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__periodic
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record_step__state__running
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Running"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_res_partner__pan_order_count
+#: model:ir.model.fields,help:pan_marketing_automation.field_res_users__pan_order_count
+msgid ""
+"Sales orders of this contact, of its company and of the same email address."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+#: code:addons/pan_marketing_automation/static/src/campaign/form.js:0
+msgid "Save"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/activity_form.xml:0
+msgid "Save & New"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "Save as Favorite Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__filter_id
+msgid "Saved Filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_scheduled_count
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__scheduled_date
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Scheduled"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Scheduled Calls"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+msgid "Scheduled Date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.js:0
+msgid "Scheduled, will be cancelled: %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid "See the catalog"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_from
+msgid "Send From"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_to
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_send_to
+msgid "Send To"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_hours
+msgid "Sending Hours"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__sending_starts
+msgid "Sending Starts"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_hours.py:0
+msgid "Sending hours begin before they end, between 00:00 and 24:00."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_sent_count
+msgid "Sent"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
+msgid "Sent to %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_ir_actions_server
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__server_action_id
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__step_type__action
+msgid "Server Action"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Since %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_by_hand
+msgid "Somebody asked for it now: it does not wait for the sending hours."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
+msgid "Something new for you"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "Start"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_pan_campaign_start
+msgid "Start a Campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "Start of the campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_list
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "Started"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__state
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__state
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__state
+msgid "State"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_stage
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_step_view_search
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "Status"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Stop"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__pan_stage__stopped
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration__state__done
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Stopped"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_graph.js:0
+msgid "Success"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_tag_ref
+msgid "Tag"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Tag Who Clicks"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.actions.act_window,name:pan_marketing_automation.automation_tag_action
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__tag_ids
+#: model:ir.ui.menu,name:pan_marketing_automation.menu_tags
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_tag_view_list
+msgid "Tags"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
+msgid "Take Out"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_record__pan_end_reason__removed
+msgid "Taken out by hand"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__model_id
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_test__pan_model_id
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "Target"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: code:addons/pan_marketing_automation/static/src/campaign/starters.xml:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_template_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.mailing_mailing_view_list
+msgid "Templates"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__is_test
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__is_test
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__pan_is_test
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_test_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_form
+msgid "Test"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model,name:pan_marketing_automation.model_automation_configuration_test
+msgid "Test automation configuration"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__record_test_count
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Tests"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Thank You"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_purchase
+msgid ""
+"Thank you again for your order. We hope you are happy with it. Is something "
+"not right, or do you have a question? Reply to this mail, we are glad to "
+"help."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
+msgid "Thank you for your interest"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.confirm_page
+msgid "Thank you, your email address is confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
+msgid "The activity before it did not run"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The activity has no mail."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The activity was cancelled"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The activity was deleted"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The activity was done"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+#: code:addons/pan_marketing_automation/models/automation_record_step_confirm.py:0
+msgid "The address was confirmed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+#: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
+msgid "The audience does not work: %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_run
+msgid "The batch that is doing it now."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "The campaign is stopped."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_user_id
+msgid ""
+"The campaign runs with this user's language, time zone and access rights."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The campaign's responsible may not read the date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
+msgid "The campaign's responsible may not read the record"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The date has passed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_record_date
+msgid "The date the plan was made with."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_errors
+msgid "The error of each job and activity."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_check.py:0
+msgid "The filter \"%(filter)s\" is not for the target of campaign \"%(campaign)s\"."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__model_id
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_test__pan_model_id
+msgid "The kind of records that get in."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The mail bounced"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The mail has no subject."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The mail has no text."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step.py:0
+msgid "The mail of \"%s\" has no confirm button."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The mail was clicked"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_record_step__pan_not_sent
+msgid "The mail was left out, not failed."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The mail was opened"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The mail was replied to"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_missing_list
+msgid ""
+"The mailing list of an imported activity that is not here. Without this "
+"Remove from Mailing List would be about the campaign's own lists."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "The record does not fit the filter"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The record has no date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_plan.py:0
+msgid "The responsible, %(user)s, may not read \"%(field)s\"."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration.py:0
+msgid "The rights of the responsible, %(user)s, are not enough. %(error)s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid ""
+"The running campaign \"%s\" adds contacts to this mailing list. Stop it "
+"first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" adds this tag. Stop it first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_list.py:0
+msgid "The running campaign \"%s\" needs its mailing list. Stop it first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_do.py:0
+msgid "The running campaign \"%s\" uses this. Stop it first."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_engine.py:0
+msgid "The server action saves by itself. What it did is kept."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_tag_ref
+msgid "The tags of the target."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_applied_domain
+msgid "This filter, those of the activities before it and the campaign's."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/mailing_mailing.py:0
+msgid "This mail belongs to the campaign \"%s\", which sends it."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step.py:0
+msgid "This participant has left the campaign."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.constraint,message:pan_marketing_automation.constraint_automation_record_step_pan_once
+msgid "This participant has the activity already."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.constraint,message:pan_marketing_automation.constraint_automation_record_pan_once
+msgid "This record is in the campaign already."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "This starter campaign does not work here."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_timezone
+msgid "Time Zone"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_repeat
+msgid "Time for something new?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_trace_status
+msgid "Trace Status"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record_step__pan_trace_ids
+msgid "Traces"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__trigger_type
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_date_kind__offset
+msgid "Trigger"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__trigger_interval_type
+msgid "Trigger Interval Type"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "Two mails, and a call when clicked"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_link_tracker_click__pan_url
+msgid "URL"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_utm_campaign_id
+msgid "UTM Campaign"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_target_problem
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__pan_target_problem
+msgid "Uninstalled Target"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__field_id
+msgid "Unique Field"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail
+msgid "Unsubscribe"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_record__pan_unsubscribed
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_record_view_search
+msgid "Unsubscribed"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "Update"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_screen.py:0
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__update_participants
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "Update Participants"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__activity_user_type
+msgid ""
+"Use 'Specific User' to always assign the same user on the next activity.\n"
+"        Use 'Generic User From Record' to specify the field name of the user\n"
+"        to choose on the record."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__activity_user_id
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__activity_user_type__specific
+msgid "User"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration_step__activity_user_field_id
+msgid "User Field"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__activity_user_type__generic
+msgid "User on the Record"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_ir_actions_server__pan_in_campaigns
+#: model:ir.model.fields,help:pan_marketing_automation.field_ir_cron__pan_in_campaigns
+msgid ""
+"Users of Email Marketing can put this action in a campaign. It runs with the"
+" rights of the campaign's responsible."
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow.xml:0
+msgid "Waiting"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__later
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.pan_campaign_start_view_form
+msgid "Waiting for Sending Hours"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_pan_campaign_start__later_updated
+msgid "Waiting for Sending Hours with Update"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
+msgid "Was it not you? Then there is nothing to do."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_anniversary
+msgid ""
+"We have known each other for a year now. Thank you for that! With this code "
+"you get a discount on your next order:"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_news
+msgid "We have something new. Read all about it."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_lead
+msgid ""
+"We received your request and get back to you soon. This is what we do for "
+"others."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_catalog_reminder
+msgid ""
+"We sent you our catalog a few days ago. Here it is once more. Do you have a "
+"question? Reply to this mail, we are glad to help."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_reminder
+msgid "We wrote you a few days ago. This is where you find us."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__expiry_interval_type__weeks
+#: model:ir.model.fields.selection,name:pan_marketing_automation.selection__automation_configuration_step__trigger_interval_type__weeks
+msgid "Weeks"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "Welcome"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_welcome
+msgid "Welcome!"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration_step__pan_missing_app
+msgid "What this activity was before its app was uninstalled."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_only_new
+msgid "Who joined a list, or was created, after the first Start."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,help:pan_marketing_automation.field_automation_configuration__pan_known_contact
+msgid "Whose contact was there an hour or more before the lead."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_search
+msgid "With an Error"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model:ir.model.fields,field_description:pan_marketing_automation.field_automation_configuration__pan_send_working_days
+msgid "Working Days Only"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
+msgid "Yes, this is my address"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_filter.py:0
+msgid "You have a favorite filter \"%s\" already."
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.starter_mail_confirm
+msgid "You signed up for our mails. Is this your address?"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_record_step_mail.py:0
+msgid "[TEST] %s"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_step_screen.py:0
+msgid "a date"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "and"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "e.g. Mailing Contact"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_step_view_form
+msgid "e.g. Reminder"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/favorite_filter.xml:0
+msgid "e.g. VIP Customers"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "e.g. Welcome"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters_apps.py:0
+msgid "eCommerce"
+msgstr ""
+
+#. module: pan_marketing_automation
+#: model_terms:ir.ui.view,arch_db:pan_marketing_automation.automation_configuration_view_form
+msgid "participants are past a new activity"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-javascript
+#: code:addons/pan_marketing_automation/static/src/campaign/flow_filter.xml:0
+msgid "record(s)"
+msgstr ""
+
+#. module: pan_marketing_automation
+#. odoo-python
+#: code:addons/pan_marketing_automation/models/automation_configuration_starters.py:0
+msgid "there"
+msgstr ""

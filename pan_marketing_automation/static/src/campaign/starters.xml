@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-name="pan_marketing_automation.Starters">
+        <section t-foreach="groups" t-as="group" t-key="group.name" class="o_pan_starter_group">
+            <h3 class="h5 text-start" t-esc="group.name" />
+            <div class="o_pan_starters">
+                <button t-foreach="group.starters" t-as="starter" t-key="starter.key" type="button" class="o_pan_starter btn btn-secondary p-3" t-att-data-starter="starter.key" t-att-disabled="state.busy" t-on-click="() => this.choose(starter)">
+                    <i class="fa fa-fw fa-2x" t-att-class="starter.icon" aria-hidden="true" />
+                    <span class="fw-bold" t-esc="starter.name" />
+                    <span class="small fw-normal text-muted" t-esc="starter.text" />
+                </button>
+            </div>
+        </section>
+    </t>
+    <t t-name="pan_marketing_automation.StartersDialog">
+        <Dialog title.translate="Templates" footer="false">
+            <Starters close="props.close" />
+        </Dialog>
+    </t>
+    <t t-name="pan_marketing_automation.CampaignHelper">
+        <div class="o_view_nocontent o_pan_nocontent">
+            <div class="o_nocontent_help">
+                <t t-out="props.noContentHelp" />
+                <Starters />
+            </div>
+        </div>
+    </t>
+    <t t-name="pan_marketing_automation.CampaignButtons">
+        <button t-if="canCreate !== false" type="button" class="o_pan_templates btn btn-secondary" t-on-click="() => this.openStarters()">Templates</button>
+    </t>
+</templates>

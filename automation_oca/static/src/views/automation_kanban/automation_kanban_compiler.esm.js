@@ -8,9 +8,10 @@ export class AutomationKanbanCompiler extends KanbanCompiler {
             fn: this.compileHierarchyAddButton,
         });
     }
+    // `.stop`: the button is on the card, and a click on the card opens it.
     compileHierarchyAddButton(el) {
         el.setAttribute(
-            "t-on-click",
+            "t-on-click.stop",
             "() => __comp__.addNewChild({trigger_type: " +
                 el.getAttribute("t-att-trigger-type") +
                 "})"

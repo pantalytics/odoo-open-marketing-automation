@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 19.0-20261215\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-26 12:54+0000\n"
+"PO-Revision-Date: 2026-12-26 12:54+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -22,8 +24,10 @@ msgid ""
 "         * datetime\n"
 "         * dateutil\n"
 "         * time\n"
-"         * user\n"
-"         * ref "
+"         * uid\n"
+"         * company_id\n"
+"         * company_ids\n"
+"         * context_today() "
 msgstr ""
 
 #. module: automation_oca
@@ -243,6 +247,7 @@ msgstr ""
 
 #. module: automation_oca
 #: model:ir.ui.menu,name:automation_oca.automation_root_menu
+#: model:res.groups.privilege,name:automation_oca.res_groups_privilege_automation
 msgid "Automation"
 msgstr ""
 
@@ -462,6 +467,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:automation_oca.field_automation_record__display_name
 #: model:ir.model.fields,field_description:automation_oca.field_automation_record_step__display_name
 #: model:ir.model.fields,field_description:automation_oca.field_automation_tag__display_name
+#: model:ir.model.fields,field_description:automation_oca.field_link_tracker_click__display_name
+#: model:ir.model.fields,field_description:automation_oca.field_mail_activity__display_name
+#: model:ir.model.fields,field_description:automation_oca.field_mail_compose_message__display_name
+#: model:ir.model.fields,field_description:automation_oca.field_mail_mail__display_name
+#: model:ir.model.fields,field_description:automation_oca.field_mail_thread__display_name
 msgid "Display Name"
 msgstr ""
 
@@ -632,8 +642,10 @@ msgid ""
 "         * datetime\n"
 "         * dateutil\n"
 "         * time\n"
-"         * user\n"
-"         * ref "
+"         * uid\n"
+"         * company_id\n"
+"         * company_ids\n"
+"         * context_today() "
 msgstr ""
 
 #. module: automation_oca
@@ -717,6 +729,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:automation_oca.field_automation_record__id
 #: model:ir.model.fields,field_description:automation_oca.field_automation_record_step__id
 #: model:ir.model.fields,field_description:automation_oca.field_automation_tag__id
+#: model:ir.model.fields,field_description:automation_oca.field_link_tracker_click__id
+#: model:ir.model.fields,field_description:automation_oca.field_mail_activity__id
+#: model:ir.model.fields,field_description:automation_oca.field_mail_compose_message__id
+#: model:ir.model.fields,field_description:automation_oca.field_mail_mail__id
+#: model:ir.model.fields,field_description:automation_oca.field_mail_thread__id
 msgid "ID"
 msgstr ""
 

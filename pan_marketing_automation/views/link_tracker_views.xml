@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="link_tracker_click_view_list" model="ir.ui.view">
+        <field name="name">link.tracker.click.list.pan</field>
+        <field name="model">link.tracker.click</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <list string="Link Clicks" create="0" edit="0" delete="0" default_order="create_date desc">
+                <field name="pan_url" string="Link" />
+                <field name="pan_configuration_id" string="Campaign" column_invisible="context.get('pan_one_campaign')" />
+                <field name="mass_mailing_id" string="Mail" optional="show" />
+                <field name="country_id" optional="hide" />
+                <field name="create_date" string="Clicked" />
+            </list>
+        </field>
+    </record>
+    <record id="link_tracker_click_view_search" model="ir.ui.view">
+        <field name="name">link.tracker.click.search.pan</field>
+        <field name="model">link.tracker.click</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <search string="Link Clicks">
+                <field name="pan_url" string="Link" />
+                <field name="pan_configuration_id" string="Campaign" />
+                <field name="mass_mailing_id" string="Mail" />
+                <filter name="clicked" string="Clicked" date="create_date" />
+                <group>
+                    <filter name="group_link" string="Link" context="{'group_by': 'pan_url'}" />
+                    <filter name="group_campaign" string="Campaign" context="{'group_by': 'pan_configuration_id'}" />
+                    <filter name="group_mail" string="Mail" context="{'group_by': 'mass_mailing_id'}" />
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="link_tracker_click_view_graph" model="ir.ui.view">
+        <field name="name">link.tracker.click.graph.pan</field>
+        <field name="model">link.tracker.click</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <graph string="Link Clicks" type="bar" stacked="1" js_class="pan_link_graph">
+                <field name="pan_url" />
+                <field name="pan_configuration_id" />
+            </graph>
+        </field>
+    </record>
+    <record id="link_tracker_click_view_pivot" model="ir.ui.view">
+        <field name="name">link.tracker.click.pivot.pan</field>
+        <field name="model">link.tracker.click</field>
+        <field name="priority">90</field>
+        <field name="arch" type="xml">
+            <pivot string="Link Clicks">
+                <field name="pan_configuration_id" type="row" />
+                <field name="pan_url" type="row" />
+            </pivot>
+        </field>
+    </record>
+    <record id="link_tracker_click_action" model="ir.actions.act_window">
+        <field name="name">Link Clicks</field>
+        <field name="res_model">link.tracker.click</field>
+        <field name="view_mode">graph,list,pivot</field>
+        <field name="view_ids" eval="[(5, 0, 0), (0, 0, {'sequence': 1, 'view_mode': 'graph', 'view_id': ref('link_tracker_click_view_graph')}), (0, 0, {'sequence': 2, 'view_mode': 'list', 'view_id': ref('link_tracker_click_view_list')}), (0, 0, {'sequence': 3, 'view_mode': 'pivot', 'view_id': ref('link_tracker_click_view_pivot')})]" />
+        <field name="search_view_id" ref="link_tracker_click_view_search" />
+        <!-- "any": campaigns the user may read, so not those of another company -->
+        <field name="domain">[('pan_configuration_id', 'any', []), ('pan_is_test', '=', False)]</field>
+                <field name="help" type="html"><p class="o_view_nocontent_empty_folder">No clicks yet</p></field>
+    </record>
+</odoo>
