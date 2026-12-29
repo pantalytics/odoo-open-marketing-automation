@@ -7,6 +7,17 @@
     "category": "Marketing",
     "author": "Pantalytics B.V.",
     "website": "https://github.com/pantalytics/odoo-open-marketing-automation",
+    "description": """
+<h3>Open source and community</h3>
+<p>Open Marketing Automation is open source (LGPL-3). Discuss, report issues and contribute on GitHub:</p>
+<ul>
+<li><a href="https://github.com/pantalytics/odoo-open-marketing-automation" target="_blank">Repository</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-marketing-automation/issues" target="_blank">Issues</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-marketing-automation/discussions" target="_blank">Discussions</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-marketing-automation/pulls" target="_blank">Pull requests</a></li>
+<li><a href="https://github.com/pantalytics/odoo-open-marketing-automation/blob/main/CONTRIBUTING.md" target="_blank">CONTRIBUTING.md</a></li>
+</ul>
+""",
     "license": "LGPL-3",
     "depends": ["automation_oca", "mass_mailing"],
     "data": [
